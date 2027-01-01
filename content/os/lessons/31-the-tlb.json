@@ -1,0 +1,151 @@
+{
+  "id": "os.tlb",
+  "title": "The TLB",
+  "minutes": 4,
+  "needs": [
+    "os.page-tables"
+  ],
+  "cards": [
+    {
+      "title": "Four extra reads?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Four reads of page tables for every read of your data would be ruinous."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So each core keeps recent translations in a small, very fast memory: the **TLB**."
+        }
+      ]
+    },
+    {
+      "title": "Miss, then hit",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The second address is in the same page. Compare the number of table reads."
+        },
+        {
+          "type": "sim",
+          "sim": "paging",
+          "config": {
+            "addresses": [
+              "0x7f5bec50f000",
+              "0x7f5bec50f208"
+            ],
+            "pages": {
+              "0x7f5bec50f": "0x1406aa"
+            },
+            "tlb": 2
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.sprinkled",
+            "type": "choice",
+            "prompt": "The same 32 KB of data is read twice: once packed in 8 pages, once sprinkled over 512 pages. The sprinkled version is…",
+            "options": [
+              "The same speed, it is the same amount",
+              "About 3 times slower",
+              "About 100 times slower"
+            ],
+            "answer": "B",
+            "explain": "1.2 ns per read against 3.9 ns. The data fits in the fastest cache both times. The 512 translations don’t fit in the TLB."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Bigger pages help",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Random reads over 1 GB:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "4 KB pages",
+              "value": 191,
+              "display": "191 ns",
+              "color": "red"
+            },
+            {
+              "label": "2 MB pages",
+              "value": 99,
+              "display": "99 ns",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "One TLB entry covers 512 times as much. Databases use this."
+        }
+      ]
+    },
+    {
+      "title": "When a copy is wrong",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The TLB is a copy, and nothing updates it automatically."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "When the kernel changes an entry, it must throw the old translation out of **every** core that may hold it."
+        }
+      ]
+    },
+    {
+      "title": "Shooting it down",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "x86",
+            "md": "Interrupt the other cores, and wait until each has cleared its copy."
+          },
+          "right": {
+            "title": "ARM",
+            "md": "One instruction tells all cores. Nobody is interrupted."
+          }
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "On an Intel machine, mapping, touching and unmapping a page took 5 μs. With a second thread of the same program merely spinning on another core, it took 28 μs. That is why programs with many threads dislike constant `mmap` and `munmap`."
+        }
+      ]
+    },
+    {
+      "title": "Switching process",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Another process means other translations. Clearing everything would be slow."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So each entry carries a small number for its address space. Several processes can share the TLB."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The **TLB** remembers recent translations, so nearly every access skips the walk.",
+    "Data spread over many pages is slower, even if it fits in the cache.",
+    "Changing a page table means clearing old copies on every core: a **TLB shootdown**."
+  ]
+}

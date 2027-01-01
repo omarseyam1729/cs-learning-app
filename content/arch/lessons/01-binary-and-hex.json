@@ -1,0 +1,150 @@
+{
+  "id": "arch.integers",
+  "title": "How numbers are stored",
+  "minutes": 4,
+  "needs": [],
+  "cards": [
+    {
+      "title": "Two states",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A wire has a high voltage or a low one. A tiny switch is on or off."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So a computer counts with two digits, 0 and 1. One of them is a **bit**."
+        }
+      ]
+    },
+    {
+      "title": "Places that double",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "In decimal, each place is worth ten times the one to its right. In binary, two times."
+        },
+        {
+          "type": "code",
+          "code": [
+            "1 0 1 1  =  8 + 2 + 1  =  11"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Try it",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Tap the bits. Can you make 100?"
+        },
+        {
+          "type": "sim",
+          "sim": "bits",
+          "config": {
+            "bits": 8,
+            "value": 5,
+            "show": [
+              "unsigned"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "How many values fit?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Bits",
+            "Values",
+            "Largest"
+          ],
+          "rows": [
+            [
+              "4",
+              "16",
+              "15"
+            ],
+            [
+              "8",
+              "256",
+              "255"
+            ],
+            [
+              "16",
+              "65,536",
+              "65,535"
+            ],
+            [
+              "32",
+              "about 4.3 billion",
+              "4,294,967,295"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "n bits give 2^n values. The largest is one less, because zero takes a place."
+        }
+      ]
+    },
+    {
+      "title": "Hexadecimal",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Long rows of bits are hard to read. So we group them in fours."
+        },
+        {
+          "type": "code",
+          "code": [
+            "1100 1000",
+            "  C    8      =  0xC8"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Ten to fifteen are written A to F. One **hex** digit is always four bits."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.hex",
+            "type": "number",
+            "prompt": "What is 0x1F in decimal?",
+            "answer": 31,
+            "explain": "1 is worth 16 and F is 15, so 16 + 15 = 31. In bits: 0001 1111."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Bytes",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Eight bits make a **byte**, two hex digits. Memory is numbered byte by byte."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is why memory sizes and addresses are counted in bytes, and usually written in hex."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A bit is 0 or 1. Each place is worth twice the one to its right.",
+    "One hexadecimal digit is exactly four bits, so hex is a short way to write binary.",
+    "n bits can hold 2^n different values. Eight bits hold 256."
+  ]
+}

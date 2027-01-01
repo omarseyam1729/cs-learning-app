@@ -5,11 +5,12 @@ import 'package:cs_learning/content/models.dart';
 import 'package:cs_learning/main.dart';
 import 'package:cs_learning/progress/progress.dart';
 import 'package:cs_learning/screens/lesson_screen.dart';
+import 'package:cs_learning/sims/story/view.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// flutter test --update-goldens --dart-define=PREVIEW=true test/layout*
+/// flutter test --update-goldens --dart-define=PREVIEW=true test/layout
 /// writes a picture of every card to build/preview/.
 const preview = bool.fromEnvironment('PREVIEW');
 
@@ -68,11 +69,36 @@ Future<void> next(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
+/// Lessons to look at, separated by commas. All of them if it isn't set.
+final _only = (Platform.environment['LESSONS'] ?? '').split(',').where((s) => s.isNotEmpty).toSet();
+
+/// One file per pack, so that they run side by side.
+///
+///   LESSONS=os.boot,os.leaks flutter test test/layout/os_test.dart
+void layoutTests(String id) {
+  useLibrary();
+  Pack pack() => library.packs.firstWhere((p) => p.id == id);
+
+  // A Galaxy A56 without its status and navigation bars. Nothing may need scrolling.
+  testWidgets('every $id card, light', (t) async {
+    await walk(t, pack(), size: const Size(384, 750), mustFit: true, suffix: 'light');
+  });
+  // A small phone. Cards may scroll here.
+  testWidgets('every $id card, dark', (t) async {
+    await walk(t, pack(), size: const Size(340, 620), dark: true, suffix: 'dark');
+  });
+  // The largest text most phones offer. Cards may scroll here.
+  testWidgets('every $id card, large text', (t) async {
+    await walk(t, pack(), size: const Size(384, 750), textScale: 1.6, suffix: 'large');
+  });
+}
+
 /// Goes through every card of every lesson as a learner would, answering the
 /// questions (often wrongly). Anything that overflows fails the test, and so
 /// does a card taller than the screen if [mustFit].
 Future<void> walk(
-  WidgetTester t, {
+  WidgetTester t,
+  Pack pack, {
   required Size size,
   double textScale = 1,
   bool dark = false,
@@ -80,38 +106,61 @@ Future<void> walk(
   String suffix = '',
 }) async {
   final tooTall = <String>[];
-  for (final pack in library.packs) {
-    for (final l in pack.lessons) {
-      await start(t, size: size, textScale: textScale, dark: dark, lesson: l.id);
-      for (final (i, card) in l.cards.indexed) {
-        for (var s = 0; s < card.steps; s++) {
-          await next(t);
-        }
-        Future<void> look(String state) async {
-          final scroll = t.state<ScrollableState>(
-            find.descendant(of: find.byType(SingleChildScrollView).first, matching: find.byType(Scrollable)).first,
-          );
-          final over = scroll.position.maxScrollExtent;
-          if (over > 0) tooTall.add('${l.id} card ${i + 1}$state: ${over.round()} too tall');
-          if (preview) {
-            await expectLater(
-              find.byType(MaterialApp),
-              matchesGoldenFile('../build/preview/$suffix/${l.id}_${'${i + 1}'.padLeft(2, '0')}$state.png'),
-            );
-          }
-        }
-
-        await look('');
-        for (final b in card.blocks.whereType<QuestionBlock>()) {
-          await answer(t, pack.questions[b.questionId]!);
-          await look('_answered');
-        }
+  for (final l in pack.lessons) {
+    if (_only.isNotEmpty && !_only.contains(l.id)) continue;
+    await start(t, size: size, textScale: textScale, dark: dark, lesson: l.id);
+    for (final (i, card) in l.cards.indexed) {
+      for (var s = 0; s < card.steps; s++) {
         await next(t);
       }
-      expect(find.textContaining('Lesson done'), findsOneWidget, reason: l.id);
+      Future<void> look(String state) async {
+        final scroll = t.state<ScrollableState>(
+          find.descendant(of: find.byType(SingleChildScrollView).first, matching: find.byType(Scrollable)).first,
+        );
+        final over = scroll.position.maxScrollExtent;
+        if (over > 0) tooTall.add('${l.id} card ${i + 1}$state: ${over.round()} too tall');
+        if (preview) {
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('../../build/preview/$suffix/${l.id}_${'${i + 1}'.padLeft(2, '0')}$state.png'),
+          );
+        }
+      }
+
+      await look('');
+      if (mustFit && card.blocks.any((b) => b is SimBlock) && await play(t)) await look('_played');
+      for (final b in card.blocks.whereType<QuestionBlock>()) {
+        await answer(t, pack.questions[b.questionId]!);
+        await look('_answered');
+      }
+      await next(t);
     }
+    expect(find.textContaining('Lesson done'), findsOneWidget, reason: l.id);
   }
   if (mustFit) expect(tooTall, isEmpty);
+}
+
+/// Steps an animation to its end, or for a while if it has none. False if it
+/// has no steps.
+Future<bool> play(WidgetTester t) async {
+  final forward = find.byTooltip('One step forward');
+  if (forward.evaluate().isEmpty) return false;
+  double length() => t.any(find.byType(Slider)) ? t.widget<Slider>(find.byType(Slider).first).max : 0;
+  await t.ensureVisible(forward);
+  for (var i = 0; i < 40; i++) {
+    final before = length();
+    await t.tap(forward);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    if (length() > before) continue;
+    // A story may be waiting for a choice.
+    final choice = find.descendant(of: find.byType(StoryView), matching: find.byType(FilledButton));
+    if (choice.evaluate().isEmpty) break;
+    await t.tap(choice.first);
+    await t.pump();
+  }
+  await t.pumpAndSettle();
+  return true;
 }
 
 /// Gives an answer, right or wrong.
@@ -139,7 +188,7 @@ Future<void> answer(WidgetTester t, Question q) async {
   }
 }
 
-/// Loads the bundled packs once per file.
+/// Loads the packs once per file, straight from the project.
 void useLibrary() {
   setUpAll(() async {
     library = await Library.load(rootBundle);

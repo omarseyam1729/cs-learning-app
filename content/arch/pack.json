@@ -1,299 +1,84 @@
 {
   "formatVersion": 1,
   "id": "arch",
-  "version": 1,
+  "version": 2,
   "title": "Computer architecture",
   "subtitle": "COA: how the machine itself works.",
   "color": "red",
   "icon": "chip",
   "groups": [
     {
-      "title": "Numbers and logic",
+      "title": "Numbers",
       "lessons": [
-        {
-          "id": "arch.integers",
-          "title": "How numbers are stored",
-          "covers": [
-            "Binary and hexadecimal",
-            "Negative numbers: two’s complement",
-            "Overflow",
-            "Byte order: little and big endian"
-          ]
-        },
-        {
-          "id": "arch.floats",
-          "title": "Floating point",
-          "covers": [
-            "Sign, exponent and fraction (IEEE 754)",
-            "Why 0.1 + 0.2 isn’t 0.3",
-            "Infinity and NaN"
-          ]
-        },
-        {
-          "id": "arch.gates",
-          "title": "From gates to an adder",
-          "covers": [
-            "AND, OR, NOT and XOR",
-            "Half adder and full adder",
-            "Ripple carry and carry lookahead"
-          ]
-        },
-        {
-          "id": "arch.alu",
-          "title": "The ALU, multiply and divide",
-          "covers": [
-            "One circuit, many operations",
-            "Booth’s multiplication",
-            "Division"
-          ]
-        },
-        {
-          "id": "arch.state",
-          "title": "Circuits that remember",
-          "covers": [
-            "Latches and flip-flops",
-            "Registers",
-            "Why there is a clock"
-          ]
-        }
+        "lessons/01-binary-and-hex.json",
+        "lessons/02-negative-numbers.json",
+        "lessons/03-byte-order.json",
+        "lessons/04-floating-point.json"
+      ]
+    },
+    {
+      "title": "Logic and arithmetic",
+      "lessons": [
+        "lessons/05-gates.json",
+        "lessons/06-adders.json",
+        "lessons/07-the-alu.json",
+        "lessons/08-multiply-and-divide.json",
+        "lessons/09-circuits-that-remember.json"
       ]
     },
     {
       "title": "The instruction set",
       "lessons": [
-        {
-          "id": "arch.instructions",
-          "title": "What an instruction is",
-          "covers": [
-            "Opcode and operands",
-            "Instruction formats",
-            "Registers and memory"
-          ]
-        },
-        {
-          "id": "arch.addressing",
-          "title": "Addressing modes",
-          "covers": [
-            "Immediate, register, direct and indirect",
-            "Base plus offset, and arrays",
-            "Relative to the program counter"
-          ]
-        },
-        {
-          "id": "arch.risc-cisc",
-          "title": "RISC and CISC",
-          "covers": [
-            "Two philosophies",
-            "x86 and ARM side by side",
-            "What the difference means today"
-          ]
-        },
-        {
-          "id": "arch.calls",
-          "title": "How a function call works",
-          "covers": [
-            "Call and return",
-            "The stack frame",
-            "Calling conventions"
-          ]
-        }
+        "lessons/10-what-an-instruction-is.json",
+        "lessons/11-addressing-modes.json",
+        "lessons/12-risc-and-cisc.json",
+        "lessons/13-function-calls.json"
       ]
     },
     {
       "title": "Inside the processor",
       "lessons": [
-        {
-          "id": "arch.datapath",
-          "title": "The datapath",
-          "covers": [
-            "Program counter, registers, ALU, memory",
-            "Fetch, decode, execute",
-            "One instruction, step by step"
-          ]
-        },
-        {
-          "id": "arch.control",
-          "title": "The control unit",
-          "covers": [
-            "Hardwired control",
-            "Microprogrammed control"
-          ]
-        },
-        {
-          "id": "arch.performance",
-          "title": "How fast is it?",
-          "covers": [
-            "Clock rate and cycles per instruction",
-            "Speedup and Amdahl’s law",
-            "Why benchmarks mislead"
-          ]
-        }
+        "lessons/14-the-datapath.json",
+        "lessons/15-the-control-unit.json",
+        "lessons/16-how-fast-is-it.json"
       ]
     },
     {
       "title": "Pipelining",
       "lessons": [
-        {
-          "id": "arch.pipeline",
-          "title": "The five stages",
-          "covers": [
-            "Doing laundry in parallel",
-            "Throughput and latency",
-            "Speedup of a pipeline"
-          ]
-        },
-        {
-          "id": "arch.hazards",
-          "title": "Hazards",
-          "covers": [
-            "Structural, data and control hazards",
-            "Forwarding",
-            "Stalls"
-          ]
-        },
-        {
-          "id": "arch.branches",
-          "title": "Branch prediction",
-          "covers": [
-            "Why a branch is a problem",
-            "One-bit and two-bit predictors",
-            "Why sorted data can be faster"
-          ]
-        },
-        {
-          "id": "arch.out-of-order",
-          "title": "Out-of-order execution",
-          "covers": [
-            "Several instructions at once",
-            "Register renaming",
-            "Retiring in order",
-            "Speculation"
-          ]
-        }
+        "lessons/17-the-five-stages.json",
+        "lessons/18-hazards.json",
+        "lessons/19-branch-prediction.json",
+        "lessons/20-out-of-order.json"
       ]
     },
     {
       "title": "The memory hierarchy",
       "lessons": [
-        {
-          "id": "arch.locality",
-          "title": "Why there are caches",
-          "covers": [
-            "The gap between CPU and RAM",
-            "Locality in time and space",
-            "The hierarchy in numbers"
-          ]
-        },
-        {
-          "id": "arch.cache",
-          "title": "How a cache finds data",
-          "covers": [
-            "Tag, index and offset",
-            "Direct-mapped, set-associative, fully associative",
-            "Working through an address"
-          ]
-        },
-        {
-          "id": "arch.cache-misses",
-          "title": "Misses, writes and replacement",
-          "covers": [
-            "Three kinds of miss",
-            "Write-through and write-back",
-            "LRU and its relatives",
-            "Average access time"
-          ]
-        },
-        {
-          "id": "arch.cache-code",
-          "title": "Writing cache-friendly code",
-          "covers": [
-            "Rows before columns",
-            "Arrays and linked lists",
-            "Blocking"
-          ]
-        },
-        {
-          "id": "arch.dram",
-          "title": "Main memory",
-          "covers": [
-            "A bit in a capacitor, and refresh",
-            "Rows, columns and banks",
-            "Interleaving"
-          ]
-        },
-        {
-          "id": "arch.tlb",
-          "title": "Virtual memory in hardware",
-          "covers": [
-            "Page tables and the page walk",
-            "The TLB",
-            "Caches and translation together"
-          ]
-        }
+        "lessons/21-why-caches.json",
+        "lessons/22-how-a-cache-finds-data.json",
+        "lessons/23-misses-and-writes.json",
+        "lessons/24-cache-friendly-code.json",
+        "lessons/25-main-memory.json",
+        "lessons/26-virtual-memory-in-hardware.json"
       ]
     },
     {
       "title": "Many cores",
       "lessons": [
-        {
-          "id": "arch.coherence",
-          "title": "Keeping caches in agreement",
-          "covers": [
-            "The problem with two copies",
-            "The MESI protocol",
-            "False sharing"
-          ]
-        },
-        {
-          "id": "arch.ordering",
-          "title": "Memory ordering",
-          "covers": [
-            "Store buffers",
-            "x86 and ARM compared",
-            "Fences"
-          ]
-        },
-        {
-          "id": "arch.data-parallel",
-          "title": "SIMD and GPUs",
-          "covers": [
-            "Flynn’s four classes",
-            "One instruction, many numbers",
-            "How a GPU differs from a CPU"
-          ]
-        }
+        "lessons/27-cache-coherence.json",
+        "lessons/28-memory-ordering.json",
+        "lessons/29-simd.json",
+        "lessons/30-gpus.json"
       ]
     },
     {
       "title": "Talking to the outside",
       "lessons": [
-        {
-          "id": "arch.io",
-          "title": "Polling, interrupts and DMA",
-          "covers": [
-            "Three ways to talk to a device",
-            "Interrupt priority",
-            "Letting the device carry the data"
-          ]
-        },
-        {
-          "id": "arch.buses",
-          "title": "Buses",
-          "covers": [
-            "What a bus does",
-            "Arbitration: who goes first",
-            "PCIe"
-          ]
-        },
-        {
-          "id": "arch.storage",
-          "title": "Disks, SSDs and RAID",
-          "covers": [
-            "How a hard disk finds data",
-            "Why SSDs wear out",
-            "RAID levels"
-          ]
-        }
+        "lessons/31-talking-to-devices.json",
+        "lessons/32-buses.json",
+        "lessons/33-disks-and-ssds.json",
+        "lessons/34-raid.json"
       ]
     }
   ]

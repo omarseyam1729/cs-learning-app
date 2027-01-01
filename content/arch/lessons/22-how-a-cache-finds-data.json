@@ -1,0 +1,180 @@
+{
+  "id": "arch.cache",
+  "title": "How a cache finds data",
+  "minutes": 5,
+  "needs": [
+    "arch.locality"
+  ],
+  "cards": [
+    {
+      "title": "The question",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A cache has room for a few thousand lines. Memory has billions."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Given an address, is it here? The answer must come within a nanosecond, so searching is out."
+        }
+      ]
+    },
+    {
+      "title": "The address says where",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Use some bits of the address as the place to look."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Tag",
+              "note": "which of the many that could be here?",
+              "color": "purple"
+            },
+            {
+              "label": "Set",
+              "note": "where to look",
+              "color": "amber"
+            },
+            {
+              "label": "Byte",
+              "note": "which byte of the line",
+              "color": "grey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Direct-mapped",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each address has exactly one place. Follow the amber bits."
+        },
+        {
+          "type": "sim",
+          "sim": "cache",
+          "config": {
+            "sets": 4,
+            "ways": 1,
+            "lineBytes": 4,
+            "addressBits": 6,
+            "accesses": [
+              0,
+              1,
+              20,
+              40,
+              21,
+              3,
+              41
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two lines, one place",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Addresses 0 and 16 want the same set. Watch them fight."
+        },
+        {
+          "type": "sim",
+          "sim": "cache",
+          "config": {
+            "sets": 4,
+            "ways": 1,
+            "lineBytes": 4,
+            "addressBits": 6,
+            "accesses": [
+              0,
+              16,
+              0,
+              16,
+              0,
+              16
+            ],
+            "controls": [
+              "ways"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What you just saw",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "With one way, every access missed. With two ways, only the first two did."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A set with several places is called **set-associative**. Real L1 caches have 4 to 12 ways."
+        }
+      ]
+    },
+    {
+      "title": "Fully associative",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One big set: a line can be anywhere. No collisions, but every tag must be compared at once."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is only worth it for very small caches, such as some TLBs."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.cache-sets",
+            "type": "number",
+            "prompt": "A cache holds 32 KB in lines of 64 bytes, 8 ways. How many sets has it?",
+            "answer": 64,
+            "explain": "32,768 / 64 = 512 lines. 512 / 8 ways = 64 sets. So 6 bits of the address choose the set.",
+            "unit": "sets"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Work one through",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "64 sets, 64-byte lines, address `0x12345`:"
+        },
+        {
+          "type": "code",
+          "code": [
+            "0x12345 = 1 0010 | 0011 01 | 00 0101",
+            "            tag      set      byte",
+            "            18       13       5"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Look in set 13, for the tag 18, then take byte 5."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An address is cut into tag, set and byte. The set says where to look, the tag whether it is the right line.",
+    "**Direct-mapped**: one possible place. **Set-associative**: a few. **Fully associative**: anywhere.",
+    "More ways mean fewer collisions, but more comparisons."
+  ]
+}

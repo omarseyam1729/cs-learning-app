@@ -1,0 +1,211 @@
+{
+  "id": "cpp.std-atomic",
+  "title": "std::atomic and memory order",
+  "minutes": 5,
+  "needs": [
+    "cpp.std-thread",
+    "threads.memory-order"
+  ],
+  "cards": [
+    {
+      "title": "In short",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "std::atomic<int> n{0};",
+            "n++;                // atomic",
+            "n.fetch_add(5);     // old value",
+            "int x = n.load();",
+            "n.store(0);"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "All of these use the strongest order."
+        }
+      ]
+    },
+    {
+      "title": "The orders",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "Order",
+            "Promise"
+          ],
+          "rows": [
+            [
+              "`relaxed`",
+              "this one operation is atomic. Nothing else"
+            ],
+            [
+              "`release`",
+              "earlier writes are visible first"
+            ],
+            [
+              "`acquire`",
+              "later reads come later"
+            ],
+            [
+              "`seq_cst`",
+              "and everyone agrees on one order"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "In full, `std::memory_order_relaxed` and so on."
+        }
+      ]
+    },
+    {
+      "title": "What a store becomes",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Order",
+            "x86",
+            "ARM"
+          ],
+          "rows": [
+            [
+              "relaxed",
+              "`mov`",
+              "`str`"
+            ],
+            [
+              "release",
+              "`mov`",
+              "`stlr`"
+            ],
+            [
+              "seq_cst",
+              "`xchg`",
+              "`stlr`"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Compiled with clang 17. On x86, an ordinary `mov` already is a release."
+        }
+      ]
+    },
+    {
+      "title": "And a load",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Order",
+            "x86",
+            "ARM"
+          ],
+          "rows": [
+            [
+              "relaxed",
+              "`mov`",
+              "`ldr`"
+            ],
+            [
+              "acquire",
+              "`mov`",
+              "`ldapr`"
+            ],
+            [
+              "seq_cst",
+              "`mov`",
+              "`ldar`"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "On x86, loads are free, whatever you ask for."
+        }
+      ]
+    },
+    {
+      "title": "The classic use",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "Config* cfg = nullptr;",
+            "std::atomic<bool> ready{false};",
+            "",
+            "// thread A",
+            "cfg = load();",
+            "ready.store(true, release);",
+            "// thread B",
+            "if (ready.load(acquire)) use(cfg);"
+          ],
+          "highlight": [
+            6,
+            8
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Everything A did before the store is visible to B after the load."
+        }
+      ]
+    },
+    {
+      "title": "volatile is not atomic",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`volatile` tells the compiler: really read it each time. It is meant for device registers."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It makes nothing atomic and orders nothing between threads. In Java and C#, the word means something else."
+        }
+      ]
+    },
+    {
+      "title": "Not everything fits",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`std::atomic<T>` takes any simple struct. But if it is too large for one instruction, a **lock** is hidden inside."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "`is_always_lock_free` tells you. On current 64-bit machines, up to 16 bytes can work."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.relaxed-ok",
+            "type": "choice",
+            "prompt": "Where is `relaxed` enough?",
+            "options": [
+              "A flag that says “the data is ready”",
+              "A counter of requests, read once a minute for statistics",
+              "A spinlock"
+            ],
+            "answer": "B",
+            "explain": "Nobody draws conclusions about **other** data from the counter. A flag and a lock protect other data, and need release and acquire."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Operations on a `std::atomic` are sequentially consistent unless you ask for less.",
+    "On x86, only the strong **store** costs extra. On ARM, both sides use special instructions.",
+    "Whatever you choose, the compiler is bound by it too."
+  ]
+}

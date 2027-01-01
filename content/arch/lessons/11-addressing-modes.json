@@ -1,0 +1,174 @@
+{
+  "id": "arch.addressing",
+  "title": "Addressing modes",
+  "minutes": 4,
+  "needs": [
+    "arch.instructions"
+  ],
+  "cards": [
+    {
+      "title": "Where is the number?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An instruction needs its operands. They can be in several places."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The ways to say where are called **addressing modes**."
+        }
+      ]
+    },
+    {
+      "title": "Watch five of them",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Keep an eye on which memory cell is used."
+        },
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "mov r1, 5          ; immediate",
+              "mov r2, r1         ; register",
+              "mov r3, [100]      ; direct",
+              "mov r4, [r3]       ; indirect",
+              "mov r5, [r3 + 4]   ; base + offset"
+            ],
+            "left": "Registers",
+            "right": "Memory",
+            "steps": [
+              {
+                "line": 1,
+                "call": "CPU",
+                "vars": {
+                  "r1": "5"
+                },
+                "heap": {
+                  "100": "100: 200",
+                  "200": "200: 7",
+                  "204": "204: 8"
+                },
+                "note": "Immediate: the number is inside the instruction."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "r2": "5"
+                },
+                "note": "Register: copy from another register."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "r3": "->200"
+                },
+                "note": "Direct: the instruction contains the address, 100. There lies 200."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "r4": "7"
+                },
+                "note": "Indirect: the register holds the address. This is what a pointer is."
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "r5": "8"
+                },
+                "note": "Base plus offset: 200 + 4. This is how a field of a struct is found."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What they are for",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "In C",
+            "Mode"
+          ],
+          "rows": [
+            [
+              "`x = 5`",
+              "immediate"
+            ],
+            [
+              "`x = *p`",
+              "indirect"
+            ],
+            [
+              "`x = p->age`",
+              "base + offset"
+            ],
+            [
+              "`x = a[i]`",
+              "base + index × size"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Arrays",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`a[i]` is at: start of a, plus i times the size of one element."
+        },
+        {
+          "type": "code",
+          "code": [
+            "mov eax, [rdi + rsi*4]"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "x86 does this in one instruction: `rdi` is the array, `rsi` is i, and each int takes 4 bytes."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.array-address",
+            "type": "number",
+            "prompt": "An array of 8-byte numbers starts at address 1000. At which address is element 5?",
+            "answer": 1040,
+            "explain": "1000 + 5 × 8 = 1040. Element 0 is at the start, so element 5 is the sixth."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Relative to here",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Jumps usually say “40 bytes further on”, not “to address 81,240”."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is **PC-relative**. The code works wherever it is loaded, which libraries and random addresses depend on."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An **addressing mode** says where an operand is: in the instruction, in a register, or in memory.",
+    "Base plus offset finds fields of a struct. Base plus scaled index finds array elements.",
+    "Addresses relative to the program counter let code run wherever it is loaded."
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "id": "net.frame",
+  "title": "The Ethernet frame",
+  "minutes": 5,
+  "needs": [
+    "net.errors"
+  ],
+  "cards": [
+    {
+      "title": "An address for each card",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "3c:52:82:1a:2b:3c"
+          ]
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "3c:52:82",
+              "note": "the maker: bought from the IEEE",
+              "color": "amber"
+            },
+            {
+              "label": "1a:2b:3c",
+              "note": "chosen by the maker",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "`ff:ff:ff:ff:ff:ff` is special: everyone on this network."
+        }
+      ]
+    },
+    {
+      "title": "Not an identity",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Software can set any MAC address."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Your phone makes up a new one for each Wi-Fi network, so that shops can’t follow you. You can tell by the second digit: 2, 6, a or e."
+        }
+      ]
+    },
+    {
+      "title": "The frame",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Destination MAC, 6 bytes",
+              "note": "first, so a switch can decide early",
+              "color": "amber"
+            },
+            {
+              "label": "Source MAC, 6",
+              "color": "amber"
+            },
+            {
+              "label": "Type, 2",
+              "note": "`0800` is IPv4",
+              "color": "amber"
+            },
+            {
+              "label": "Payload, 46 to 1,500",
+              "note": "usually an IP packet",
+              "color": "red"
+            },
+            {
+              "label": "Check, 4",
+              "note": "CRC-32",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Read one yourself",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "02 00 00 00 00 01",
+            "02 00 00 00 00 0a",
+            "08 00",
+            "45 00 00 4d …"
+          ]
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "To",
+              "note": "02:00:00:00:00:01, the router",
+              "color": "amber"
+            },
+            {
+              "label": "From",
+              "note": "02:00:00:00:00:0a, the laptop",
+              "color": "amber"
+            },
+            {
+              "label": "Type",
+              "note": "0800: IPv4 follows",
+              "color": "amber"
+            },
+            {
+              "label": "45 …",
+              "note": "the IP header begins",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "And what you never see",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Around every frame, the card adds 20 more byte-times: a pattern to set the clock, and a gap."
+        },
+        {
+          "type": "table",
+          "wait": true,
+          "head": [
+            "Payload",
+            "On the wire",
+            "Yours"
+          ],
+          "rows": [
+            [
+              "1 byte",
+              "84 bytes",
+              "1%"
+            ],
+            [
+              "1,500 bytes",
+              "1,538 bytes",
+              "97.5%"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Small packets are expensive."
+        }
+      ]
+    },
+    {
+      "title": "MTU",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "1,500 bytes: the largest packet that fits. Data centres often use **jumbo frames** of 9,000."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "misconception",
+          "md": "Just switch on jumbo frames, they are faster."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Every device on the way must agree. One that doesn’t drops the big frames silently, and ping still works."
+        }
+      ]
+    },
+    {
+      "title": "Why at least 64 bytes?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "In early Ethernet, everyone shared one cable, and two could talk at the same time: a **collision**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "To notice it, you must still be sending when the news comes back. That takes up to 51 μs, or 64 bytes at 10 Mb/s."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Today every device has its own cable to a switch, and nothing collides. The rule is still there."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.frame-size",
+            "type": "number",
+            "prompt": "An IP packet of 1,500 bytes. How long is the Ethernet frame, from destination to check?",
+            "answer": 1518,
+            "explain": "6 + 6 + 2 + 1,500 + 4 = 1,518 bytes.",
+            "unit": "bytes"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **MAC address** has 48 bits and names a network card. It says nothing about where it is.",
+    "A frame: destination 6, source 6, type 2, payload 46 to 1,500, check 4 bytes.",
+    "The largest payload, 1,500 bytes, is called the **MTU**."
+  ]
+}

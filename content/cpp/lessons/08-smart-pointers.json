@@ -1,0 +1,283 @@
+{
+  "id": "cpp.smart-pointers",
+  "title": "Smart pointers",
+  "minutes": 5,
+  "needs": [
+    "cpp.copy-move"
+  ],
+  "cards": [
+    {
+      "title": "Who deletes this?",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "Image* load(const char* name);"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Should you delete the result? Or does someone else? The type doesn’t say."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A smart pointer does, and it also does the deleting."
+        }
+      ]
+    },
+    {
+      "title": "unique_ptr: one owner",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "auto p = make_unique<Image>();",
+              "// auto q = p;    does not compile",
+              "auto q = std::move(p);",
+              "q->draw();",
+              "// end of scope"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "vars": {
+                  "p": "->i"
+                },
+                "heap": {
+                  "i": "Image"
+                }
+              },
+              {
+                "line": 2,
+                "note": "Copying is forbidden. There can be only one owner."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "q": "->i",
+                  "p": "null"
+                },
+                "note": "But ownership can be handed on."
+              },
+              {
+                "line": 4
+              },
+              {
+                "line": 5,
+                "unset": [
+                  "q"
+                ],
+                "free": [
+                  "i"
+                ],
+                "note": "q is destroyed, and deletes the image."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "It costs nothing",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A `unique_ptr` has 8 bytes, like a plain pointer. Using it is the same machine instruction."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Make it your first choice whenever you need the heap."
+        }
+      ]
+    },
+    {
+      "title": "shared_ptr: a counter",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "auto a = make_shared<Doc>();",
+              "auto b = a;",
+              "b.reset();",
+              "a.reset();"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "vars": {
+                  "a": "->d"
+                },
+                "heap": {
+                  "d": "Doc, owners: 1"
+                },
+                "note": "Next to the object lives a counter."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "b": "->d"
+                },
+                "heap": {
+                  "d": "Doc, owners: 2"
+                }
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "b": "null"
+                },
+                "heap": {
+                  "d": "Doc, owners: 1"
+                },
+                "note": "b lets go. Somebody else still needs it."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "a": "null"
+                },
+                "heap": {
+                  "d": "Doc, owners: 0"
+                },
+                "free": [
+                  "d"
+                ],
+                "note": "The last owner leaves, and the object is deleted."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The price",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The counter must be **atomic**, because threads may share the object."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Copying one and dropping it took 7.8 ns on an M4 Pro. So pass it on by reference, and copy only to become an owner."
+        }
+      ]
+    },
+    {
+      "title": "A cycle",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "auto a = make_shared<Node>(\"a\");",
+              "auto b = make_shared<Node>(\"b\");",
+              "a->next = b;",
+              "b->prev = a;",
+              "// end of scope"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "vars": {
+                  "a": "->a"
+                },
+                "heap": {
+                  "a": "a, owners: 1"
+                }
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "b": "->b"
+                },
+                "heap": {
+                  "b": "b, owners: 1"
+                }
+              },
+              {
+                "line": 3,
+                "heap": {
+                  "b": "b, owners: 2"
+                },
+                "note": "Node a owns node b as well."
+              },
+              {
+                "line": 4,
+                "heap": {
+                  "a": "a, owners: 2"
+                },
+                "note": "And node b owns node a."
+              },
+              {
+                "line": 5,
+                "unset": [
+                  "a",
+                  "b"
+                ],
+                "heap": {
+                  "a": "a, owners: 1",
+                  "b": "b, owners: 1"
+                },
+                "note": "The variables go, but each node still keeps the other alive. A leak."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "weak_ptr breaks it",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A `weak_ptr` watches without owning. Make `prev` one of those, and both nodes are deleted."
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "code": [
+            "if (auto p = weak.lock())",
+            "  p->use();     // still there",
+            "else",
+            "  ;             // already deleted"
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.which-pointer",
+            "type": "choice",
+            "prompt": "A tree: each node has children, and wants to reach its parent. What fits?",
+            "options": [
+              "shared_ptr both ways",
+              "unique_ptr to the children, a plain pointer to the parent",
+              "Plain pointers both ways"
+            ],
+            "answer": "B",
+            "explain": "The parent owns its children, and always lives longer than they do. So looking back needs no ownership."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**unique_ptr**: one owner. It costs the same as a plain pointer.",
+    "**shared_ptr**: counts its owners. The last one deletes the object.",
+    "Two objects that own each other never die. Make one direction a **weak_ptr**."
+  ]
+}

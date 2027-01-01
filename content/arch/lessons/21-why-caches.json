@@ -1,0 +1,177 @@
+{
+  "id": "arch.locality",
+  "title": "Why there are caches",
+  "minutes": 4,
+  "needs": [
+    "arch.performance"
+  ],
+  "cards": [
+    {
+      "title": "The gap",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Time for one read, measured on an Apple M4 Pro by following pointers:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "128 KB of data",
+              "value": 0.67,
+              "display": "0.7 ns",
+              "color": "green"
+            },
+            {
+              "label": "2 MB",
+              "value": 5.9,
+              "display": "6 ns",
+              "color": "blue"
+            },
+            {
+              "label": "256 MB",
+              "value": 118.5,
+              "display": "119 ns",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "In 119 ns, the core could have run hundreds of instructions."
+        }
+      ]
+    },
+    {
+      "title": "Why not make it all fast?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Fast memory is large per bit, and needs power. And the bigger a memory is, the longer its wires."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "You can have small and fast, or large and slow."
+        }
+      ]
+    },
+    {
+      "title": "The library trick",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You don’t walk to the shelves for each sentence. You bring a few books to your desk."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It works because you’ll probably need the same books again."
+        }
+      ]
+    },
+    {
+      "title": "Two kinds of locality",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "In time",
+              "note": "What you just used, you’ll probably use again: loop counters, hot functions",
+              "color": "blue"
+            },
+            {
+              "label": "In space",
+              "note": "What is next to it, you’ll probably use soon: array elements, the next instruction",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A ladder of memories",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Level",
+            "Typical size",
+            "Typical time"
+          ],
+          "rows": [
+            [
+              "Registers",
+              "a few hundred bytes",
+              "no wait"
+            ],
+            [
+              "L1 cache",
+              "32 to 192 KB",
+              "about 1 ns"
+            ],
+            [
+              "L2 cache",
+              "1 to 16 MB",
+              "4 to 6 ns"
+            ],
+            [
+              "RAM",
+              "gigabytes",
+              "80 to 120 ns"
+            ],
+            [
+              "SSD",
+              "terabytes",
+              "about 100 μs"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Many chips have an L3 cache in between."
+        }
+      ]
+    },
+    {
+      "title": "A line at a time",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A cache never fetches one byte. It fetches a **cache line**: 64 bytes on most chips, 128 on Apple’s."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So the neighbours come for free."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.locality",
+            "type": "choice",
+            "prompt": "A loop adds up an array from front to back. Which locality helps most?",
+            "options": [
+              "In time",
+              "In space",
+              "Neither"
+            ],
+            "answer": "B",
+            "explain": "Each element is used once, but the next one is right beside it, often in the same cache line."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "RAM is over a hundred times slower than the fastest memory in the core.",
+    "Programs reuse what they used recently, and what lies next to it. That is **locality**.",
+    "So small fast memories sit in front of large slow ones."
+  ]
+}

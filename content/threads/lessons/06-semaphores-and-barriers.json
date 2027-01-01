@@ -1,0 +1,342 @@
+{
+  "id": "threads.semaphores",
+  "title": "Semaphores and barriers",
+  "minutes": 4,
+  "needs": [
+    "threads.condvar"
+  ],
+  "cards": [
+    {
+      "title": "A car park",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Three spaces. A sign counts the free ones. At zero, the next car waits until somebody leaves."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That counter is a **semaphore**."
+        }
+      ]
+    },
+    {
+      "title": "Two operations",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "acquire",
+              "note": "take a permit, or wait for one",
+              "color": "amber"
+            },
+            {
+              "label": "release",
+              "note": "give one back, wake a waiter",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Older books call them P and V, or wait and signal."
+        }
+      ]
+    },
+    {
+      "title": "Three permits",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Four downloads, but at most three at a time."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "A",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "B",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "c",
+                "label": "C",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "d",
+                "label": "D",
+                "color": "red",
+                "at": [
+                  3,
+                  0
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Semaphore",
+                "icon": "key",
+                "color": "amber",
+                "at": [
+                  1.5,
+                  1
+                ],
+                "text": "3 permits"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "A, B and C each take a permit.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "s"
+                  },
+                  {
+                    "from": "b",
+                    "to": "s"
+                  },
+                  {
+                    "from": "c",
+                    "to": "s"
+                  }
+                ],
+                "set": {
+                  "s": "0 permits",
+                  "a": "downloads",
+                  "b": "downloads",
+                  "c": "downloads"
+                }
+              },
+              {
+                "note": "D finds none left. It sleeps.",
+                "move": [
+                  {
+                    "from": "d",
+                    "to": "s",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "d": "asleep"
+                }
+              },
+              {
+                "note": "B is done and gives its permit back.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "s"
+                  }
+                ],
+                "set": {
+                  "s": "1 permit",
+                  "b": "done"
+                }
+              },
+              {
+                "note": "D wakes up, takes it and starts.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "d",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "s": "0 permits",
+                  "d": "downloads"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Not quite a mutex",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Mutex",
+            "md": "One holder, and only the holder may unlock."
+          },
+          "right": {
+            "title": "Semaphore",
+            "md": "Up to n holders. Any thread may release."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So a semaphore can also say “it has happened”: one thread releases, another was waiting for it."
+        }
+      ]
+    },
+    {
+      "title": "The barrier",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A simulation works in rounds. Nobody may start round 2 until everybody has finished round 1."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "A",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "round 1"
+              },
+              {
+                "id": "b",
+                "label": "B",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "round 1"
+              },
+              {
+                "id": "c",
+                "label": "C",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "round 1"
+              },
+              {
+                "id": "w",
+                "label": "Barrier",
+                "icon": "shield",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "0 of 3"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "A is quick. It arrives and waits.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "w"
+                  }
+                ],
+                "set": {
+                  "a": "waits",
+                  "w": "1 of 3"
+                }
+              },
+              {
+                "note": "C arrives.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "w"
+                  }
+                ],
+                "set": {
+                  "c": "waits",
+                  "w": "2 of 3"
+                }
+              },
+              {
+                "note": "B was the slowest. Now all three are here.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "w"
+                  }
+                ],
+                "set": {
+                  "w": "3 of 3"
+                },
+                "mark": [
+                  "w"
+                ]
+              },
+              {
+                "note": "The barrier opens for all of them at once.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "a"
+                  },
+                  {
+                    "from": "w",
+                    "to": "b"
+                  },
+                  {
+                    "from": "w",
+                    "to": "c"
+                  }
+                ],
+                "set": {
+                  "a": "round 2",
+                  "b": "round 2",
+                  "c": "round 2",
+                  "w": "0 of 3"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.pool-permits",
+            "type": "choice",
+            "prompt": "A database allows 20 connections. 200 threads want one now and then. What fits?",
+            "options": [
+              "A mutex",
+              "A semaphore with 20 permits",
+              "A barrier for 200"
+            ],
+            "answer": "B",
+            "explain": "Up to 20 may hold a connection at the same time. Everyone else waits until one is given back."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **semaphore** is a counter of permits. Taking one when none are left means waiting.",
+    "Unlike a mutex, any thread may give a permit back.",
+    "A **barrier** holds everyone until the last one has arrived."
+  ]
+}

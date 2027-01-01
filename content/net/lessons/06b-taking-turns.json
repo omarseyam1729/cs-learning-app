@@ -1,0 +1,371 @@
+{
+  "id": "net.csma",
+  "title": "Taking turns in the air",
+  "minutes": 5,
+  "needs": [
+    "net.wifi"
+  ],
+  "cards": [
+    {
+      "title": "Like a polite conversation",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Nobody leads it. You listen until it is quiet, wait a moment, and start."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If two start together, nobody understands a word. A cable could notice such a collision. A radio can’t: it is deaf while it talks."
+        }
+      ]
+    },
+    {
+      "title": "The rule",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Listen",
+              "note": "until the channel has been free for 34 μs",
+              "color": "blue"
+            },
+            {
+              "label": "Roll the dice",
+              "note": "wait 0 to 15 more slots of 9 μs",
+              "color": "blue"
+            },
+            {
+              "label": "Send",
+              "note": "when the count is at zero",
+              "color": "blue"
+            },
+            {
+              "label": "Wait for the confirmation",
+              "color": "blue"
+            },
+            {
+              "label": "None?",
+              "note": "double the range, and roll again",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "This is **CSMA/CA**. CA means: avoid collisions."
+        }
+      ]
+    },
+    {
+      "title": "Two want to talk",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Laptop",
+                "icon": "laptop"
+              },
+              {
+                "id": "p",
+                "label": "Access point",
+                "icon": "wifi",
+                "color": "amber"
+              },
+              {
+                "id": "b",
+                "label": "Phone",
+                "icon": "phone",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "The channel is free. The laptop rolls 3, the phone 7.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "a",
+                    "label": "3"
+                  },
+                  {
+                    "from": "b",
+                    "to": "b",
+                    "label": "7"
+                  }
+                ]
+              },
+              {
+                "note": "The laptop is first. The phone stops counting at 4.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "p",
+                    "label": "data"
+                  }
+                ]
+              },
+              {
+                "note": "Confirmed.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "a",
+                    "label": "ok",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "The phone goes on counting from 4, and sends.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "p",
+                    "label": "data",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Something disturbs it. No confirmation comes.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "b",
+                    "label": "ok",
+                    "color": "amber",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "The phone waits longer this time, and repeats.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "p",
+                    "label": "data again",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "TCP notices none of this. Only the delay varies.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "b",
+                    "label": "ok",
+                    "color": "amber"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "The hidden neighbour",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A and C sit on opposite sides. Both hear the access point, but not each other."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Laptop A",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "p",
+                "label": "Access point",
+                "icon": "wifi",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "c",
+                "label": "Laptop C",
+                "icon": "laptop",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Quiet! Both think the channel is free.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "p",
+                    "label": "data"
+                  },
+                  {
+                    "from": "c",
+                    "to": "p",
+                    "label": "data",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "The access point hears both at once, and understands neither.",
+                "set": {
+                  "p": "???"
+                },
+                "mark": [
+                  "p"
+                ]
+              },
+              {
+                "note": "Better: A asks first, with a tiny frame.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "p",
+                    "label": "may I?"
+                  }
+                ],
+                "set": {
+                  "p": "listens"
+                }
+              },
+              {
+                "note": "The permission is heard by both. C keeps quiet.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "a",
+                    "label": "A may",
+                    "color": "amber"
+                  },
+                  {
+                    "from": "p",
+                    "to": "c",
+                    "label": "A may",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "Now A can send undisturbed.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "p",
+                    "label": "data"
+                  }
+                ],
+                "set": {
+                  "c": "quiet"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Where the speed goes",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "At 600 Mb/s, a packet needs 20 μs. Everything around it takes over 150: gaps, dice, a slow start, the confirmation."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "What arrives of the 600, simulated:"
+        },
+        {
+          "type": "bars",
+          "wait": true,
+          "rows": [
+            {
+              "label": "One packet per turn",
+              "value": 9.7,
+              "display": "10%",
+              "color": "red"
+            },
+            {
+              "label": "32 packets per turn",
+              "value": 77.5,
+              "display": "78%",
+              "color": "green"
+            },
+            {
+              "label": "32, but 50 devices",
+              "value": 52.8,
+              "display": "53%",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "One slow device costs everyone",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The old tablet in the garden sends at a tenth of the speed. So it takes ten times as long."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "During that time nobody else can talk."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.wifi-cd",
+            "type": "choice",
+            "prompt": "Why doesn’t Wi-Fi simply detect collisions, as the old Ethernet did?",
+            "options": [
+              "It would use too much power",
+              "A radio can’t hear others while it is sending",
+              "Collisions don’t happen in the air"
+            ],
+            "answer": "B",
+            "explain": "Its own signal is millions of times stronger than what arrives. So it can only find out afterwards: the confirmation doesn’t come."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Listen, wait a random time, send, wait for the confirmation. No answer? Wait longer, try again.",
+    "Each turn has a fixed cost, whatever the speed. So many packets are sent in one turn.",
+    "Expect half the advertised rate, or less."
+  ]
+}

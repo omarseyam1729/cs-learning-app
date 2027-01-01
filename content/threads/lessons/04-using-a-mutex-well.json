@@ -1,0 +1,239 @@
+{
+  "id": "threads.mutex",
+  "title": "Using a mutex well",
+  "minutes": 4,
+  "needs": [
+    "threads.races"
+  ],
+  "cards": [
+    {
+      "title": "What does it protect?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A mutex knows nothing about your data. Only your discipline connects the two."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Write it down: “`m` protects `names` and `count`”. Then take it at **every** access, also when reading."
+        }
+      ]
+    },
+    {
+      "title": "Coarse or fine",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Coarse: one big lock",
+            "md": "Easy to get right. Threads queue up for each other."
+          },
+          "right": {
+            "title": "Fine: many small locks",
+            "md": "More can happen at once. More to forget, and deadlocks become possible."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Start coarse. Split only where a measurement says so."
+        }
+      ]
+    },
+    {
+      "title": "A hash table with one lock, or four",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two threads look up different words."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Thread A",
+                "icon": "person",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "“apple”"
+              },
+              {
+                "id": "b",
+                "label": "Thread B",
+                "icon": "person",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "“zebra”"
+              },
+              {
+                "id": "l1",
+                "label": "Part 1",
+                "icon": "lock",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "free"
+              },
+              {
+                "id": "l2",
+                "label": "Part 2",
+                "icon": "lock",
+                "color": "green",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "free"
+              },
+              {
+                "id": "l3",
+                "label": "Part 3",
+                "icon": "lock",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "free"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "With one lock for the whole table, A and B would take turns."
+              },
+              {
+                "note": "With one per part, A locks only the part where “apple” belongs.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "l1",
+                    "label": "lock"
+                  }
+                ],
+                "set": {
+                  "l1": "held by A"
+                }
+              },
+              {
+                "note": "B needs another part, and doesn’t have to wait.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "l3",
+                    "label": "lock",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "l3": "held by B"
+                }
+              },
+              {
+                "note": "They only meet if both words fall into the same part.",
+                "set": {
+                  "l1": "free",
+                  "l3": "free"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Keep it short",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "auto text = download(url);  // slow",
+            "{",
+            "  std::lock_guard g(m);",
+            "  pages[url] = text;        // quick",
+            "}"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Do the slow work outside. Inside, only touch the shared data."
+        }
+      ]
+    },
+    {
+      "title": "What contention costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "8 million increments in total, on an M4 Pro:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "1 thread, mutex",
+              "value": 32,
+              "display": "32 ms",
+              "color": "green"
+            },
+            {
+              "label": "4 threads, mutex",
+              "value": 196,
+              "display": "196 ms",
+              "color": "red"
+            },
+            {
+              "label": "4 threads, own counters",
+              "value": 1.1,
+              "display": "1 ms",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "With one lock in the middle, more threads made it **slower**."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.mutex-habits",
+            "type": "multi",
+            "prompt": "Which are good habits?",
+            "options": [
+              "Lock for reading too, if others write",
+              "Call a user’s callback while holding the lock",
+              "Note which data each mutex protects",
+              "Hold the lock while you wait for the network"
+            ],
+            "answers": [
+              "A",
+              "C"
+            ],
+            "explain": "A callback may take long, or try to take the same lock. Waiting on the network makes everybody else wait too."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A mutex protects **data**, not code. Every access to that data must take the same mutex.",
+    "One lock for everything is simple but slow. Many small ones are fast but easy to get wrong.",
+    "Hold a lock briefly. Never wait for something slow while you hold it."
+  ]
+}

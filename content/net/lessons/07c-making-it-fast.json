@@ -1,0 +1,231 @@
+{
+  "id": "net.host-fast",
+  "title": "Making it fast",
+  "minutes": 5,
+  "needs": [
+    "net.host-send"
+  ],
+  "cards": [
+    {
+      "title": "67 nanoseconds",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "At 10 Gb/s, a new packet can arrive every 67 ns."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is about 200 CPU cycles. A single access to RAM costs more than that."
+        }
+      ]
+    },
+    {
+      "title": "The size hardly matters",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One send and one receive, over loopback:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "1 byte",
+              "value": 990,
+              "display": "990 ns",
+              "color": "red"
+            },
+            {
+              "label": "1,400 bytes",
+              "value": 1035,
+              "display": "1,035 ns",
+              "color": "amber"
+            },
+            {
+              "label": "16,000 bytes",
+              "value": 1375,
+              "display": "1,375 ns",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Measured on a virtual Linux machine."
+        }
+      ]
+    },
+    {
+      "title": "So think in large pieces",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "1,400 bytes at a time",
+              "value": 10.8,
+              "display": "11 Gb/s",
+              "color": "red"
+            },
+            {
+              "label": "64,000 bytes at a time",
+              "value": 119,
+              "display": "119 Gb/s",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Collect many small messages and send them together."
+        }
+      ]
+    },
+    {
+      "title": "The card helps",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "Name",
+            "What it does"
+          ],
+          "rows": [
+            [
+              "TSO",
+              "the card cuts a 64 KB block into packets"
+            ],
+            [
+              "GRO",
+              "the kernel joins arriving packets to one block"
+            ],
+            [
+              "RSS",
+              "the card spreads connections over several cores"
+            ],
+            [
+              "Coalescing",
+              "one interrupt for many packets"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Impossible packets",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "2 MB sent over a link that allows 1,500 bytes per packet. What does tcpdump show?"
+        },
+        {
+          "type": "table",
+          "head": [
+            "",
+            "Packets",
+            "Largest"
+          ],
+          "rows": [
+            [
+              "Help switched on",
+              "39",
+              "65,160 bytes"
+            ],
+            [
+              "switched off",
+              "1,382",
+              "1,448 bytes"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nothing is broken. tcpdump looks **before** the card cuts them. On the wire they have the normal size."
+        }
+      ]
+    },
+    {
+      "title": "Shortcuts",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "sendfile",
+              "note": "a file goes to the network without visiting your program",
+              "color": "green"
+            },
+            {
+              "label": "XDP",
+              "note": "a small program drops or redirects packets right at the card",
+              "color": "green"
+            },
+            {
+              "label": "DPDK",
+              "note": "a program takes over the card, and the kernel is left out",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cards that don’t exist",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Interface",
+            "The other end"
+          ],
+          "rows": [
+            [
+              "lo",
+              "this machine"
+            ],
+            [
+              "veth",
+              "another virtual card, like a short cable"
+            ],
+            [
+              "bridge",
+              "a switch made of software"
+            ],
+            [
+              "tun",
+              "a program: VPNs work this way"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A container is mainly a process with its own set of these."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.batching",
+            "type": "number",
+            "prompt": "A program sends 1,000,000 messages of 100 bytes, one call each. Each call takes 1 μs. How many seconds do the calls take?",
+            "answer": 1,
+            "explain": "1,000,000 × 1 μs = 1 s. With 100 messages per call, it would be 10,000 calls and only a little over 10 ms.",
+            "unit": "s"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The cost is per **packet**, not per byte. So big units are cheap.",
+    "Cards take work off the CPU: they cut, join and check packets.",
+    "That is why tcpdump shows packets that are “too big”."
+  ]
+}

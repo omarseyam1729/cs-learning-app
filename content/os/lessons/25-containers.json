@@ -1,0 +1,247 @@
+{
+  "id": "os.containers",
+  "title": "Containers",
+  "minutes": 4,
+  "needs": [
+    "os.permissions"
+  ],
+  "cards": [
+    {
+      "title": "What is a container?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Search the Linux kernel for a “container” and you won’t find one."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "There is only a process, with two separate features applied to it."
+        }
+      ]
+    },
+    {
+      "title": "Two features",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Namespaces",
+              "note": "Limit what it can **see**: processes, files, network, hostname, users",
+              "color": "blue"
+            },
+            {
+              "label": "Cgroups",
+              "note": "Limit what it can **use**: CPU, memory, disk traffic, number of processes",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "One built by hand",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "unshare --pid --mount --uts --ipc \\",
+            "  --net --fork chroot box /bin/sh"
+          ]
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "host sees 76 processes",
+            "box sees:",
+            "  PID USER COMMAND",
+            "    1 0    /bin/sh",
+            "    5 0    ps"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "No Docker involved."
+        }
+      ]
+    },
+    {
+      "title": "The same process, twice",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Look at one shell from both sides."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "h",
+                "label": "Seen by the host",
+                "color": "grey",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": [
+                  "76 processes"
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Seen from inside",
+                "color": "green",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": [
+                  "–"
+                ]
+              },
+              {
+                "id": "k",
+                "label": "One kernel",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  0.5,
+                  1
+                ],
+                "text": "runs them all"
+              }
+            ],
+            "links": [
+              [
+                "h",
+                "k"
+              ],
+              [
+                "b",
+                "k"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The host starts a shell in new namespaces.",
+                "move": [
+                  {
+                    "from": "h",
+                    "to": "k",
+                    "label": "unshare",
+                    "color": "grey"
+                  }
+                ],
+                "set": {
+                  "h": [
+                    "77 processes",
+                    "sh is PID 4312"
+                  ]
+                }
+              },
+              {
+                "note": "Inside, the same shell believes it is the first process.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "b",
+                    "label": "new view"
+                  }
+                ],
+                "set": {
+                  "b": [
+                    "1 process",
+                    "sh is PID 1"
+                  ]
+                },
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "It can’t see the host’s files, network or other processes.",
+                "set": {
+                  "b": [
+                    "sh is PID 1",
+                    "own files",
+                    "no network"
+                  ]
+                }
+              },
+              {
+                "note": "Yet its system calls go to the very same kernel.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "k",
+                    "label": "write"
+                  }
+                ],
+                "mark": [
+                  "k"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What Docker adds",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Images, networking, and a friendly command line around these calls."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "From the host, a container’s processes are ordinary processes. That is why it starts in milliseconds."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.docker-mac",
+            "type": "choice",
+            "prompt": "You run a Linux container with Docker on a Mac. Which kernel does it use?",
+            "options": [
+              "The Mac’s: containers are just processes",
+              "Linux, in a hidden virtual machine",
+              "None, Docker translates the calls"
+            ],
+            "answer": "B",
+            "explain": "A container uses the kernel of its host, so a Linux container needs a Linux kernel. Docker Desktop quietly runs one."
+          }
+        }
+      ]
+    },
+    {
+      "title": "A thinner wall",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Every container talks to the same kernel."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So a bug in that kernel is a way through. For code you don’t trust, people use something thicker: a virtual machine."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "There is no “container” in the Linux kernel. It is an ordinary process with two features applied.",
+    "**Namespaces** limit what it can see. **Cgroups** limit what it can use.",
+    "All containers share one kernel. They start in milliseconds, and the wall is thinner."
+  ]
+}

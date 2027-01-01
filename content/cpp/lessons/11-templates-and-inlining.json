@@ -1,0 +1,177 @@
+{
+  "id": "cpp.templates",
+  "title": "Templates and inlining",
+  "minutes": 4,
+  "needs": [
+    "cpp.virtual",
+    "cpp.assembly"
+  ],
+  "cards": [
+    {
+      "title": "One recipe, two functions",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "template <class T>",
+            "T twice(T x) { return x + x; }",
+            "",
+            "twice(21);",
+            "twice(1.5);"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "In the object file, there are two:"
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "output": true,
+          "code": [
+            "int twice<int>(int)",
+            "double twice<double>(double)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "That is why it goes in the header",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The compiler can only cook if it sees the recipe."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So templates are defined in headers. The rule “define once” makes an exception for them."
+        }
+      ]
+    },
+    {
+      "title": "Inlining",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Calling a tiny function costs more than the function itself."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So the compiler puts the body in place of the call. `add(3, 7)` became just `mov w0, #10`."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The real gain comes afterwards: now it can optimise both together."
+        }
+      ]
+    },
+    {
+      "title": "Sorting a million ints",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Same algorithm in the first two rows. Only the way of comparing differs."
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "std::sort with a lambda",
+              "value": 39.9,
+              "display": "40 ms",
+              "color": "green"
+            },
+            {
+              "label": "std::sort with a function pointer",
+              "value": 51.4,
+              "display": "51 ms",
+              "color": "amber"
+            },
+            {
+              "label": "C’s qsort",
+              "value": 63.8,
+              "display": "64 ms",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "M4 Pro. A lambda has a type of its own, so it can be inlined."
+        }
+      ]
+    },
+    {
+      "title": "Run it while compiling",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "constexpr int fact(int n) {",
+            "  return n < 2 ? 1 : n * fact(n - 1);",
+            "}",
+            "constexpr int x = fact(10);"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "In the program, only 3628800 is left. No call, no multiplication."
+        }
+      ]
+    },
+    {
+      "title": "What it costs you",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Compile time",
+              "note": "every file cooks its own copies",
+              "color": "red"
+            },
+            {
+              "label": "Size",
+              "note": "one function per type",
+              "color": "red"
+            },
+            {
+              "label": "Error messages",
+              "note": "long ones. **Concepts** in C++20 make them better",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.template-vs-virtual",
+            "type": "choice",
+            "prompt": "A plugin is loaded while your program runs. Templates or virtual functions?",
+            "options": [
+              "Templates",
+              "Virtual functions",
+              "Either"
+            ],
+            "answer": "B",
+            "explain": "Templates are settled when you compile. A type that arrives later can only be reached through a pointer: a virtual function."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A template is a recipe. The compiler cooks a separate function for each type.",
+    "Because it knows exactly what is called, it can **inline** it: paste the body in.",
+    "**constexpr** functions can run while compiling, and leave only their result."
+  ]
+}

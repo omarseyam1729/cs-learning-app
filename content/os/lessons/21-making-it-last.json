@@ -1,0 +1,207 @@
+{
+  "id": "os.durability",
+  "title": "Making it last",
+  "minutes": 4,
+  "needs": [
+    "os.files"
+  ],
+  "cards": [
+    {
+      "title": "write() doesn’t write to the disk",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It copies your bytes to the page cache, marks those pages **dirty**, and returns."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The kernel sends them to the drive later, typically within about 30 seconds."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.kill-after-write",
+            "type": "choice",
+            "prompt": "A program calls `write`, gets success, and is killed with `kill -9` one microsecond later. Is the data lost?",
+            "options": [
+              "Yes, it was never synced",
+              "No"
+            ],
+            "answer": "B",
+            "explain": "The bytes already belong to the kernel, and the kernel is fine. Only a kernel crash or a power cut in that window loses them."
+          }
+        }
+      ]
+    },
+    {
+      "title": "How far has it got?",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "Where the bytes are",
+            "They survive"
+          ],
+          "rows": [
+            [
+              "Your program’s buffer",
+              "nothing"
+            ],
+            [
+              "Page cache, after `write`",
+              "the program crashing"
+            ],
+            [
+              "The drive’s own cache",
+              "the system crashing"
+            ],
+            [
+              "Flash, after `fsync`",
+              "a power cut"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What “saved” costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Adding 100 bytes to a file:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "write",
+              "value": 1,
+              "display": "1 μs",
+              "color": "green"
+            },
+            {
+              "label": "write, then fdatasync",
+              "value": 194,
+              "display": "194 μs",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Databases do the second one on every commit. They group commits together to do it less often."
+        }
+      ]
+    },
+    {
+      "title": "Pulling the plug",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Adding to a file changes several blocks: the data, the inode, the map of free blocks."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If the power fails in between, the disk contradicts itself."
+        }
+      ]
+    },
+    {
+      "title": "Two ways out",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Journaling: ext4, NTFS",
+            "md": "Write down what you are about to do, then do it. After a crash, replay the note."
+          },
+          "right": {
+            "title": "Copy on write: APFS, ZFS, Btrfs",
+            "md": "Never overwrite. Write new blocks elsewhere, then switch one pointer."
+          }
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "By default, ext4 notes only the bookkeeping. The structure is safe after a crash, but your latest contents may not be.",
+            "",
+            "With copy on write, the old version stays intact until the switch. That also makes snapshots nearly free."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Borrow the trick",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "To replace a settings file safely:"
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "1. Write a new file",
+              "note": "settings.new",
+              "color": "green"
+            },
+            {
+              "label": "2. fsync it",
+              "note": "now it is really there",
+              "color": "green"
+            },
+            {
+              "label": "3. Rename it over the old one",
+              "note": "one step, all or nothing",
+              "color": "green"
+            }
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "This app saves your progress the same way. If the phone dies in the middle, you have either the old progress or the new, never half of each."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.safe-save",
+            "type": "line",
+            "prompt": "A program saves its settings like this, and a crash can leave an empty file. Which line creates the danger?",
+            "code": [
+              "f = open(\"settings\", \"w\")",
+              "f.write(text)",
+              "f.flush()",
+              "fsync(f)",
+              "f.close()"
+            ],
+            "answers": [
+              1
+            ],
+            "explain": "Opening with \"w\" empties the only good copy before the new one exists. Write to another name, then rename."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "`write` only reaches the page cache. The drive gets it later, often within 30 seconds.",
+    "**fsync** waits until the data is really on the drive. It is the only version that means “saved”.",
+    "To replace a file safely: write a new one, fsync it, rename it over the old one."
+  ]
+}

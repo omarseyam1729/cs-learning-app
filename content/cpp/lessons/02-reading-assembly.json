@@ -1,0 +1,325 @@
+{
+  "id": "cpp.assembly",
+  "title": "Reading assembly",
+  "minutes": 6,
+  "needs": [
+    "cpp.build"
+  ],
+  "cards": [
+    {
+      "title": "Just enough",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "ARM",
+            "x86",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`mov w0, #5`",
+              "`mov eax, 5`",
+              "copy"
+            ],
+            [
+              "`ldr w8, [x0]`",
+              "`mov eax, [rdi]`",
+              "read memory"
+            ],
+            [
+              "`str w8, [x0]`",
+              "`mov [rdi], eax`",
+              "write memory"
+            ],
+            [
+              "`add w0, w1, w0`",
+              "`add eax, esi`",
+              "add"
+            ],
+            [
+              "`cmp`, `b.ne`",
+              "`cmp`, `jne`",
+              "compare, jump"
+            ],
+            [
+              "`bl`, `ret`",
+              "`call`, `ret`",
+              "call, return"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Where the arguments are",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "ARM",
+              "note": "w0, w1, w2 … and the result in w0",
+              "color": "blue"
+            },
+            {
+              "label": "x86 on Linux and macOS",
+              "note": "edi, esi, edx, ecx … and the result in eax",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "`w0` and `eax` are the lower 32 bits of `x0` and `rax`."
+        }
+      ]
+    },
+    {
+      "title": "A loop",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "int s = 0;",
+            "for (int i = 0; i < n; i++)",
+            "  s += a[i];"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Compiled for ARM, with a little optimisation:"
+        },
+        {
+          "type": "code",
+          "code": [
+            "loop:",
+            "  ldr  w10, [x0], #4 ; read, step on",
+            "  add  w8, w10, w8   ; s += it",
+            "  subs x9, x9, #1    ; one less",
+            "  b.ne loop          ; again?"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Step through it",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "a holds 5, 7, 9."
+        },
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "loop:",
+              "  ldr  w10, [x0], #4",
+              "  add  w8, w10, w8",
+              "  subs x9, x9, #1",
+              "  b.ne loop"
+            ],
+            "left": "Registers",
+            "right": "Memory",
+            "steps": [
+              {
+                "line": 1,
+                "call": "CPU",
+                "vars": {
+                  "x0": "->a0",
+                  "x9": "3",
+                  "w8": "0",
+                  "w10": "?"
+                },
+                "heap": {
+                  "a0": "5",
+                  "a1": "7",
+                  "a2": "9"
+                },
+                "note": "x0 points to the array. x9 counts down from 3."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "w10": "5",
+                  "x0": "->a1"
+                },
+                "note": "Read 5, and move the pointer on by 4 bytes."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "w8": "5"
+                }
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "x9": "2"
+                }
+              },
+              {
+                "line": 5,
+                "note": "Not zero, so jump back."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "w10": "7",
+                  "x0": "->a2"
+                }
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "w8": "12"
+                }
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "x9": "1"
+                }
+              },
+              {
+                "line": 5
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "w10": "9",
+                  "x0": "past the end"
+                },
+                "note": "The index i is gone. The compiler didn’t need it."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "w8": "21"
+                }
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "x9": "0"
+                }
+              },
+              {
+                "line": 5,
+                "note": "Zero: no jump. The sum is in w8."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Without optimisation",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`return a + b;` at `-O0`. Everything goes through memory:"
+        },
+        {
+          "type": "code",
+          "code": [
+            "sub sp, sp, #16",
+            "str w0, [sp, #12]",
+            "str w1, [sp, #8]",
+            "ldr w8, [sp, #12]",
+            "ldr w9, [sp, #8]",
+            "add w0, w8, w9",
+            "add sp, sp, #16",
+            "ret"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With `-O1`, two lines are left: `add w0, w1, w0` and `ret`."
+        }
+      ]
+    },
+    {
+      "title": "The optimiser’s tricks",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "You write",
+            "You get"
+          ],
+          "rows": [
+            [
+              "`x * 8`",
+              "a shift: `lsl w0, w0, #3`"
+            ],
+            [
+              "`x * 9`",
+              "`add w0, w0, w0, lsl #3`"
+            ],
+            [
+              "`x / 7`",
+              "a multiplication and shifts"
+            ],
+            [
+              "`a > b ? a : b`",
+              "`csel`, no jump"
+            ],
+            [
+              "`add(3, 7)`",
+              "`mov w0, #10`"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The loop that disappeared",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "int s = 0;",
+            "for (int i = 1; i <= n; i++) s += i;"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "What does clang make of this?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No loop at all. It recognises the sum 1 to n and computes it with one multiplication, as with Gauss’s formula."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.asm-read",
+            "type": "choice",
+            "prompt": "`ldr w8, [x0]` · `add w8, w8, #1` · `str w8, [x0]`. Which line of C++ is this, if x0 is p?",
+            "options": [
+              "`p++`",
+              "`(*p)++`",
+              "`p[1]`"
+            ],
+            "answer": "B",
+            "explain": "Read what is at the address, add one, and write it back to the same address. `p++` would change x0 itself."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "You need only a handful of instructions to follow most code.",
+    "A loop is a label, some work, a comparison and a jump back.",
+    "The optimiser may replace your code by anything with the same result."
+  ]
+}

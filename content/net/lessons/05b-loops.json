@@ -1,0 +1,420 @@
+{
+  "id": "net.spanning-tree",
+  "title": "Loops and spanning tree",
+  "minutes": 5,
+  "needs": [
+    "net.switches"
+  ],
+  "cards": [
+    {
+      "title": "A spare cable",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Three switches, each connected to both others. If one cable breaks, there is another way."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A sensible idea. And it can take down the whole building."
+        }
+      ]
+    },
+    {
+      "title": "The broadcast storm",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One computer sends one frame to everyone."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "PC",
+                "icon": "laptop",
+                "color": "grey",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "a",
+                "label": "Switch A",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Switch B",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "c",
+                "label": "Switch C",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "p",
+                "a"
+              ],
+              [
+                "a",
+                "b"
+              ],
+              [
+                "a",
+                "c"
+              ],
+              [
+                "b",
+                "c"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "A floods it to B and C.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "a",
+                    "label": "all!"
+                  }
+                ]
+              },
+              {
+                "note": "Both flood it on, also to each other.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "all!",
+                    "color": "red"
+                  },
+                  {
+                    "from": "a",
+                    "to": "c",
+                    "label": "all!",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "Two copies, in opposite directions.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "c",
+                    "label": "all!",
+                    "color": "red"
+                  },
+                  {
+                    "from": "c",
+                    "to": "b",
+                    "label": "all!",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "Back to A, which floods them again.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": "all!",
+                    "color": "red"
+                  },
+                  {
+                    "from": "c",
+                    "to": "a",
+                    "label": "all!",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "This never ends. Soon the links are full, and all lights flash.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "all!",
+                    "color": "red"
+                  },
+                  {
+                    "from": "a",
+                    "to": "c",
+                    "label": "all!",
+                    "color": "red"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why doesn’t IP have this?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An IP packet carries a counter, the TTL. Each router takes one off, and at zero the packet is thrown away."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Ethernet frames have no such counter."
+        }
+      ]
+    },
+    {
+      "title": "The idea",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Keep the cables, but switch off as many as needed until no loop is left. What remains is a **tree**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The switches work it out by themselves, with the **Spanning Tree Protocol**."
+        }
+      ]
+    },
+    {
+      "title": "How they agree",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Switch A",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "ID 1"
+              },
+              {
+                "id": "b",
+                "label": "Switch B",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "ID 2"
+              },
+              {
+                "id": "c",
+                "label": "Switch C",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "ID 3"
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "a",
+                "c"
+              ],
+              [
+                "b",
+                "c"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Everybody claims: I am the root!",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "root: 1"
+                  },
+                  {
+                    "from": "b",
+                    "to": "c",
+                    "label": "root: 2"
+                  },
+                  {
+                    "from": "c",
+                    "to": "a",
+                    "label": "root: 3"
+                  }
+                ]
+              },
+              {
+                "note": "The lowest ID wins. A is the root.",
+                "set": {
+                  "a": [
+                    "ID 1",
+                    "root"
+                  ]
+                },
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "B and C each find their shortest way to the root: directly.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "a"
+                  },
+                  {
+                    "from": "c",
+                    "to": "a"
+                  }
+                ]
+              },
+              {
+                "note": "The link between B and C isn’t needed. C blocks its end.",
+                "unlink": [
+                  [
+                    "b",
+                    "c"
+                  ]
+                ],
+                "set": {
+                  "c": [
+                    "ID 3",
+                    "blocks B"
+                  ]
+                },
+                "mark": [
+                  "c"
+                ]
+              },
+              {
+                "note": "A–C breaks! C notices, and opens the blocked port.",
+                "unlink": [
+                  [
+                    "a",
+                    "c"
+                  ]
+                ],
+                "link": [
+                  [
+                    "b",
+                    "c"
+                  ]
+                ],
+                "set": {
+                  "c": [
+                    "ID 3",
+                    "via B"
+                  ]
+                },
+                "mark": [
+                  "c"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "How long does it take?",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Classic version",
+              "value": 50,
+              "display": "30 to 50 s",
+              "color": "red"
+            },
+            {
+              "label": "Rapid version (RSTP)",
+              "value": 1,
+              "display": "a second or less",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "All modern switches use the rapid one."
+        }
+      ]
+    },
+    {
+      "title": "Choose the root yourself",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "By default the lowest MAC address wins. That is often the **oldest** switch in the house."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So give a central, fast one a low priority number."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.stp-root",
+            "type": "choice",
+            "prompt": "Four switches have the priorities 32768, 32768, 4096 and 32768. Which one becomes the root?",
+            "options": [
+              "The one with the lowest MAC address",
+              "The one with 4096",
+              "The one switched on first"
+            ],
+            "answer": "B",
+            "explain": "The priority is compared first, and the lowest wins. MAC addresses only decide a tie."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Ethernet frames have no hop limit. In a loop, a broadcast circles for ever and multiplies.",
+    "**Spanning tree** switches off spare links until there is only one path between any two switches.",
+    "If a link breaks, a blocked one takes over."
+  ]
+}

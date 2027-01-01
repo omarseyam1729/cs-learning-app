@@ -1,0 +1,160 @@
+{
+  "id": "arch.performance",
+  "title": "How fast is it?",
+  "minutes": 5,
+  "needs": [
+    "arch.datapath"
+  ],
+  "cards": [
+    {
+      "title": "Is 4 GHz faster than 3 GHz?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A clock of 4 GHz ticks four billion times a second."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "But what gets done in a tick? Two chips can need a different number of ticks for the same work."
+        }
+      ]
+    },
+    {
+      "title": "The one formula",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "time = instructions × CPI × cycle time"
+        },
+        {
+          "type": "text",
+          "md": "**CPI** is cycles per instruction, on average. Under 1 is possible: modern cores finish several per cycle."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.cpu-time",
+            "type": "number",
+            "prompt": "A program runs 6 billion instructions with a CPI of 0.5 on a 3 GHz chip. How many seconds does it take?",
+            "answer": 1,
+            "explain": "6 billion × 0.5 = 3 billion cycles. At 3 billion cycles per second, that is 1 second.",
+            "unit": "seconds"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Who controls what",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Instructions",
+              "note": "the algorithm and the compiler",
+              "color": "blue"
+            },
+            {
+              "label": "CPI",
+              "note": "the chip’s design, and cache misses",
+              "color": "blue"
+            },
+            {
+              "label": "Cycle time",
+              "note": "the chip’s design and manufacturing",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Speeding up a part",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Half of a program’s time goes into drawing. You make drawing 100 times faster."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The program is not even twice as fast. The other half still takes as long as before."
+        }
+      ]
+    },
+    {
+      "title": "Amdahl’s law",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Extra cores speed up only the parallel part. Move both sliders."
+        },
+        {
+          "type": "sim",
+          "sim": "speedup",
+          "config": {
+            "law": "amdahl",
+            "parallel": 50,
+            "cores": 64
+          }
+        }
+      ]
+    },
+    {
+      "title": "Key lesson",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "Make the common case fast."
+        },
+        {
+          "type": "text",
+          "md": "Measure first. Improving something that takes 5% of the time can save at most 5%."
+        }
+      ]
+    },
+    {
+      "title": "Why benchmarks mislead",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "One number hides many",
+              "note": "A chip may shine at video and not at compiling",
+              "color": "red"
+            },
+            {
+              "label": "Tuned for the test",
+              "note": "Some settings exist only to look good",
+              "color": "red"
+            },
+            {
+              "label": "Short runs",
+              "note": "A phone slows down when it gets warm",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The best benchmark is the program you run."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Time = instructions × cycles per instruction × time per cycle. All three matter.",
+    "**Amdahl’s law**: the part you didn’t speed up sets the limit.",
+    "Only the time for your own program counts. Gigahertz alone say little."
+  ]
+}

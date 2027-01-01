@@ -1,0 +1,255 @@
+{
+  "id": "os.leaks",
+  "title": "When the wall leaks",
+  "minutes": 4,
+  "needs": [
+    "os.trap",
+    "os.tlb"
+  ],
+  "cards": [
+    {
+      "title": "Working ahead",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "To be fast, a CPU guesses which way a branch will go and starts on the next instructions early."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If the guess was wrong, it throws the results away. Officially, nothing happened."
+        }
+      ]
+    },
+    {
+      "title": "But something did happen",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The abandoned work pulled data into the **cache**. Cached data loads faster."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Anyone with a good clock can tell."
+        }
+      ]
+    },
+    {
+      "title": "Meltdown",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "How a program read kernel memory without permission."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Attacker",
+                "icon": "attacker",
+                "color": "red",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "secret = ?"
+              },
+              {
+                "id": "k",
+                "label": "Kernel memory",
+                "icon": "lock",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "secret: 42"
+              },
+              {
+                "id": "c",
+                "label": "Cache",
+                "icon": "memory",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "256 lines, all cold"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "The program reads a secret byte from the kernel. That is forbidden.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "k",
+                    "label": "read",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "The fault is coming. But the CPU has already worked ahead with the value.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "p",
+                    "label": "42",
+                    "color": "blue"
+                  }
+                ],
+                "mark": [
+                  "k"
+                ]
+              },
+              {
+                "note": "It uses the secret to touch one of 256 lines: number 42.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "c",
+                    "label": "touch line 42",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "c": "line 42 is warm"
+                }
+              },
+              {
+                "note": "The fault arrives and erases everything. Except which line is warm.",
+                "set": {
+                  "p": "secret = ?"
+                },
+                "mark": [
+                  "c"
+                ]
+              },
+              {
+                "note": "The program times all 256 lines. One is fast.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "p",
+                    "label": "42 is fast!",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "p": "secret = 42"
+                },
+                "mark": [
+                  "p"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The fix was brutal",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Stop mapping the kernel at all while programs run."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Every system call then needs two page table changes, and became a good deal dearer. Newer chips check first and don’t need it."
+        }
+      ]
+    },
+    {
+      "title": "Spectre is subtler",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It trains the branch predictor, so that the victim’s **own** code briefly runs down a wrong path."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "There is no single fix. Kernels carry dozens of small ones."
+        }
+      ]
+    },
+    {
+      "title": "Locks against ordinary attacks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Most attacks use a plain bug that overwrites memory."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Data can’t be executed",
+              "note": "NX · UXN",
+              "color": "green"
+            },
+            {
+              "label": "Kernel can’t run user memory",
+              "note": "SMEP · PXN",
+              "color": "green"
+            },
+            {
+              "label": "Kernel can’t casually read it",
+              "note": "SMAP · PAN",
+              "color": "green"
+            },
+            {
+              "label": "Return addresses can’t be forged",
+              "note": "shadow stack · signatures",
+              "color": "green"
+            }
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "The names are for x86 and ARM.",
+            "",
+            "ARM can also give every 16 bytes of memory one of 16 colours, and the same colour to the pointers that may use it. Use a pointer after its memory was freed and recoloured, and the chip objects. Apple turned a form of this on for the iPhone 17.",
+            "",
+            "Software adds one trick: everything loads at random addresses, so an attacker must first find out where anything is."
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.smap",
+            "type": "choice",
+            "prompt": "The kernel must read your “hi” from your memory, but the chip forbids it to touch user memory. So how?",
+            "options": [
+              "Through a shared page",
+              "It lifts the ban for just a few instructions",
+              "User memory is exempt in system calls"
+            ],
+            "answer": "B",
+            "explain": "One special function opens the gate, copies, and shuts it. If any other kernel code follows a user’s pointer, it faults."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The chip’s rules are about results. **Meltdown** and **Spectre** read secrets from timing instead.",
+    "A CPU works ahead on guesses. Abandoned work still leaves traces in the cache.",
+    "Against ordinary attacks the chip marks memory: no execution, no kernel peeking, signed pointers."
+  ]
+}

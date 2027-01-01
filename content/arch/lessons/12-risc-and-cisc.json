@@ -1,0 +1,153 @@
+{
+  "id": "arch.risc-cisc",
+  "title": "RISC and CISC",
+  "minutes": 4,
+  "needs": [
+    "arch.addressing"
+  ],
+  "cards": [
+    {
+      "title": "Two philosophies",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "CISC: complex",
+            "md": "One instruction can do a lot, so programs are short. x86."
+          },
+          "right": {
+            "title": "RISC: reduced",
+            "md": "Simple, regular instructions. A program needs more of them, but each is easy to run fast. ARM and RISC-V."
+          }
+        }
+      ]
+    },
+    {
+      "title": "The same line of C",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`*a += b;`"
+        },
+        {
+          "type": "code",
+          "code": [
+            "add %esi, (%rdi)"
+          ],
+          "caption": "x86: read, add and write in one"
+        },
+        {
+          "type": "code",
+          "code": [
+            "ldr w2, [x0]",
+            "add w2, w2, w1",
+            "str w2, [x0]"
+          ],
+          "caption": "ARM: load, compute, store"
+        }
+      ]
+    },
+    {
+      "title": "Side by side",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "",
+            "x86-64",
+            "ARM64"
+          ],
+          "rows": [
+            [
+              "Length",
+              "1 to 15 bytes",
+              "always 4"
+            ],
+            [
+              "Registers",
+              "16",
+              "31"
+            ],
+            [
+              "Memory",
+              "nearly any instruction",
+              "only load and store"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Why regular is good",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If every instruction is 4 bytes, you know where the next eight begin. You can decode them all at once."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "On x86 you must first work out where each one ends."
+        }
+      ]
+    },
+    {
+      "title": "x86 cheats",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Since the 1990s, x86 chips translate each instruction into simple internal steps, **micro-operations**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Behind the decoder, the two families look much alike."
+        }
+      ]
+    },
+    {
+      "title": "So does it matter?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Less than it used to. Caches, prediction and manufacturing matter more."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The simpler decoder still saves power and lets a chip start more instructions per cycle. That helps in phones and laptops."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.risc",
+            "type": "multi",
+            "prompt": "Which of these are typical of RISC?",
+            "options": [
+              "All instructions have the same length",
+              "Arithmetic works directly on memory",
+              "Many registers",
+              "Only loads and stores touch memory"
+            ],
+            "answers": [
+              "A",
+              "C",
+              "D"
+            ],
+            "explain": "Arithmetic on memory is typical of CISC. RISC needs many registers because everything must be loaded first."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**CISC** gives one instruction a lot to do. **RISC** keeps each one simple and regular.",
+    "On ARM only loads and stores touch memory. On x86, arithmetic can too.",
+    "Inside, modern x86 chips split instructions into simple steps, so the difference has shrunk."
+  ]
+}

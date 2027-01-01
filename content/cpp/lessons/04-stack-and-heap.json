@@ -1,0 +1,301 @@
+{
+  "id": "cpp.stack-heap",
+  "title": "Stack and heap",
+  "minutes": 5,
+  "needs": [
+    "cpp.types"
+  ],
+  "cards": [
+    {
+      "title": "Where things live",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "code     0x1025105d0",
+            "global   0x102518000",
+            "heap     0x102c81de0",
+            "stack    0x16d8ee204"
+          ],
+          "caption": "One run on an M4 Mac"
+        },
+        {
+          "type": "text",
+          "md": "Four variables, four regions, far apart."
+        }
+      ]
+    },
+    {
+      "title": "Frames come and go",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "int twice(int n) {",
+              "  int r = n * 2;",
+              "  return r;",
+              "}",
+              "int main() {",
+              "  int a = twice(4);",
+              "  int* p = new int(a);",
+              "  delete p;",
+              "}"
+            ],
+            "steps": [
+              {
+                "line": 5,
+                "call": "main",
+                "note": "main gets a frame."
+              },
+              {
+                "line": 1,
+                "call": "twice",
+                "vars": {
+                  "n": "4"
+                },
+                "note": "A new frame on top of it, for n and r."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "r": "8"
+                }
+              },
+              {
+                "line": 6,
+                "ret": true,
+                "vars": {
+                  "a": "8"
+                },
+                "note": "The frame is gone. Only the result was handed over."
+              },
+              {
+                "line": 7,
+                "vars": {
+                  "p": "->h"
+                },
+                "heap": {
+                  "h": "int 8"
+                },
+                "note": "p is on the stack. What it points to is on the heap."
+              },
+              {
+                "line": 8,
+                "free": [
+                  "h"
+                ],
+                "note": "Without this line, the int would never be freed: a leak."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What a frame holds",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Return address",
+              "note": "where to go on",
+              "color": "blue"
+            },
+            {
+              "label": "Local variables",
+              "note": "if they don’t fit in registers",
+              "color": "blue"
+            },
+            {
+              "label": "Saved registers",
+              "note": "what the caller still needs",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Making one costs a single instruction: subtract from the stack pointer."
+        }
+      ]
+    },
+    {
+      "title": "new and delete",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "new T",
+              "note": "ask the allocator for sizeof(T) bytes, then run the constructor",
+              "color": "amber"
+            },
+            {
+              "label": "delete p",
+              "note": "run the destructor, then give the bytes back",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Inside an allocator",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It keeps lists of free blocks, sorted by size."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Your program",
+                "icon": "code",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "f",
+                "label": "Free, 32 bytes",
+                "icon": "queue",
+                "color": "green",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": [
+                  "#1  #2  #3"
+                ]
+              },
+              {
+                "id": "k",
+                "label": "Kernel",
+                "icon": "chip",
+                "color": "grey",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "asleep"
+              }
+            ],
+            "links": [
+              [
+                "f",
+                "k"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "new needs 24 bytes. The list for 32 fits.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "f",
+                    "label": "24 bytes?"
+                  }
+                ]
+              },
+              {
+                "note": "The first block is taken off the list. No system call.",
+                "move": [
+                  {
+                    "from": "f",
+                    "to": "p",
+                    "label": "#1",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "f": [
+                    "#2  #3"
+                  ]
+                }
+              },
+              {
+                "note": "delete puts it back at the front.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "f",
+                    "label": "#1"
+                  }
+                ],
+                "set": {
+                  "f": [
+                    "#1  #2  #3"
+                  ]
+                }
+              },
+              {
+                "note": "Only when the lists run dry is the kernel asked, for a large piece.",
+                "move": [
+                  {
+                    "from": "f",
+                    "to": "k",
+                    "label": "mmap",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "k": "gives 1 MB"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What it costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`new` and `delete` of 32 bytes took **16 ns** together, on an M4 Pro."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A place on the stack costs part of one instruction. So a `new` in a hot loop is often its most expensive line."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.stack-or-heap",
+            "type": "choice",
+            "prompt": "`std::vector<int> v(1000);` as a local variable. Where are the 1,000 numbers?",
+            "options": [
+              "On the stack",
+              "On the heap",
+              "In the data section"
+            ],
+            "answer": "B",
+            "explain": "On the stack are only 24 bytes: a pointer, the size and the capacity. The numbers themselves are on the heap, and the vector frees them for you."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Each call gets a **frame** on the stack. It disappears when the function returns.",
+    "`new` asks an **allocator** for heap memory, and it stays until `delete`.",
+    "Most `new` calls never reach the kernel. They take a block from a list."
+  ]
+}

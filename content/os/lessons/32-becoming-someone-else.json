@@ -1,0 +1,160 @@
+{
+  "id": "os.switch",
+  "title": "Becoming someone else",
+  "minutes": 4,
+  "needs": [
+    "os.tlb",
+    "os.scheduler"
+  ],
+  "cards": [
+    {
+      "title": "What is a thread, to the CPU?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The contents of the registers, and the memory they point to."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Save the registers, and the thread is frozen perfectly. Load them next Tuesday, and it carries on without noticing."
+        }
+      ]
+    },
+    {
+      "title": "The switch",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The timer has fired and A is already inside the kernel. Watch the stack pointer."
+        },
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "load B's page table root",
+              "push A's registers",
+              "save A's stack pointer",
+              "load B's stack pointer",
+              "pop B's registers",
+              "return"
+            ],
+            "left": "The core",
+            "right": "Memory",
+            "steps": [
+              {
+                "line": 1,
+                "call": "CPU",
+                "vars": {
+                  "sp": "->a",
+                  "page table": "A"
+                },
+                "heap": {
+                  "a": "A’s kernel stack",
+                  "b": "B’s kernel stack"
+                },
+                "note": "Thread A has used up its turn. B is next."
+              },
+              {
+                "line": 1,
+                "vars": {
+                  "page table": "B"
+                },
+                "note": "B belongs to another process, so the page table changes."
+              },
+              {
+                "line": 2,
+                "heap": {
+                  "a": "A’s stack + registers"
+                },
+                "note": "The registers that matter go onto A’s own kernel stack."
+              },
+              {
+                "line": 3,
+                "note": "A’s stack pointer is stored in A’s record."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "sp": "->b"
+                },
+                "note": "This is the whole trick. From here on, we are B."
+              },
+              {
+                "line": 5,
+                "note": "B’s registers come back from B’s stack."
+              },
+              {
+                "line": 6,
+                "note": "“Return” goes to wherever B was when it was frozen. A went in, B comes out."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What it costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "About 3 μs here, including the system calls around it. The switch itself is a fraction of that."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The larger cost appears on no bill: B finds the caches and the TLB full of A’s things, and runs slowly for a while."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.thread-switch",
+            "type": "choice",
+            "prompt": "Switching between two threads of one process is cheaper than between two processes. By how much?",
+            "options": [
+              "About 10%",
+              "About half",
+              "About ten times"
+            ],
+            "answer": "A",
+            "explain": "2.9 against 3.2 μs. Threads only skip the page table change, and address space tags make that cheap."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Threads are not lighter here",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "misconception",
+          "md": "“Threads are light, processes are heavy.” True for creating them and for sharing data. Hardly true for switching."
+        }
+      ]
+    },
+    {
+      "title": "Switching without the kernel",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Goroutines, Java’s virtual threads and async functions swap stacks in ordinary user code."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That takes around a hundred nanoseconds, and a program can have a million of them."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "To the CPU, a thread is its registers and the memory they point to.",
+    "The heart of a **context switch** is saving one stack pointer and loading another.",
+    "The larger cost comes afterwards: the caches are full of somebody else’s data."
+  ]
+}

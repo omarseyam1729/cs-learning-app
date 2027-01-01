@@ -1,0 +1,232 @@
+{
+  "id": "net.osi-real",
+  "title": "Where the model breaks",
+  "minutes": 4,
+  "needs": [
+    "net.encapsulation"
+  ],
+  "cards": [
+    {
+      "title": "The winner had fewer layers",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "OSI",
+            "TCP/IP"
+          ],
+          "rows": [
+            [
+              "7, 6, 5",
+              "Application"
+            ],
+            [
+              "4",
+              "Transport"
+            ],
+            [
+              "3",
+              "Internet"
+            ],
+            [
+              "2, 1",
+              "Link"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Layers 5 and 6 are real jobs. But no separate box or header does them: the application takes care of it."
+        }
+      ]
+    },
+    {
+      "title": "Why OSI’s own protocols lost",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "TCP/IP was already running",
+              "note": "from 1 January 1983",
+              "color": "blue"
+            },
+            {
+              "label": "It was free",
+              "note": "in every university’s Unix, with specifications anyone could read",
+              "color": "blue"
+            },
+            {
+              "label": "It was simpler",
+              "note": "OSI grew in committees, with options for everybody",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Misfits",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "Thing",
+            "Why it doesn’t fit"
+          ],
+          "rows": [
+            [
+              "ARP",
+              "inside Ethernet, but about IP addresses"
+            ],
+            [
+              "TLS",
+              "above TCP, below HTTP"
+            ],
+            [
+              "NAT",
+              "a layer 3 box that changes layer 4 ports"
+            ],
+            [
+              "QUIC",
+              "transport, encryption and streams in one, on top of UDP"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Layers inside layers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A tunnel carries one network’s packets as the payload of another. Data centres put whole Ethernet frames inside UDP:"
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Ethernet, IP, UDP",
+              "note": "the outer network",
+              "color": "grey"
+            },
+            {
+              "label": "VXLAN",
+              "note": "says which inner network",
+              "color": "amber"
+            },
+            {
+              "label": "Ethernet, IP, TCP",
+              "note": "the inner network",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The routers in between see only the outer part."
+        }
+      ]
+    },
+    {
+      "title": "How people really use the numbers",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "They say",
+            "They mean"
+          ],
+          "rows": [
+            [
+              "“L2 switch”",
+              "looks only at MAC addresses"
+            ],
+            [
+              "“L4 load balancer”",
+              "looks at addresses and ports"
+            ],
+            [
+              "“L7 load balancer”",
+              "reads the HTTP request"
+            ],
+            [
+              "“It’s a layer 1 problem”",
+              "check the cable"
+            ],
+            [
+              "“Layer 8”",
+              "the person in front of the screen"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A plan for finding faults",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Work upwards. Each answer rules out a layer:"
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "1",
+              "note": "Is there a link light?",
+              "color": "grey"
+            },
+            {
+              "label": "2",
+              "note": "Do I know the router’s MAC address?",
+              "color": "amber"
+            },
+            {
+              "label": "3",
+              "note": "Does ping get through?",
+              "color": "red"
+            },
+            {
+              "label": "4",
+              "note": "Is the port open?",
+              "color": "blue"
+            },
+            {
+              "label": "7",
+              "note": "Is the answer sensible?",
+              "color": "purple"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.refused",
+            "type": "choice",
+            "prompt": "`ping 192.0.2.5` works. `curl http://192.0.2.5` says “connection refused”. Where is the problem?",
+            "options": [
+              "Layers 1 to 3",
+              "At layer 4 or above: nothing is listening on port 80",
+              "In DNS"
+            ],
+            "answer": "B",
+            "explain": "Ping proves that layers 1 to 3 work in both directions. “Refused” even comes from the server itself: it is there, but no program is waiting on that port."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The internet runs on **TCP/IP**, which has four or five layers. OSI gives us the words.",
+    "Real protocols don’t always fit: TLS, ARP, NAT, QUIC and tunnels sit between or across layers.",
+    "Engineers use the numbers every day: L2 switch, L4 or L7 load balancer."
+  ]
+}

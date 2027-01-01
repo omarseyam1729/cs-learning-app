@@ -1,0 +1,147 @@
+{
+  "id": "arch.cache-misses",
+  "title": "Misses, writes, replacement",
+  "minutes": 5,
+  "needs": [
+    "arch.cache"
+  ],
+  "cards": [
+    {
+      "title": "Three kinds of miss",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Cold",
+              "note": "The first time anyone asks for this line",
+              "color": "red"
+            },
+            {
+              "label": "Capacity",
+              "note": "The data doesn’t fit in the cache",
+              "color": "amber"
+            },
+            {
+              "label": "Conflict",
+              "note": "It would fit, but too many lines share a set",
+              "color": "purple"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Somebody has to go",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The set is full and a new line comes in. Which one leaves?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**LRU**: the one that was unused for longest. It bets that the past looks like the future."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "True LRU needs a lot of bookkeeping with 8 or 16 ways. Real chips use approximations, such as a small tree of bits that points away from recently used lines. Random choice is surprisingly close."
+        }
+      ]
+    },
+    {
+      "title": "When you write",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Write-through",
+            "md": "Write to the cache **and** to memory, every time. Simple and slow."
+          },
+          "right": {
+            "title": "Write-back",
+            "md": "Write to the cache only, and mark the line as changed. Memory hears about it later."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Write-back at work",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two writes to set 0, then two reads that push them out. Look for the red dots."
+        },
+        {
+          "type": "sim",
+          "sim": "cache",
+          "config": {
+            "sets": 2,
+            "ways": 2,
+            "lineBytes": 4,
+            "addressBits": 6,
+            "accesses": [
+              "w0",
+              "w1",
+              8,
+              16,
+              24
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What does it cost on average?",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "hit time + miss rate × miss penalty"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "1 ns for a hit, 100 ns for a miss, 2% misses: 1 + 0.02 × 100 = **3 ns**."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.amat",
+            "type": "number",
+            "prompt": "Hit time 1 ns, miss penalty 100 ns. You halve the miss rate from 4% to 2%. By how many ns does the average drop?",
+            "answer": 2,
+            "explain": "From 1 + 4 = 5 ns to 1 + 2 = 3 ns. The cache got no faster, but memory looks 40% faster.",
+            "unit": "ns"
+          }
+        }
+      ]
+    },
+    {
+      "title": "99% is not enough",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A hit rate of 99% sounds perfect. With these numbers, half of all the time still goes into the 1%."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is why a few misses in a hot loop matter so much."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Misses come in three kinds: first use, too little room, and collisions.",
+    "**Write-back** caches keep changes and write them to memory only when the line leaves.",
+    "Average access time = hit time + miss rate × miss penalty."
+  ]
+}

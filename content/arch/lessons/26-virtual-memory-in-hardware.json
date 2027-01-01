@@ -1,0 +1,139 @@
+{
+  "id": "arch.tlb",
+  "title": "Virtual memory in hardware",
+  "minutes": 4,
+  "needs": [
+    "arch.cache"
+  ],
+  "cards": [
+    {
+      "title": "Two kinds of address",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Programs use **virtual** addresses. RAM has **physical** ones. The **MMU** in each core translates."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The operating system writes the tables. The hardware reads them."
+        }
+      ]
+    },
+    {
+      "title": "The walk",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Three addresses. Only the first needs the whole walk. Why?"
+        },
+        {
+          "type": "sim",
+          "sim": "paging",
+          "config": {
+            "addresses": [
+              "0x1000",
+              "0x1008",
+              "0x2010"
+            ],
+            "pages": {
+              "0x1": "0x8f",
+              "0x2": "0x31"
+            },
+            "tlb": 2,
+            "levels": 2
+          }
+        }
+      ]
+    },
+    {
+      "title": "The TLB",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It holds the most recent translations: typically 64 to 200 in the first level, and some thousands in the second."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With 4 KB pages, 64 entries cover only 256 KB of memory."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.tlb-reach",
+            "type": "number",
+            "prompt": "A TLB has 1,500 entries and pages are 4 KB. How many MB can it cover? Round to a whole number.",
+            "answer": 6,
+            "explain": "1,500 × 4 KB = 6,000 KB, about 6 MB. With 2 MB pages the same TLB would cover 3 GB. Databases use huge pages for this reason.",
+            "unit": "MB",
+            "tolerance": 0.2
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two lookups, one after the other?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "First translate, then look in the cache. That would slow down every single access."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "But the last 12 bits, the **offset**, are the same in both addresses."
+        }
+      ]
+    },
+    {
+      "title": "Start both at once",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If the offset alone is enough to choose the cache set, the cache can start at once."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "By the time the tags are ready to compare, the TLB has the answer."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "With 4 KB pages the offset has 12 bits: 6 for the byte in a 64-byte line, 6 for 64 sets. So such an L1 cache can have at most 64 sets, and it grows only by adding ways: 64 sets × 64 bytes × 8 ways = 32 KB.",
+            "",
+            "Apple uses 16 KB pages, which leaves two more bits. That is one reason its L1 caches can be so large.",
+            "",
+            "The name for this is **virtually indexed, physically tagged**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The worst case",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "TLB miss, and the page tables aren’t in the cache either: four more trips to RAM."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "For programs that jump around in gigabytes, this is a large part of their time."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Every address a program uses is translated by the **MMU**, page by page.",
+    "The **TLB** is a cache for translations. A miss costs a walk through the page tables.",
+    "The cache can start looking while the TLB translates, because the offset doesn’t change."
+  ]
+}

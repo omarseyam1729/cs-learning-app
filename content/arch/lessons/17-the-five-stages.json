@@ -1,0 +1,152 @@
+{
+  "id": "arch.pipeline",
+  "title": "The five stages",
+  "minutes": 4,
+  "needs": [
+    "arch.datapath",
+    "arch.performance"
+  ],
+  "cards": [
+    {
+      "title": "Laundry",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Wash, dry, fold: each takes half an hour. Three loads, one after the other, take 4½ hours."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "But while the first load dries, the washer is free. Overlap them, and you are done after 2½ hours."
+        }
+      ]
+    },
+    {
+      "title": "The same for instructions",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "IF",
+              "note": "fetch the instruction",
+              "color": "blue"
+            },
+            {
+              "label": "ID",
+              "note": "decode, read registers",
+              "color": "purple"
+            },
+            {
+              "label": "EX",
+              "note": "compute",
+              "color": "red"
+            },
+            {
+              "label": "MEM",
+              "note": "read or write memory",
+              "color": "amber"
+            },
+            {
+              "label": "WB",
+              "note": "write the result",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "See them overlap",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Count how many stages are busy in cycle 5."
+        },
+        {
+          "type": "sim",
+          "sim": "pipeline",
+          "config": {
+            "program": [
+              "add r1, r2, r3",
+              "sub r4, r5, r6",
+              "and r7, r8, r9",
+              "or r10, r11, r12",
+              "xor r13, r14, r15"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Throughput and latency",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Latency",
+            "md": "The time for **one** instruction: still five cycles."
+          },
+          "right": {
+            "title": "Throughput",
+            "md": "How many finish per cycle: now up to one."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Pipelining helps throughput only."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.pipe-cycles",
+            "type": "number",
+            "prompt": "A five-stage pipeline runs 100 instructions with no delays. How many cycles?",
+            "answer": 104,
+            "explain": "The first takes 5 cycles. Then one finishes in every cycle: 5 + 99 = 104. Without a pipeline it would be 500.",
+            "unit": "cycles"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Shorter stages, faster clock",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A cycle must only be as long as the slowest **stage**, not the whole instruction."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "More and shorter stages allow a faster clock. Modern chips have 10 to 20."
+        }
+      ]
+    },
+    {
+      "title": "Why not 100 stages?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Every boundary between stages costs a little time. And the longer the pipe, the more is lost when something goes wrong."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "What can go wrong? That is next."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **pipeline** starts the next instruction before the last one is finished.",
+    "It improves **throughput**, how many finish per second. One instruction takes no less time.",
+    "With five stages, the best possible speedup is five."
+  ]
+}

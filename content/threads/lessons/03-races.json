@@ -1,0 +1,197 @@
+{
+  "id": "threads.races",
+  "title": "Races, in depth",
+  "minutes": 5,
+  "needs": [
+    "threads.speedup"
+  ],
+  "cards": [
+    {
+      "title": "One line, three steps",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`counter++` looks like one step. The CPU needs three: load, add, store."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Another thread can slip in between any two of them."
+        }
+      ]
+    },
+    {
+      "title": "How much gets lost",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two threads add 1 to the same counter, a million times each. It should end at 2,000,000."
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "1000000",
+            "1001836",
+            "1022017"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Three runs on an M4 Pro. Nearly half was lost, and never the same amount."
+        }
+      ]
+    },
+    {
+      "title": "Check, then act",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The account holds 100. Two people withdraw 100 each."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "load r1, balance",
+                  "blt r1, 100, no",
+                  "atomic_add balance, -100",
+                  "no:"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "load r1, balance",
+                  "blt r1, 100, no",
+                  "atomic_add balance, -100",
+                  "no:"
+                ]
+              }
+            ],
+            "shared": {
+              "balance": 100
+            },
+            "expect": "balance == 0"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two kinds of trouble",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Data race",
+            "md": "Two threads, same memory, at least one writes, no protection. In C++ anything may happen."
+          },
+          "right": {
+            "title": "Race condition",
+            "md": "The result depends on who is faster. Possible even if every single access is safe."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "You just saw the second kind without the first."
+        }
+      ]
+    },
+    {
+      "title": "The critical section",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The check and the withdrawal belong together. Nobody may come in between."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Code that needs this is called a **critical section**."
+        }
+      ]
+    },
+    {
+      "title": "Protected",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The same with a lock. Try every ordering."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "lock m",
+                  "load r1, balance",
+                  "blt r1, 100, no",
+                  "atomic_add balance, -100",
+                  "no:",
+                  "unlock m"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "lock m",
+                  "load r1, balance",
+                  "blt r1, 100, no",
+                  "atomic_add balance, -100",
+                  "no:",
+                  "unlock m"
+                ]
+              }
+            ],
+            "shared": {
+              "balance": 100
+            },
+            "locks": [
+              "m"
+            ],
+            "expect": "balance == 0"
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.race-line",
+            "type": "line",
+            "prompt": "Two threads run this. Which line lets a name be added twice?",
+            "code": [
+              "lock(m)",
+              "bool found = names.contains(x)",
+              "unlock(m)",
+              "if (!found) {",
+              "  lock(m)",
+              "  names.add(x)",
+              "  unlock(m)",
+              "}"
+            ],
+            "answers": [
+              3
+            ],
+            "explain": "The lock is let go between the check and the change. Another thread can add the same name in that gap."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **race condition** is a bug whose outcome depends on timing.",
+    "A **data race** is more specific: two threads touch the same memory, one writes, nothing protects it.",
+    "A **critical section** is code that only one thread may be in at a time."
+  ]
+}

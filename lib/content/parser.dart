@@ -111,6 +111,9 @@ class PackParser {
     }
   }
 
+  /// Arrows, box drawing, ticks, and most raised or lowered digits.
+  static final _noGlyph = RegExp('[\u2070\u2074-\u209F\u2190-\u21FF\u2500-\u27BF]');
+
   Future<Node?> _load(String file) async {
     // The app's font has the Greek letter mu but not the micro sign, which
     // looks the same and is what most keyboards type.
@@ -118,6 +121,12 @@ class PackParser {
     if (text == null) {
       issues.errors.add(ContentError(file, 'file not found'));
       return null;
+    }
+    final odd = _noGlyph.firstMatch(text)?[0];
+    if (odd != null) {
+      issues.warnings.add(
+        ContentError(file, 'the app\'s font has no "$odd". Arrows can be words, powers can be written 2^16'),
+      );
     }
     try {
       return Node(jsonDecode(text), file, issues);
@@ -266,6 +275,10 @@ class PackParser {
         block = CalloutBlock(n.oneOf('style', CalloutBlock.styles), n.strOr('title'), n.text('md'));
       case 'code':
         final code = n.text('code');
+        final long = code.split('\n').where((l) => l.length > 37).firstOrNull;
+        if (long != null) {
+          issues.warnings.add(ContentError(n.at('code'), 'longer than 37 letters, so a phone cuts it off: "$long"'));
+        }
         block = CodeBlock(
           code,
           lang: n.strOr('lang'),

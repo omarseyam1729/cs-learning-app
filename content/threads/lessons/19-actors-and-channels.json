@@ -1,0 +1,271 @@
+{
+  "id": "threads.messages",
+  "title": "Actors and channels",
+  "minutes": 4,
+  "needs": [
+    "threads.async"
+  ],
+  "cards": [
+    {
+      "title": "Turn it round",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "So far: everybody can reach the data, and locks keep order."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "Don’t communicate by sharing memory. Share memory by communicating."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is the motto of the language Go."
+        }
+      ]
+    },
+    {
+      "title": "A bank account as an actor",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Only the actor itself ever touches the balance."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Anna",
+                "icon": "person",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Ben",
+                "icon": "person",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "m",
+                "label": "Mailbox",
+                "icon": "mail",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "empty"
+              },
+              {
+                "id": "k",
+                "label": "Account",
+                "icon": "lock",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "balance 100"
+              }
+            ],
+            "links": [
+              [
+                "m",
+                "k"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Both send a message, at the same moment.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "m",
+                    "label": "−100"
+                  },
+                  {
+                    "from": "b",
+                    "to": "m",
+                    "label": "−100",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "m": [
+                    "Anna −100",
+                    "Ben −100"
+                  ]
+                }
+              },
+              {
+                "note": "The account reads one message at a time.",
+                "move": [
+                  {
+                    "from": "m",
+                    "to": "k",
+                    "label": "Anna",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "m": "Ben −100",
+                  "k": "balance 0"
+                }
+              },
+              {
+                "note": "Anna gets her money.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "a",
+                    "label": "ok",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "Then the next one. Not enough left.",
+                "move": [
+                  {
+                    "from": "m",
+                    "to": "k",
+                    "label": "Ben",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "m": "empty"
+                }
+              },
+              {
+                "note": "No lock, and no race.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "b",
+                    "label": "sorry",
+                    "color": "red"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Channels",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "ch := make(chan int)",
+            "go func() { ch <- work() }()",
+            "x := <-ch   // waits for the value"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "In Go, `go` starts a light thread, and the arrows send and receive."
+        }
+      ]
+    },
+    {
+      "title": "With or without a buffer",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Without",
+            "md": "The sender waits until someone receives. The two meet."
+          },
+          "right": {
+            "title": "With room for n",
+            "md": "The sender goes on until the channel is full. A bounded queue."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Who uses it?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Go",
+              "note": "channels",
+              "color": "purple"
+            },
+            {
+              "label": "Erlang, Elixir",
+              "note": "actors. WhatsApp runs on them",
+              "color": "purple"
+            },
+            {
+              "label": "Rust",
+              "note": "channels, and the compiler checks who owns what",
+              "color": "purple"
+            },
+            {
+              "label": "Web workers",
+              "note": "messages only, no shared objects by default",
+              "color": "purple"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.actor-deadlock",
+            "type": "choice",
+            "prompt": "Actor A waits for a reply from B. B waits for a reply from A. What now?",
+            "options": [
+              "Impossible with actors",
+              "A deadlock",
+              "The older message wins"
+            ],
+            "answer": "B",
+            "explain": "A circle of waiting is a deadlock, with locks or without. Actors should not wait for replies. They should handle them as one more message."
+          }
+        }
+      ]
+    },
+    {
+      "title": "What it costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each message is copied or handed over, and passes through a queue."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "For a big table that all threads read, shared memory is simpler and faster. Most real programs use both."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Instead of sharing memory and locking it, send **messages**.",
+    "A **channel** is a queue between tasks. An **actor** is a task with a mailbox and private data.",
+    "Only one owner at a time, so there is nothing to lock. Deadlocks are still possible."
+  ]
+}

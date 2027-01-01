@@ -1,0 +1,183 @@
+{
+  "id": "os.page-tables",
+  "title": "Page tables in silicon",
+  "minutes": 4,
+  "needs": [
+    "os.trap",
+    "os.memory"
+  ],
+  "cards": [
+    {
+      "title": "A table too big to have",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An address has 48 useful bits. With 4 KB pages, one flat table needs 69 billion entries. Per process."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "But address spaces are nearly empty. So the table is a **tree**, and empty branches simply aren’t there."
+        }
+      ]
+    },
+    {
+      "title": "Cut the address up",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Four levels, each with 512 entries. It takes 9 bits to choose one of 512."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "9 bits",
+              "note": "table 1",
+              "color": "blue"
+            },
+            {
+              "label": "9 bits",
+              "note": "table 2",
+              "color": "blue"
+            },
+            {
+              "label": "9 bits",
+              "note": "table 3",
+              "color": "blue"
+            },
+            {
+              "label": "9 bits",
+              "note": "table 4",
+              "color": "blue"
+            },
+            {
+              "label": "12 bits",
+              "note": "byte inside the page",
+              "color": "grey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Walk it",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A real address from a Python process. Follow it down."
+        },
+        {
+          "type": "sim",
+          "sim": "paging",
+          "config": {
+            "addresses": [
+              "0x7f5bec50f000"
+            ],
+            "pages": {
+              "0x7f5bec50f": "0x1406aa"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.offset-bits",
+            "type": "number",
+            "prompt": "Pages on a Mac are 16 KB. How many bits of an address are the offset inside the page?",
+            "answer": 14,
+            "explain": "2^14 is 16,384. With 4 KB pages it is 12 bits, because 2^12 is 4,096.",
+            "unit": "bits"
+          }
+        }
+      ]
+    },
+    {
+      "title": "What an entry says",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "64 bits: a frame number, plus flags."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Present",
+              "note": "is it there?",
+              "color": "blue"
+            },
+            {
+              "label": "User",
+              "note": "may programs touch it?",
+              "color": "blue"
+            },
+            {
+              "label": "Writable",
+              "note": "may it be changed?",
+              "color": "blue"
+            },
+            {
+              "label": "No-execute",
+              "note": "may code run from it?",
+              "color": "blue"
+            },
+            {
+              "label": "Accessed",
+              "note": "has it been used?",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The tricks are just flags",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A promise is an entry with “present” off."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Copy on write is an entry marked read-only, and a kernel that remembers it didn’t really mean it."
+        }
+      ]
+    },
+    {
+      "title": "One register to switch them all",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The top of the tree is in a system register: `CR3` on x86, `TTBR0` on ARM."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Write another value there, and you are in another address space."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "x86 has one root for everything, so every process’s table must also carry the kernel’s half. ARM has two roots: one for the process and one for the kernel. On a switch only the first changes.",
+            "",
+            "x86 is fixed at 4 KB as its smallest page. ARM lets the kernel choose 4, 16 or 64 KB. Apple chose 16, and Android is moving there. Code that hard-codes 4096 breaks."
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The page table is a tree of four levels with 512 entries each. Empty branches don’t exist.",
+    "An address is cut into four indexes of 9 bits and an offset of 12 bits.",
+    "Each entry holds a frame number and flags: present, writable, for users, executable."
+  ]
+}

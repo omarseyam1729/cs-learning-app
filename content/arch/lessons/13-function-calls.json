@@ -1,0 +1,216 @@
+{
+  "id": "arch.calls",
+  "title": "How a function call works",
+  "minutes": 5,
+  "needs": [
+    "arch.addressing"
+  ],
+  "cards": [
+    {
+      "title": "The problem",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A function can be called from a hundred places. When it is done, where does it go back to?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Somebody has to write down the **return address** before jumping."
+        }
+      ]
+    },
+    {
+      "title": "The stack",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Calls nest: the last one started is the first to finish. So the notes go on a **stack**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "One register, the **stack pointer**, marks the top. On nearly all machines it grows towards lower addresses."
+        }
+      ]
+    },
+    {
+      "title": "Watch a call",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "int square(int n) {",
+              "  int r = n * n;",
+              "  return r;",
+              "}",
+              "int main() {",
+              "  int a = square(5);",
+              "  return a;",
+              "}"
+            ],
+            "steps": [
+              {
+                "line": 5,
+                "call": "main",
+                "note": "main gets a frame for its variable a."
+              },
+              {
+                "line": 6,
+                "vars": {
+                  "a": "?"
+                },
+                "note": "The argument 5 goes into a register."
+              },
+              {
+                "line": 1,
+                "call": "square",
+                "vars": {
+                  "return to": "line 6",
+                  "n": "5"
+                },
+                "note": "call: save the return address and jump. square gets a frame of its own."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "r": "25"
+                }
+              },
+              {
+                "line": 3,
+                "note": "The result goes into the register for return values."
+              },
+              {
+                "line": 6,
+                "ret": true,
+                "vars": {
+                  "a": "25"
+                },
+                "note": "ret: jump to the saved address. The frame of square is gone."
+              },
+              {
+                "line": 7
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What is in a frame",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Return address",
+              "note": "where to go back to",
+              "color": "red"
+            },
+            {
+              "label": "Saved registers",
+              "note": "put back before returning",
+              "color": "blue"
+            },
+            {
+              "label": "Local variables",
+              "note": "those that don’t fit in registers",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Who may use which register?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "There is only one set of registers, and both functions want them."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A **calling convention** settles it: some must be saved by the caller, others by the function that is called."
+        }
+      ]
+    },
+    {
+      "title": "The rules on two systems",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "x86-64 Linux, Mac",
+            "ARM64"
+          ],
+          "rows": [
+            [
+              "First arguments",
+              "rdi, rsi, rdx, rcx",
+              "x0, x1, x2, x3"
+            ],
+            [
+              "Result",
+              "rax",
+              "x0"
+            ],
+            [
+              "Return address",
+              "on the stack",
+              "register x30"
+            ]
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "ARM’s `bl` puts the return address in a register, the **link register** x30. A function that calls nobody never has to touch memory. One that does must first save x30 on its own frame."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.recursion",
+            "type": "choice",
+            "prompt": "A function calls itself and never stops. What goes wrong first?",
+            "options": [
+              "The CPU runs out of registers",
+              "The stack runs into its limit",
+              "The program gets slower and slower"
+            ],
+            "answer": "B",
+            "explain": "Each call adds a frame. Sooner or later the stack is full: a **stack overflow**."
+          }
+        }
+      ]
+    },
+    {
+      "title": "A hole that made history",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The return address lies near the local variables. Write past the end of a local array, and you can change it."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Then “return” jumps where the attacker likes. Many defences in modern chips exist because of this."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A call saves the return address, then jumps. Return jumps back to it.",
+    "Each running function has a **stack frame** with its local variables.",
+    "A **calling convention** says which registers carry arguments and who must save what."
+  ]
+}

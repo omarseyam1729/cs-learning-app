@@ -1,0 +1,321 @@
+{
+  "id": "net.host",
+  "title": "A packet arrives",
+  "minutes": 5,
+  "needs": [
+    "net.frame"
+  ],
+  "cards": [
+    {
+      "title": "recv returns. What happened before?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Between the light on the cable and your variable lie a card, two queues, an interrupt and several layers of kernel code."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Let’s follow one packet."
+        }
+      ]
+    },
+    {
+      "title": "The way in",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "n",
+                "label": "Network card",
+                "icon": "chip",
+                "color": "amber",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "r",
+                "label": "Ring in RAM",
+                "icon": "queue",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "–  –  –"
+              },
+              {
+                "id": "k",
+                "label": "Kernel",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "busy elsewhere"
+              },
+              {
+                "id": "s",
+                "label": "Socket",
+                "icon": "box",
+                "color": "blue",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "empty"
+              },
+              {
+                "id": "p",
+                "label": "Your program",
+                "icon": "person",
+                "color": "purple",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "asleep in recv"
+              }
+            ],
+            "links": [
+              [
+                "n",
+                "r"
+              ],
+              [
+                "r",
+                "k"
+              ],
+              [
+                "k",
+                "s"
+              ],
+              [
+                "s",
+                "p"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The card checks the frame, and writes it into RAM by itself.",
+                "move": [
+                  {
+                    "from": "n",
+                    "to": "r",
+                    "label": "frame",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "r": "1  –  –"
+                }
+              },
+              {
+                "note": "Then it taps the CPU on the shoulder: an interrupt.",
+                "move": [
+                  {
+                    "from": "n",
+                    "to": "k",
+                    "label": "!",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "The kernel collects all frames waiting there.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "k",
+                    "label": "frames",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "r": "–  –  –",
+                  "k": "Ethernet, IP, TCP"
+                }
+              },
+              {
+                "note": "The port leads to your socket. The data goes into its buffer.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "s",
+                    "label": "data",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "s": "37 bytes"
+                }
+              },
+              {
+                "note": "Your program is woken up. recv copies the data and returns.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "p",
+                    "label": "37 bytes"
+                  }
+                ],
+                "set": {
+                  "p": "awake",
+                  "s": "empty"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why not one interrupt per packet?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "At a million packets per second, the CPU would do nothing but get interrupted."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So after the first one, the kernel switches interrupts off and keeps fetching until the ring is empty. Few packets: interrupts. Many: polling."
+        }
+      ]
+    },
+    {
+      "title": "Layers without copying",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The packet stays in one place. Each layer just moves the mark “my data starts here”."
+        },
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "[ Ethernet | IP | TCP | data ]",
+              "link layer: skip 14",
+              "IP:         skip 20",
+              "TCP:        skip 20",
+              "give the rest to the socket"
+            ],
+            "left": "Kernel",
+            "right": "In memory",
+            "steps": [
+              {
+                "line": 1,
+                "call": "packet",
+                "vars": {
+                  "start": "->e"
+                },
+                "heap": {
+                  "e": "Ethernet",
+                  "i": "IP",
+                  "t": "TCP",
+                  "d": "GET /"
+                }
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "start": "->i"
+                },
+                "note": "Type 0800: on to IP."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "start": "->t"
+                },
+                "note": "Protocol 6: on to TCP."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "start": "->d"
+                },
+                "note": "Port 80: which socket?"
+              },
+              {
+                "line": 5,
+                "note": "Nothing was copied so far."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two copies in all",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One from the card into RAM, and one from the kernel into your program."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "In between there are only pointers. So the many layers cost less than you might think."
+        }
+      ]
+    },
+    {
+      "title": "Where packets get lost",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "The ring is full",
+              "note": "the kernel is too slow",
+              "color": "red"
+            },
+            {
+              "label": "The socket’s buffer is full",
+              "note": "your program reads too slowly",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "UDP drops them then. TCP tells the sender in time to slow down."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.udp-drops",
+            "type": "choice",
+            "prompt": "A UDP server loses packets. The network card reports no drops. Where do you look?",
+            "options": [
+              "At the cable",
+              "At the socket’s receive buffer",
+              "At the sender’s DNS"
+            ],
+            "answer": "B",
+            "explain": "The packets arrived at the card. They were lost later, most likely because the program didn’t read fast enough and its buffer overflowed."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The network card writes frames into memory by itself (DMA), then sends an interrupt.",
+    "The kernel collects them in batches, and each layer only moves a pointer.",
+    "The data waits in the **socket’s buffer** until your program reads it."
+  ]
+}

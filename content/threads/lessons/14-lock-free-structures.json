@@ -1,0 +1,315 @@
+{
+  "id": "threads.lock-free",
+  "title": "Lock-free structures",
+  "minutes": 5,
+  "needs": [
+    "threads.memory-order"
+  ],
+  "cards": [
+    {
+      "title": "What is wrong with locks?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If the holder is paused, everyone waits. And if it crashes, they wait for ever."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**Lock-free** means: at every moment, at least one thread gets somewhere."
+        }
+      ]
+    },
+    {
+      "title": "Push onto a stack",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "C and D both want to go on top."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "t",
+                "label": "top",
+                "icon": "key",
+                "color": "amber",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "to B"
+              },
+              {
+                "id": "b",
+                "label": "B",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "a",
+                "label": "A",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "c",
+                "label": "C",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "d",
+                "label": "D",
+                "color": "red",
+                "at": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "t",
+                "b"
+              ],
+              [
+                "b",
+                "a"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Both prepare: my next node is B. Nobody else sees this yet.",
+                "link": [
+                  [
+                    "c",
+                    "b"
+                  ],
+                  [
+                    "d",
+                    "b"
+                  ]
+                ]
+              },
+              {
+                "note": "D is faster. CAS: top is still B, so now it is D.",
+                "unlink": [
+                  [
+                    "t",
+                    "b"
+                  ]
+                ],
+                "link": [
+                  [
+                    "t",
+                    "d"
+                  ]
+                ],
+                "set": {
+                  "t": "to D"
+                },
+                "mark": [
+                  "d"
+                ]
+              },
+              {
+                "note": "C tries its CAS. But top is D, not B. It fails.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "t",
+                    "label": "B?",
+                    "color": "green",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "So C looks again and points to D instead.",
+                "unlink": [
+                  [
+                    "c",
+                    "b"
+                  ]
+                ],
+                "link": [
+                  [
+                    "c",
+                    "d"
+                  ]
+                ]
+              },
+              {
+                "note": "Now it works. Nothing was lost, and nobody was blocked.",
+                "unlink": [
+                  [
+                    "t",
+                    "d"
+                  ]
+                ],
+                "link": [
+                  [
+                    "t",
+                    "c"
+                  ]
+                ],
+                "set": {
+                  "t": "to C"
+                },
+                "mark": [
+                  "c"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "In code",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "void push(Node* n) {",
+            "  n->next = top.load();",
+            "  while (!top.compare_exchange_weak(",
+            "             n->next, n)) {}",
+            "}"
+          ],
+          "highlight": [
+            3,
+            4
+          ]
+        },
+        {
+          "type": "text",
+          "md": "If the CAS fails, `n->next` has been updated for the next try."
+        }
+      ]
+    },
+    {
+      "title": "The ABA problem",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The stack is 1, 2, 3. A wants to pop 1. Before it can, B pops 1 and 2, and pushes 1 again. Can 2 come back?"
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "load r1, top",
+                  "load r2, next1",
+                  "cas r3, top, r1, r2"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "store top, 2",
+                  "store top, 3",
+                  "store next1, 3",
+                  "store top, 1"
+                ]
+              }
+            ],
+            "shared": {
+              "top": 1,
+              "next1": 2
+            },
+            "expect": "top != 2"
+          }
+        }
+      ]
+    },
+    {
+      "title": "What happened",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A checked: top is still 1. True! But 1 no longer points to 2."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The usual cure is a **version number** next to the pointer, which goes up with each change. Then old and new differ."
+        }
+      ]
+    },
+    {
+      "title": "And who deletes?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You popped a node. Another thread may still be reading it. When is it safe to free?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This is the hardest part. Answers are called **hazard pointers** and **epochs**. Languages with a garbage collector don’t have the problem."
+        }
+      ]
+    },
+    {
+      "title": "Is it worth it?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Yes",
+            "md": "A hot counter, a queue inside a library, signal and interrupt handlers."
+          },
+          "right": {
+            "title": "No",
+            "md": "Almost everywhere else. A mutex without contention costs a few nanoseconds."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Use one that experts have written and tested."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.lock-free-meaning",
+            "type": "choice",
+            "prompt": "Is a lock-free structure always faster than one with a lock?",
+            "options": [
+              "Yes",
+              "No. It promises progress, not speed",
+              "Only on x86"
+            ],
+            "answer": "B",
+            "explain": "Under heavy contention, failed CAS attempts are wasted work. What you get is that no paused thread can block the others."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Lock-free**: whatever happens to one thread, some other thread can always go on.",
+    "A lock-free stack prepares a node, then moves the top with one CAS.",
+    "**ABA**: the value is the same as before, but the world behind it has changed."
+  ]
+}

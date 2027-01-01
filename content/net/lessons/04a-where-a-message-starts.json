@@ -1,0 +1,245 @@
+{
+  "id": "net.ethernet",
+  "title": "Where does a message start?",
+  "minutes": 4,
+  "needs": [
+    "net.encapsulation"
+  ],
+  "cards": [
+    {
+      "title": "A book without spaces",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Open it on a random page. Where does the next word start?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A receiver is in the same position: an endless row of bits. It needs a rule to find the edges. This is called **framing**."
+        }
+      ]
+    },
+    {
+      "title": "Four ways",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Say the length first",
+              "note": "one wrong length, and you have lost your place",
+              "color": "amber"
+            },
+            {
+              "label": "Mark the edges with a special byte",
+              "note": "and disguise it inside the data",
+              "color": "amber"
+            },
+            {
+              "label": "Mark them with special bits",
+              "note": "the same idea, bit by bit",
+              "color": "amber"
+            },
+            {
+              "label": "Use a signal that can’t be data",
+              "note": "Ethernet does this",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Disguising a byte",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "In PPP, `7E` marks the edges. But what if your data contains a 7E?"
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "d",
+                "label": "Your data",
+                "icon": "file",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "41 7E 42"
+              },
+              {
+                "id": "s",
+                "label": "Sender",
+                "icon": "gear",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "r",
+                "label": "Receiver",
+                "icon": "gear",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "d",
+                "s"
+              ],
+              [
+                "s",
+                "r"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "41, 7E, 42. The 7E in the middle would look like an edge.",
+                "move": [
+                  {
+                    "from": "d",
+                    "to": "s",
+                    "label": "41 7E 42"
+                  }
+                ]
+              },
+              {
+                "note": "The sender writes 7D 5E instead, and puts a 7E at each end.",
+                "set": {
+                  "s": [
+                    "7E",
+                    "41 7D 5E 42",
+                    "7E"
+                  ]
+                },
+                "mark": [
+                  "s"
+                ]
+              },
+              {
+                "note": "The receiver finds the edges. 7D means: the next one is disguised.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "r",
+                    "label": "…",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "r": [
+                    "41 7D 5E 42"
+                  ]
+                }
+              },
+              {
+                "note": "7D 5E becomes 7E again. Nothing was lost.",
+                "set": {
+                  "r": [
+                    "41 7E 42"
+                  ]
+                },
+                "mark": [
+                  "r"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.stuffing",
+            "type": "choice",
+            "prompt": "In this scheme, `7D` is the escape byte. How must a real `7D` in the data be sent?",
+            "options": [
+              "As it is",
+              "As `7D 5D`",
+              "It can’t be sent"
+            ],
+            "answer": "B",
+            "explain": "Otherwise the receiver would think that the byte after it is disguised. Every escape character needs an escape for itself, just like `\\\\` in a string."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Is one error a disaster?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A full frame has 12,144 bits. All of them must survive."
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "1 bit in 1,000,000 wrong",
+              "value": 1.2,
+              "display": "1.2% of frames broken",
+              "color": "green"
+            },
+            {
+              "label": "1 in 100,000",
+              "value": 11,
+              "display": "11%",
+              "color": "amber"
+            },
+            {
+              "label": "1 in 10,000",
+              "value": 70,
+              "display": "70%",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A good cable: one frame in 80 million."
+        }
+      ]
+    },
+    {
+      "title": "Throw away or send again?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Ethernet",
+            "md": "Errors are so rare that a damaged frame is just dropped. TCP will notice."
+          },
+          "right": {
+            "title": "Wi-Fi",
+            "md": "Errors are normal. Each frame is confirmed, and repeated if needed, in microseconds."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Repairing it nearby is much quicker than waiting for the other side of the world."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The data link layer cuts the stream of bits into **frames**, for one link or one local network.",
+    "A special pattern marks the edges. If the data contains it, it must be **escaped**.",
+    "Ethernet throws damaged frames away. Wi-Fi sends them again."
+  ]
+}

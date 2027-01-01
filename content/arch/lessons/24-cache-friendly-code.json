@@ -1,0 +1,176 @@
+{
+  "id": "arch.cache-code",
+  "title": "Writing cache-friendly code",
+  "minutes": 5,
+  "needs": [
+    "arch.cache-misses"
+  ],
+  "cards": [
+    {
+      "title": "Same work, two orders",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "for (i…) for (j…) sum += m[i][j];",
+            "for (j…) for (i…) sum += m[i][j];"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Both add up the same matrix. In memory, one row follows the other."
+        }
+      ]
+    },
+    {
+      "title": "Which misses more?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Green is a hit, red a miss. Try both orders."
+        },
+        {
+          "type": "sim",
+          "sim": "cache",
+          "config": {
+            "sets": 4,
+            "ways": 1,
+            "lineBytes": 16,
+            "matrix": {
+              "rows": 5,
+              "cols": 8,
+              "elementBytes": 4
+            },
+            "controls": [
+              "order"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "On a real machine",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "8192 × 8192 integers on an Apple M4 Pro:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "By rows",
+              "value": 15.9,
+              "display": "16 ms",
+              "color": "green"
+            },
+            {
+              "label": "By columns",
+              "value": 189,
+              "display": "189 ms",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Twelve times slower, for swapping two lines."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.list-vs-array",
+            "type": "choice",
+            "prompt": "Adding up 5 million numbers in an array took 1.2 ms. How long with a linked list whose nodes are scattered over memory?",
+            "options": [
+              "About 2 ms",
+              "About 12 ms",
+              "About 580 ms"
+            ],
+            "answer": "C",
+            "explain": "579 ms, measured on an Apple M4 Pro. Nearly every step is a trip to RAM, and the address of the next node is known only when this one has arrived."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why arrays win",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Neighbours come together",
+              "note": "16 ints in every 64-byte line",
+              "color": "green"
+            },
+            {
+              "label": "The chip reads ahead",
+              "note": "A **prefetcher** sees the pattern and fetches early",
+              "color": "green"
+            },
+            {
+              "label": "No pointers to store",
+              "note": "More data fits in the cache",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Blocking",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "To multiply large matrices you need rows of one and columns of the other. One of them always misses."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So cut them into small **blocks** that fit in the cache, and finish one before you start the next."
+        }
+      ]
+    },
+    {
+      "title": "Even the loop order helps",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Multiplying two 768 × 768 matrices:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Inner loop down the columns",
+              "value": 320,
+              "display": "320 ms",
+              "color": "red"
+            },
+            {
+              "label": "Inner loop along the rows",
+              "value": 110,
+              "display": "110 ms",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The same multiplications, in another order."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Visit memory in the order it is stored: rows before columns.",
+    "Arrays beat linked lists, because neighbours arrive together and the chip can read ahead.",
+    "For large matrices, work on **blocks** that fit in the cache."
+  ]
+}

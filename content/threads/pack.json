@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "threads",
-  "version": 1,
+  "version": 2,
   "title": "Threads and parallelism",
   "subtitle": "Doing many things at once, correctly.",
   "color": "amber",
@@ -10,210 +10,52 @@
     {
       "title": "Why threads",
       "lessons": [
-        {
-          "id": "threads.concurrency",
-          "title": "Concurrent or parallel?",
-          "covers": [
-            "Two words that aren’t the same",
-            "What a thread costs",
-            "When threads help, and when they don’t"
-          ]
-        },
-        {
-          "id": "threads.speedup",
-          "title": "How much faster?",
-          "covers": [
-            "Amdahl’s law",
-            "Gustafson’s answer",
-            "Measuring speedup honestly"
-          ]
-        }
+        "lessons/01-concurrent-or-parallel.json",
+        "lessons/02-how-much-faster.json"
       ]
     },
     {
       "title": "Working together safely",
       "lessons": [
-        {
-          "id": "threads.races",
-          "title": "Races, in depth",
-          "covers": [
-            "Data races and race conditions",
-            "Critical sections",
-            "Finding every ordering in the thread lab"
-          ]
-        },
-        {
-          "id": "threads.mutex",
-          "title": "Using a mutex well",
-          "covers": [
-            "What to protect",
-            "Coarse and fine locking",
-            "Holding it briefly"
-          ]
-        },
-        {
-          "id": "threads.condvar",
-          "title": "Condition variables",
-          "covers": [
-            "Waiting for something to be true",
-            "Why the check is a loop",
-            "Lost wake-ups"
-          ]
-        },
-        {
-          "id": "threads.semaphores",
-          "title": "Semaphores and barriers",
-          "covers": [
-            "Counting permits",
-            "Meeting at a barrier"
-          ]
-        },
-        {
-          "id": "threads.rwlocks",
-          "title": "Read-write locks",
-          "covers": [
-            "Many readers or one writer",
-            "Starvation"
-          ]
-        },
-        {
-          "id": "threads.liveness",
-          "title": "Deadlock, livelock, starvation",
-          "covers": [
-            "Four conditions for a deadlock",
-            "Lock ordering",
-            "Livelock: busy and going nowhere"
-          ]
-        }
+        "lessons/03-races.json",
+        "lessons/04-using-a-mutex-well.json",
+        "lessons/05-condition-variables.json",
+        "lessons/06-semaphores-and-barriers.json",
+        "lessons/07-read-write-locks.json",
+        "lessons/08-deadlock-and-friends.json"
       ]
     },
     {
       "title": "Classic problems",
       "lessons": [
-        {
-          "id": "threads.producer-consumer",
-          "title": "Producer and consumer",
-          "covers": [
-            "A bounded queue",
-            "Two conditions, one lock"
-          ]
-        },
-        {
-          "id": "threads.readers-writers",
-          "title": "Readers and writers",
-          "covers": [
-            "Who should wait?",
-            "Three solutions"
-          ]
-        },
-        {
-          "id": "threads.philosophers",
-          "title": "Dining philosophers",
-          "covers": [
-            "Five forks",
-            "Three ways out"
-          ]
-        }
+        "lessons/09-producer-and-consumer.json",
+        "lessons/10-readers-and-writers.json",
+        "lessons/11-dining-philosophers.json"
       ]
     },
     {
       "title": "Without locks",
       "lessons": [
-        {
-          "id": "threads.atomics",
-          "title": "Atomics",
-          "covers": [
-            "Compare and swap",
-            "Building a counter and a spinlock"
-          ]
-        },
-        {
-          "id": "threads.memory-order",
-          "title": "Memory order",
-          "covers": [
-            "Why two cores disagree",
-            "Acquire and release",
-            "Sequential consistency"
-          ]
-        },
-        {
-          "id": "threads.lock-free",
-          "title": "Lock-free structures",
-          "covers": [
-            "A lock-free stack",
-            "The ABA problem",
-            "When it is worth it"
-          ]
-        }
+        "lessons/12-atomics.json",
+        "lessons/13-memory-order.json",
+        "lessons/14-lock-free-structures.json"
       ]
     },
     {
       "title": "Patterns",
       "lessons": [
-        {
-          "id": "threads.pools",
-          "title": "Thread pools",
-          "covers": [
-            "Why not one thread per job",
-            "How many threads?",
-            "Work stealing"
-          ]
-        },
-        {
-          "id": "threads.futures",
-          "title": "Futures and tasks",
-          "covers": [
-            "A value that isn’t there yet",
-            "Fork and join"
-          ]
-        },
-        {
-          "id": "threads.data-parallelism",
-          "title": "Splitting the data",
-          "covers": [
-            "Map and reduce",
-            "Parallel sum and prefix sum",
-            "Pipelines"
-          ]
-        },
-        {
-          "id": "threads.async",
-          "title": "Event loops and async",
-          "covers": [
-            "One thread, many waits",
-            "Coroutines"
-          ]
-        },
-        {
-          "id": "threads.messages",
-          "title": "Actors and channels",
-          "covers": [
-            "Share by sending",
-            "Go channels and actors"
-          ]
-        }
+        "lessons/15-thread-pools.json",
+        "lessons/16-futures-and-tasks.json",
+        "lessons/17-splitting-the-data.json",
+        "lessons/18-event-loops-and-async.json",
+        "lessons/19-actors-and-channels.json"
       ]
     },
     {
       "title": "Making it fast and right",
       "lessons": [
-        {
-          "id": "threads.contention",
-          "title": "Contention and false sharing",
-          "covers": [
-            "Fighting over a lock",
-            "Fighting over a cache line"
-          ]
-        },
-        {
-          "id": "threads.debugging",
-          "title": "Finding concurrency bugs",
-          "covers": [
-            "ThreadSanitizer",
-            "Stress tests",
-            "Reading a deadlock"
-          ]
-        }
+        "lessons/20-contention.json",
+        "lessons/21-finding-concurrency-bugs.json"
       ]
     }
   ]

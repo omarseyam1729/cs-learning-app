@@ -1,0 +1,273 @@
+{
+  "id": "net.host-send",
+  "title": "Sending, and sockets",
+  "minutes": 4,
+  "needs": [
+    "net.host"
+  ],
+  "cards": [
+    {
+      "title": "The way out",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "send",
+              "note": "copies your data into the socket, and returns",
+              "color": "blue"
+            },
+            {
+              "label": "TCP",
+              "note": "cuts it in pieces, when it may send",
+              "color": "blue"
+            },
+            {
+              "label": "IP",
+              "note": "finds the way, adds its header",
+              "color": "red"
+            },
+            {
+              "label": "Neighbour",
+              "note": "which MAC address? Maybe ask with ARP",
+              "color": "amber"
+            },
+            {
+              "label": "Queue",
+              "note": "in front of the card",
+              "color": "grey"
+            },
+            {
+              "label": "Card",
+              "note": "fetches the data by itself and sends it",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "“send worked, so they have it”",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "misconception",
+          "md": "If `send` returns without an error, the data has arrived."
+        },
+        {
+          "type": "text",
+          "md": "It only means: the kernel has taken it."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The network can lose it, the other side can crash. Only an **answer from the program** on the other side proves anything."
+        }
+      ]
+    },
+    {
+      "title": "What a socket is",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "For your program it is just a number, like an open file. Behind it are two queues:"
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Received",
+              "note": "waiting for you to read",
+              "color": "blue"
+            },
+            {
+              "label": "To send",
+              "note": "waiting to go out, or to be confirmed",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "`ss -t` shows both. A growing “Recv-Q” means: your program reads too slowly."
+        }
+      ]
+    },
+    {
+      "title": "Queues everywhere",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "In the socket, before the card, and in each router on the way."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A large upload fills them. Then your tiny DNS question waits behind megabytes: **bufferbloat**."
+        }
+      ]
+    },
+    {
+      "title": "Fair queues",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "u",
+                "label": "Upload",
+                "icon": "file",
+                "color": "red",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "d",
+                "label": "Question",
+                "icon": "globe",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "q",
+                "label": "Queue",
+                "icon": "queue",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "U U U U U"
+              },
+              {
+                "id": "n",
+                "label": "Card",
+                "icon": "chip",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "u",
+                "q"
+              ],
+              [
+                "d",
+                "q"
+              ],
+              [
+                "q",
+                "n"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "One queue for all. The question joins at the end.",
+                "move": [
+                  {
+                    "from": "d",
+                    "to": "q",
+                    "label": "?",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "q": "U U U U U ?"
+                }
+              },
+              {
+                "note": "It has to wait for the whole upload.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "n",
+                    "label": "U",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "q": "U U U U ?"
+                }
+              },
+              {
+                "note": "With fair queues, each conversation has its own.",
+                "set": {
+                  "q": [
+                    "U U U U",
+                    "?"
+                  ]
+                }
+              },
+              {
+                "note": "They take turns. The question goes out next.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "n",
+                    "label": "?",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "q": [
+                    "U U U U",
+                    "–"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Nothing leaves the machine",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`127.0.0.1` is the **loopback**. Your data goes down the stack, turns round and climbs up again."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No card, no wire, no ARP. So a test against localhost measures your software, not a network."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.send-meaning",
+            "type": "choice",
+            "prompt": "`send` returns 1,000. What do you know for certain?",
+            "options": [
+              "The other program has read 1,000 bytes",
+              "1,000 bytes are in the kernel’s buffer",
+              "1,000 bytes are on the wire"
+            ],
+            "answer": "B",
+            "explain": "They may still wait in the socket. They can even be lost when the connection breaks later."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "`send` only hands the data to the kernel. It doesn’t mean that anyone has received it.",
+    "A **socket** has two queues: received data, and data waiting to be sent or confirmed.",
+    "Long queues make everything slow. That is called **bufferbloat**."
+  ]
+}

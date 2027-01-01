@@ -1,0 +1,284 @@
+{
+  "id": "cpp.raii",
+  "title": "Constructors, destructors, RAII",
+  "minutes": 5,
+  "needs": [
+    "cpp.stack-heap"
+  ],
+  "cards": [
+    {
+      "title": "Who cleans up?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You open a file, allocate memory, take a lock. Every path out of the function must undo it: each `return`, and each exception."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "People forget. C++ has an answer that doesn’t."
+        }
+      ]
+    },
+    {
+      "title": "When they run",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`Loud` prints + when created and − when destroyed."
+        },
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "void f() {",
+              "  Loud a(\"a\");",
+              "  Loud b(\"b\");",
+              "  {",
+              "    Loud c(\"c\");",
+              "  }",
+              "  print(\"end\");",
+              "}"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "f"
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "a": "alive"
+                },
+                "out": "+a "
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "b": "alive"
+                },
+                "out": "+b "
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "c": "alive"
+                },
+                "out": "+c "
+              },
+              {
+                "line": 6,
+                "unset": [
+                  "c"
+                ],
+                "out": "-c ",
+                "note": "The inner block ends, and with it c."
+              },
+              {
+                "line": 7,
+                "out": "end "
+              },
+              {
+                "line": 8,
+                "unset": [
+                  "b"
+                ],
+                "out": "-b ",
+                "note": "Last in, first out."
+              },
+              {
+                "line": 8,
+                "unset": [
+                  "a"
+                ],
+                "out": "-a "
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "RAII",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "class File {",
+            "  FILE* f;",
+            "public:",
+            "  File(const char* name)",
+            "    : f(fopen(name, \"r\")) {}",
+            "  ~File() { if (f) fclose(f); }",
+            "};"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Whoever creates a `File` can’t forget to close it."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "The name stands for “resource acquisition is initialisation”. Nobody likes the name, everybody uses the idea.",
+            "",
+            "A class like this must also say what copying means, or two objects would close the same file. Write `File(const File&) = delete;`. The lesson on copy and move has more."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "You use it all the time",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Object",
+            "Takes",
+            "Gives back"
+          ],
+          "rows": [
+            [
+              "`std::vector`",
+              "memory",
+              "memory"
+            ],
+            [
+              "`std::ofstream`",
+              "a file",
+              "flush and close"
+            ],
+            [
+              "`std::lock_guard`",
+              "a mutex",
+              "unlock"
+            ],
+            [
+              "`std::unique_ptr`",
+              "an object",
+              "delete"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Even when it goes wrong",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Who cleans up after an exception?"
+        },
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "void g() {",
+              "  Loud a(\"a\");",
+              "  Loud b(\"b\");",
+              "  throw error(\"x\");",
+              "  Loud c(\"c\");",
+              "}",
+              "int main() {",
+              "  try { g(); }",
+              "  catch (error&) { print(\"caught\"); }",
+              "}"
+            ],
+            "steps": [
+              {
+                "line": 7,
+                "call": "main"
+              },
+              {
+                "line": 1,
+                "call": "g"
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "a": "alive"
+                },
+                "out": "+a "
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "b": "alive"
+                },
+                "out": "+b "
+              },
+              {
+                "line": 4,
+                "note": "Leave g at once, and look for a catch."
+              },
+              {
+                "line": 4,
+                "unset": [
+                  "b"
+                ],
+                "out": "-b ",
+                "note": "On the way out, everything that exists is destroyed."
+              },
+              {
+                "line": 4,
+                "unset": [
+                  "a"
+                ],
+                "out": "-a ",
+                "note": "This is called unwinding. c never existed."
+              },
+              {
+                "line": 9,
+                "ret": true,
+                "out": "caught"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.destroy-order",
+            "type": "order",
+            "prompt": "A function creates `File f`, then `lock_guard g`, then `vector v`, and returns. In which order does all this happen?",
+            "items": [
+              "The vector frees its memory",
+              "The mutex is unlocked",
+              "The file is closed",
+              "The caller goes on"
+            ],
+            "explain": "The reverse of creation. So later objects may safely use earlier ones, even in their destructors."
+          }
+        }
+      ]
+    },
+    {
+      "title": "One rule",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "A destructor must not throw."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If one throws while another exception is already on its way, the program is ended at once: `std::terminate`."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A destructor runs by itself when its object goes out of scope, however you leave.",
+    "**RAII**: take something in the constructor, give it back in the destructor.",
+    "Objects are destroyed in the reverse order of their creation."
+  ]
+}

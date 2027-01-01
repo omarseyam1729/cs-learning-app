@@ -1,3 +1,8 @@
+import 'dart:convert';
+
+import 'package:cs_learning/content/library.dart';
+import 'package:cs_learning/content/parser.dart';
+import 'package:cs_learning/sims/checks.dart';
 import 'package:cs_learning/sims/scheduler/view.dart';
 import 'package:cs_learning/sims/threads/view.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +30,7 @@ void main() {
     await shot(t, 'home_dark');
   });
 
-  testWidgets('contents: one section open, planned lessons say what they will cover', (t) async {
+  testWidgets('contents: one section open at a time', (t) async {
     await start(t);
     await tap(t, find.text('Operating systems'));
     expect(find.text('What counts as the OS?'), findsOneWidget, reason: 'the section with the next lesson is open');
@@ -34,12 +39,39 @@ void main() {
     await tap(t, find.text('Scheduling'));
     expect(find.text('Taking turns'), findsOneWidget);
     expect(find.text('What counts as the OS?'), findsNothing, reason: 'only one section at a time');
+  });
 
-    await tap(t, find.byType(BackButton));
-    await tap(t, find.text('Networking'));
-    await tap(t, find.text('The OSI model'));
+  testWidgets('a planned lesson says what it will cover', (t) async {
+    final all = library;
+    addTearDown(() => library = all);
+    final pack = jsonEncode({
+      'formatVersion': 1,
+      'id': 'new',
+      'version': 1,
+      'title': 'Databases',
+      'subtitle': 'A pack with nothing written yet.',
+      'color': 'green',
+      'icon': 'network',
+      'groups': [
+        {
+          'title': 'Storage',
+          'lessons': [
+            {
+              'id': 'new.pages',
+              'title': 'Pages on disk',
+              'covers': ['Why not one row at a time', 'What a page holds'],
+            },
+          ],
+        },
+      ],
+    });
+    final parsed = await PackParser((path) async => path == 'pack.json' ? pack : null, simChecks).parse();
+    library = Library([parsed.pack!], const []);
+    await start(t);
+    await tap(t, find.text('Databases'));
+    await tap(t, find.text('Pages on disk'));
     expect(find.textContaining('Not written yet'), findsOneWidget);
-    expect(find.text('Encapsulation, byte by byte'), findsOneWidget);
+    expect(find.text('What a page holds'), findsOneWidget);
     await shot(t, 'planned');
   });
 

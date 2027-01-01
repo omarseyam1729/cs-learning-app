@@ -1,0 +1,333 @@
+{
+  "id": "net.basics",
+  "title": "What a network is",
+  "minutes": 5,
+  "needs": [],
+  "cards": [
+    {
+      "title": "Just run a cable?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two computers are easy. Now connect everyone with everyone."
+        },
+        {
+          "type": "table",
+          "wait": true,
+          "head": [
+            "Machines",
+            "Cables"
+          ],
+          "rows": [
+            [
+              "2",
+              "1"
+            ],
+            [
+              "10",
+              "45"
+            ],
+            [
+              "1,000",
+              "499,500"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So they must **share** wires, and something has to decide whose data goes where."
+        }
+      ]
+    },
+    {
+      "title": "Four words for the hardware",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Host",
+              "note": "a machine that sends or receives: your phone, a web server",
+              "color": "blue"
+            },
+            {
+              "label": "Link",
+              "note": "what carries the bits: copper, glass, radio",
+              "color": "grey"
+            },
+            {
+              "label": "Switch",
+              "note": "connects devices within one local network",
+              "color": "amber"
+            },
+            {
+              "label": "Router",
+              "note": "connects different networks",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "From Srinagar to Melbourne",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A message on its way. Each box that passes it on is a **hop**."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Phone",
+                "icon": "phone",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "h",
+                "label": "Home box",
+                "icon": "router",
+                "color": "green",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "router"
+              },
+              {
+                "id": "i",
+                "label": "Your ISP",
+                "icon": "router",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "router"
+              },
+              {
+                "id": "o",
+                "label": "Another ISP",
+                "icon": "router",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "router"
+              },
+              {
+                "id": "w",
+                "label": "Switch",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "purple",
+                "at": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "p",
+                "h"
+              ],
+              [
+                "h",
+                "i"
+              ],
+              [
+                "i",
+                "o"
+              ],
+              [
+                "o",
+                "w"
+              ],
+              [
+                "w",
+                "s"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "By radio to the box at home. It is switch, Wi-Fi and router in one.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "h",
+                    "label": "hi"
+                  }
+                ]
+              },
+              {
+                "note": "Over the line to your internet provider, the ISP.",
+                "move": [
+                  {
+                    "from": "h",
+                    "to": "i",
+                    "label": "hi"
+                  }
+                ]
+              },
+              {
+                "note": "Your ISP hands it to another company’s network.",
+                "move": [
+                  {
+                    "from": "i",
+                    "to": "o",
+                    "label": "hi"
+                  }
+                ]
+              },
+              {
+                "note": "There, a switch knows which cable leads to the server.",
+                "move": [
+                  {
+                    "from": "o",
+                    "to": "w",
+                    "label": "hi"
+                  }
+                ]
+              },
+              {
+                "note": "Nobody set up a wire for you. Each box only knew the next step.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "s",
+                    "label": "hi"
+                  }
+                ],
+                "mark": [
+                  "s"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "A network of networks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The internet isn’t one network. Tens of thousands of them, each with its own owner, agree to carry each other’s traffic."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Each is called an **autonomous system**, or AS. Nobody is in charge of the whole."
+        }
+      ]
+    },
+    {
+      "title": "Who pays whom?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Transit",
+              "note": "You pay a bigger network to carry your traffic to everywhere",
+              "color": "amber"
+            },
+            {
+              "label": "Peering",
+              "note": "Two networks exchange their customers’ traffic, usually for free",
+              "color": "green"
+            },
+            {
+              "label": "IXP",
+              "note": "An exchange point: plug in once, and peer with hundreds",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The few that never pay anyone for transit are called **tier 1**."
+        }
+      ]
+    },
+    {
+      "title": "It tries, and promises nothing",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Packets may be lost, doubled, late, or arrive in the wrong order. This is called **best effort**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Why not make the network itself reliable?"
+        }
+      ]
+    },
+    {
+      "title": "The end-to-end argument",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Say every link checks for errors. The file could still be damaged in a router’s memory, or on the disk."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "Only the two ends can know that the job was done."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So they have to check anyway, and the network can stay simple. That is why new apps need nobody’s permission."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.switch-router",
+            "type": "choice",
+            "prompt": "Two laptops at home exchange a file. Which box must look at IP addresses to make this work?",
+            "options": [
+              "The switch",
+              "The router",
+              "Neither needs to"
+            ],
+            "answer": "C",
+            "explain": "They are on the same local network. The switch part of the home box delivers it by hardware address. A router is needed only to get to **another** network."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Hosts** send and receive. **Switches** connect one local network, **routers** connect networks.",
+    "The internet is tens of thousands of separately owned networks that carry each other’s traffic.",
+    "It is **best effort**: it tries, and promises nothing. The two ends take care of the rest."
+  ]
+}

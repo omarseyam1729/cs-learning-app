@@ -1,0 +1,296 @@
+{
+  "id": "net.arp",
+  "title": "ARP: who has this address?",
+  "minutes": 5,
+  "needs": [
+    "net.switches"
+  ],
+  "cards": [
+    {
+      "title": "Two addresses?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "IP address",
+            "md": "**Where** you are in the world. Changes when you move."
+          },
+          "right": {
+            "title": "MAC address",
+            "md": "**Which** card on this wire. Stays when you move."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Routers need the first, the last metre needs the second. Something must connect them."
+        }
+      ]
+    },
+    {
+      "title": "A question to everyone",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Host 1 wants to reach 10.55.0.2. It knows only the IP address."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "a",
+                "label": "10.55.0.1",
+                "icon": "laptop"
+              },
+              {
+                "id": "b",
+                "label": "10.55.0.2",
+                "icon": "laptop",
+                "color": "green"
+              },
+              {
+                "id": "c",
+                "label": "10.55.0.3",
+                "icon": "laptop",
+                "color": "purple"
+              }
+            ],
+            "steps": [
+              {
+                "note": "“Who has 10.55.0.2? Tell 10.55.0.1.”",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "who has .2?"
+                  },
+                  {
+                    "from": "a",
+                    "to": "c",
+                    "label": "who has .2?"
+                  }
+                ]
+              },
+              {
+                "note": "Host 3 isn’t meant, and keeps quiet."
+              },
+              {
+                "note": "Host 2 answers, and only to host 1.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": ".2 is at 02:…:02",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Host 1 notes the answer, and can finally send.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "the IP packet"
+                  }
+                ]
+              },
+              {
+                "note": "Host 2 already knew where to reply: it had noted the asker.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": "reply",
+                    "color": "green"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "You can watch it",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "Request who-has 10.55.0.2",
+            "    tell 10.55.0.1",
+            "Reply 10.55.0.2 is-at",
+            "    02:00:00:00:00:02"
+          ],
+          "caption": "tcpdump"
+        },
+        {
+          "type": "code",
+          "code": [
+            "ip neigh    # what your machine knows"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Answers are kept for a while, and checked from time to time."
+        }
+      ]
+    },
+    {
+      "title": "And for the other side of the world?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You are 10.0.1.5/24, and want 10.0.2.9. That isn’t your network."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Shouting would be useless: routers don’t pass broadcasts on."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "So you ask for the MAC address of your router, and send the frame there."
+        }
+      ]
+    },
+    {
+      "title": "One packet, two frames",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "10.0.1.5",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "MAC a"
+              },
+              {
+                "id": "r",
+                "label": "Router",
+                "icon": "router",
+                "color": "red",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": [
+                  "left: r1",
+                  "right: r2"
+                ]
+              },
+              {
+                "id": "b",
+                "label": "10.0.2.9",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "MAC b"
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "r"
+              ],
+              [
+                "r",
+                "b"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Frame from a to r1. Inside: a packet from .1.5 to .2.9.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "to r1"
+                  }
+                ]
+              },
+              {
+                "note": "The router throws the frame away, and keeps the packet.",
+                "mark": [
+                  "r"
+                ]
+              },
+              {
+                "note": "A new frame, from r2 to b. The packet inside names the same two hosts.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "b",
+                    "label": "to b",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "MAC addresses changed at the router. IP addresses didn’t.",
+                "mark": [
+                  "b"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "ARP believes everyone",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Any device on your network can claim: “The router? That’s me.”"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Then your traffic goes to them first. This is **ARP spoofing**. Good switches check the answers, and encryption makes it pointless."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.arp-target",
+            "type": "choice",
+            "prompt": "192.168.1.10/24 pings 192.168.2.20. Whose MAC address does it ask for?",
+            "options": [
+              "That of 192.168.2.20",
+              "That of its router",
+              "None, ping needs no MAC"
+            ],
+            "answer": "B",
+            "explain": ".2.20 is in another network: the first 24 bits differ. So the frame goes to the router, while the packet inside is addressed to .2.20."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Programs use IP addresses, the local network delivers by MAC address. **ARP** translates.",
+    "The question goes to everyone, the answer only to the one who asked.",
+    "For another network, you ask for the MAC address of your **router**."
+  ]
+}

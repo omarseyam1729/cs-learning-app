@@ -1,0 +1,253 @@
+{
+  "id": "threads.rwlocks",
+  "title": "Read-write locks",
+  "minutes": 3,
+  "needs": [
+    "threads.mutex"
+  ],
+  "cards": [
+    {
+      "title": "Reading hurts nobody",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two threads that only look at the same data can’t disturb each other."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A mutex makes them queue anyway."
+        }
+      ]
+    },
+    {
+      "title": "Two ways to lock",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Read lock",
+              "note": "shared with other readers",
+              "color": "green"
+            },
+            {
+              "label": "Write lock",
+              "note": "for one alone",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "In C++: `std::shared_mutex`, with `shared_lock` and `unique_lock`."
+        }
+      ]
+    },
+    {
+      "title": "Who may come in?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Inside now",
+            "A reader may",
+            "A writer may"
+          ],
+          "rows": [
+            [
+              "nobody",
+              "enter",
+              "enter"
+            ],
+            [
+              "readers",
+              "enter",
+              "wait"
+            ],
+            [
+              "a writer",
+              "wait",
+              "wait"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The writer who never gets in",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "r1",
+                "label": "Reader 1",
+                "color": "green",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "outside"
+              },
+              {
+                "id": "r2",
+                "label": "Reader 2",
+                "color": "green",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "outside"
+              },
+              {
+                "id": "w",
+                "label": "Writer",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "outside"
+              },
+              {
+                "id": "d",
+                "label": "Data",
+                "icon": "database",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "readers: 0"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Reader 1 comes in.",
+                "move": [
+                  {
+                    "from": "r1",
+                    "to": "d",
+                    "label": "read"
+                  }
+                ],
+                "set": {
+                  "d": "readers: 1",
+                  "r1": "inside"
+                }
+              },
+              {
+                "note": "The writer wants in, and must wait.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "d",
+                    "label": "write",
+                    "color": "red",
+                    "lost": true
+                  }
+                ],
+                "set": {
+                  "w": "waits"
+                }
+              },
+              {
+                "note": "Reader 2 arrives. Reading is allowed, so it goes straight in.",
+                "move": [
+                  {
+                    "from": "r2",
+                    "to": "d",
+                    "label": "read"
+                  }
+                ],
+                "set": {
+                  "d": "readers: 2",
+                  "r2": "inside"
+                }
+              },
+              {
+                "note": "Reader 1 leaves, but there is still somebody there.",
+                "set": {
+                  "d": "readers: 1",
+                  "r1": "outside"
+                }
+              },
+              {
+                "note": "Reader 1 is back. If this goes on, the writer starves.",
+                "move": [
+                  {
+                    "from": "r1",
+                    "to": "d",
+                    "label": "read"
+                  }
+                ],
+                "set": {
+                  "d": "readers: 2",
+                  "r1": "inside"
+                },
+                "mark": [
+                  "w"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fairness",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Most implementations therefore let new readers wait as soon as a writer is waiting."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The price: a little less reading at the same time."
+        }
+      ]
+    },
+    {
+      "title": "It isn’t free",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A read lock must also write to memory: it counts the readers. All cores fight over that counter."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "For very short reads, a plain mutex is often faster. Measure."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.rwlock-fit",
+            "type": "choice",
+            "prompt": "Where does a read-write lock pay off?",
+            "options": [
+              "A counter that every thread increments",
+              "A large table of settings, read all the time and changed once a day",
+              "A queue of jobs"
+            ],
+            "answer": "B",
+            "explain": "Nearly everyone reads, and hardly anyone writes. Adding to a counter and taking from a queue are both writes."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Many threads may **read** together. A **writer** needs to be alone.",
+    "It pays only if reads are frequent and take a while.",
+    "If readers keep coming, a writer may never get a turn. That is **starvation**."
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "id": "arch.dram",
+  "title": "Main memory",
+  "minutes": 4,
+  "needs": [
+    "arch.locality"
+  ],
+  "cards": [
+    {
+      "title": "A bit in a bucket",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your RAM stores each bit as a charge in a tiny capacitor, behind one transistor."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is **DRAM**. It is small and cheap. But the bucket leaks."
+        }
+      ]
+    },
+    {
+      "title": "Refresh",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "After some milliseconds the charge would be too weak to read."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So every row is read and written back, typically every 64 ms. That is the D in DRAM: **dynamic**."
+        }
+      ]
+    },
+    {
+      "title": "Two ways to store a bit",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "SRAM, in caches",
+            "md": "Six transistors. Fast, needs no refresh, large."
+          },
+          "right": {
+            "title": "DRAM, main memory",
+            "md": "One transistor and one capacitor. Slow, leaks, tiny."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Rows and columns",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Why is the second read faster than the first?"
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Controller",
+                "icon": "chip",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "wants row 7, col 3"
+              },
+              {
+                "id": "b",
+                "label": "Bank",
+                "icon": "memory",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "thousands of rows"
+              },
+              {
+                "id": "r",
+                "label": "Row buffer",
+                "icon": "queue",
+                "color": "green",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "empty"
+              }
+            ],
+            "links": [
+              [
+                "b",
+                "r"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "First, open row 7: copy the whole row into the row buffer.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "b",
+                    "label": "open row 7"
+                  }
+                ]
+              },
+              {
+                "note": "This takes around 15 ns. Reading it also empties the capacitors.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "r",
+                    "label": "8 KB",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "r": "row 7"
+                }
+              },
+              {
+                "note": "Now pick column 3 from the buffer.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "c",
+                    "label": "col 3"
+                  }
+                ],
+                "mark": [
+                  "r"
+                ]
+              },
+              {
+                "note": "Column 4 is next. The row is still open, so this is quick.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "c",
+                    "label": "col 4"
+                  }
+                ],
+                "set": {
+                  "c": "wants row 7, col 4"
+                }
+              },
+              {
+                "note": "A different row: write 7 back, then open the new one. Slow again.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "b",
+                    "label": "open row 9",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "c": "wants row 9, col 0",
+                  "r": "row 9"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Banks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A memory chip has many independent **banks**, each with its own row buffer."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "While one opens a row, another can deliver. Spreading addresses over banks is called **interleaving**."
+        }
+      ]
+    },
+    {
+      "title": "Channels",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two memory sticks in the right slots give two roads to the CPU."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That doubles the **bandwidth**. The time for a single read stays the same."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.row-hit",
+            "type": "choice",
+            "prompt": "Which pattern of reads does DRAM like best?",
+            "options": [
+              "Jumping to random addresses",
+              "One address after the other",
+              "Always the same column of different rows"
+            ],
+            "answer": "B",
+            "explain": "Reads in order stay in an open row and only change the column. Random reads open a new row nearly every time."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A DRAM bit is a charge in a tiny capacitor. It leaks, so it must be **refreshed** all the time.",
+    "Memory is read a whole row at a time. Another read in the same row is much faster.",
+    "**Banks** work side by side, so one can be read while another gets ready."
+  ]
+}

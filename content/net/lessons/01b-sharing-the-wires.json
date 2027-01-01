@@ -1,0 +1,314 @@
+{
+  "id": "net.packets",
+  "title": "Sharing the wires: packets",
+  "minutes": 5,
+  "needs": [
+    "net.basics"
+  ],
+  "cards": [
+    {
+      "title": "Two ways to share",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Circuit switching",
+            "md": "Reserve a path before you talk, like the old telephone. Yours alone, even in silence."
+          },
+          "right": {
+            "title": "Packet switching",
+            "md": "Cut the data into **packets**, each with an address. Whoever has one may send it."
+          }
+        }
+      ]
+    },
+    {
+      "title": "You are silent most of the time",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A browser loads a page in a burst. Then it does nothing while you read."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A reserved line would sit idle for most of that time."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.circuits",
+            "type": "number",
+            "prompt": "A link carries 100 Mb/s. Each user needs 5 Mb/s while active. How many users can you serve if each gets a reserved share?",
+            "answer": 20,
+            "explain": "100 ÷ 5 = 20. If each is active only 10% of the time, then about 2 of them are using it, and 90% of the link is idle.",
+            "unit": "users"
+          }
+        }
+      ]
+    },
+    {
+      "title": "With packets",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The same link, and users who are active 10% of the time. How often are more than 20 busy at once?"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "100 users",
+              "value": 0.08,
+              "display": "0.08% of the time",
+              "color": "green"
+            },
+            {
+              "label": "150 users",
+              "value": 7.2,
+              "display": "7%",
+              "color": "amber"
+            },
+            {
+              "label": "200 users",
+              "value": 44.1,
+              "display": "44%",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Five times as many users, almost for free. Then it gets worse quickly."
+        }
+      ]
+    },
+    {
+      "title": "It rests on luck",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "This works because the bursts rarely fall together."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "When everyone watches the same cricket final, they do. Then the sums no longer hold."
+        }
+      ]
+    },
+    {
+      "title": "Store and forward",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A switch takes in a whole packet, checks it, and only then sends it on."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So each link costs the time of one full packet. That sounds slow. Watch what small packets do."
+        }
+      ]
+    },
+    {
+      "title": "Small pieces overlap",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The same file, cut in three."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Source",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "1 2 3"
+              },
+              {
+                "id": "b",
+                "label": "Switch A",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "c",
+                "label": "Switch B",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "d",
+                "label": "Goal",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  3,
+                  0
+                ],
+                "text": "–"
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "b",
+                "c"
+              ],
+              [
+                "c",
+                "d"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Packet 1 takes the first link.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "1"
+                  }
+                ],
+                "set": {
+                  "a": "2 3"
+                }
+              },
+              {
+                "note": "While it moves on, packet 2 follows.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "c",
+                    "label": "1"
+                  },
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "2"
+                  }
+                ],
+                "set": {
+                  "a": "3"
+                }
+              },
+              {
+                "note": "Now all three links are busy at the same time.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "d",
+                    "label": "1"
+                  },
+                  {
+                    "from": "b",
+                    "to": "c",
+                    "label": "2"
+                  },
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "3"
+                  }
+                ],
+                "set": {
+                  "a": "–",
+                  "d": "1"
+                }
+              },
+              {
+                "note": "The rest arrives one packet-time apart.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "d",
+                    "label": "2"
+                  },
+                  {
+                    "from": "b",
+                    "to": "c",
+                    "label": "3"
+                  }
+                ],
+                "set": {
+                  "d": "1 2"
+                }
+              },
+              {
+                "note": "Done after 5 steps. In one piece it would have taken 9.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "d",
+                    "label": "3"
+                  }
+                ],
+                "set": {
+                  "d": "1 2 3"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "With real numbers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "1 MB over three links of 10 Mb/s each:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "In one piece",
+              "value": 2.4,
+              "display": "2.4 s",
+              "color": "red"
+            },
+            {
+              "label": "In 1,000 packets",
+              "value": 0.8,
+              "display": "0.8 s",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "And an urgent message can slip in between the packets of a big one."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Circuit switching** reserves a line for you. **Packet switching** lets everyone use what is free.",
+    "Traffic comes in bursts, so packets serve many more users on the same link.",
+    "The price: when too many talk at once, packets wait or are dropped."
+  ]
+}

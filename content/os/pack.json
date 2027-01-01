@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "os",
-  "version": 2,
+  "version": 3,
   "title": "Operating systems",
   "subtitle": "From one line of Python down to the chip.",
   "color": "blue",
@@ -53,196 +53,55 @@
     {
       "title": "Memory",
       "lessons": [
-        {
-          "id": "os.memory",
-          "title": "Every address is a lie",
-          "covers": [
-            "Pages and frames",
-            "What a page table does",
-            "Why two processes can use the same address"
-          ]
-        },
-        {
-          "id": "os.page-faults",
-          "title": "Promise now, deliver later",
-          "covers": [
-            "Page faults",
-            "Why `malloc` is instant and the first touch is not",
-            "Copy on write, the trick behind fork"
-          ]
-        },
-        {
-          "id": "os.out-of-memory",
-          "title": "When memory runs out",
-          "covers": [
-            "Files as memory (`mmap`) and the page cache",
-            "Swapping",
-            "The out-of-memory killer, and where malloc fits"
-          ]
-        }
+        "lessons/15-every-address-is-a-lie.json",
+        "lessons/16-promise-now.json",
+        "lessons/17-copy-on-write.json",
+        "lessons/18-files-as-memory.json",
+        "lessons/19-when-memory-runs-out.json"
       ]
     },
     {
       "title": "Files and devices",
       "lessons": [
-        {
-          "id": "os.files",
-          "title": "A file is not its name",
-          "covers": [
-            "Inodes and directories",
-            "Hard links and symbolic links",
-            "One set of verbs, many file systems"
-          ]
-        },
-        {
-          "id": "os.durability",
-          "title": "Making it last",
-          "covers": [
-            "`write` doesn’t write to the disk",
-            "Surviving a power cut: `fsync` and journals",
-            "The safe way to replace a file"
-          ]
-        },
-        {
-          "id": "os.devices",
-          "title": "Talking to devices",
-          "covers": [
-            "Magic addresses",
-            "DMA: letting the device carry the data",
-            "Interrupts, the doorbell"
-          ]
-        },
-        {
-          "id": "os.waiting",
-          "title": "Waiting for many things",
-          "covers": [
-            "Blocking and non-blocking",
-            "`epoll`, and why one thread can serve thousands"
-          ]
-        }
+        "lessons/20-a-file-is-not-its-name.json",
+        "lessons/21-making-it-last.json",
+        "lessons/22-talking-to-devices.json",
+        "lessons/23-waiting-for-many.json"
       ]
     },
     {
       "title": "Users and containers",
       "lessons": [
-        {
-          "id": "os.permissions",
-          "title": "Who may do what",
-          "covers": [
-            "Users, groups and root",
-            "Capabilities"
-          ]
-        },
-        {
-          "id": "os.containers",
-          "title": "Containers",
-          "covers": [
-            "A process with blinkers: namespaces",
-            "Limits: cgroups"
-          ]
-        },
-        {
-          "id": "os.vms",
-          "title": "Virtual machines",
-          "covers": [
-            "A whole computer, pretended",
-            "Containers and virtual machines compared"
-          ]
-        }
+        "lessons/24-who-may-do-what.json",
+        "lessons/25-containers.json",
+        "lessons/26-virtual-machines.json"
       ]
     },
     {
       "title": "Where it meets the chip",
       "lessons": [
-        {
-          "id": "os.chip-gifts",
-          "title": "Five gifts from the chip",
-          "covers": [
-            "What the CPU gives an OS to work with",
-            "x86 and ARM side by side",
-            "Privilege levels: rings and exception levels"
-          ]
-        },
-        {
-          "id": "os.trap",
-          "title": "Crossing the gate, slowly",
-          "covers": [
-            "What the CPU does on a system call, step by step",
-            "Faults and interrupts use the same door"
-          ]
-        },
-        {
-          "id": "os.page-tables",
-          "title": "Page tables in silicon",
-          "covers": [
-            "A four-level walk, by hand",
-            "What an entry says",
-            "The TLB, and what happens when it is wrong"
-          ]
-        },
-        {
-          "id": "os.switch",
-          "title": "Becoming someone else",
-          "covers": [
-            "A context switch, register by register",
-            "What it really costs"
-          ]
-        },
-        {
-          "id": "os.memory-order",
-          "title": "Two cores, one memory",
-          "covers": [
-            "Store buffers",
-            "Why x86 code breaks on ARM",
-            "False sharing"
-          ]
-        },
-        {
-          "id": "os.boot",
-          "title": "From power button to PID 1",
-          "covers": [
-            "Firmware and boot loader",
-            "The kernel’s first second",
-            "Secure boot"
-          ]
-        },
-        {
-          "id": "os.virtualisation",
-          "title": "A machine inside the machine",
-          "covers": [
-            "Two translations",
-            "Exits, and what they cost"
-          ]
-        },
-        {
-          "id": "os.leaks",
-          "title": "When the wall leaks",
-          "covers": [
-            "Meltdown and Spectre",
-            "Defences against ordinary attacks"
-          ]
-        }
+        "lessons/27-five-gifts.json",
+        "lessons/28-x86-and-arm.json",
+        "lessons/29-crossing-the-gate.json",
+        "lessons/30-page-tables.json",
+        "lessons/31-the-tlb.json",
+        "lessons/32-becoming-someone-else.json"
+      ]
+    },
+    {
+      "title": "Deeper into the chip",
+      "lessons": [
+        "lessons/33-two-cores-one-memory.json",
+        "lessons/34-power-button.json",
+        "lessons/35-machine-in-the-machine.json",
+        "lessons/36-when-the-wall-leaks.json"
       ]
     },
     {
       "title": "Putting it together",
       "lessons": [
-        {
-          "id": "os.tiny-kernel",
-          "title": "A kernel in 89 lines",
-          "covers": [
-            "Booting, printing and trapping, on x86 and ARM",
-            "What it leaves out"
-          ]
-        },
-        {
-          "id": "os.floor",
-          "title": "The whole trip",
-          "covers": [
-            "`print('hi')` from top to bottom in one go",
-            "The ideas that kept coming back"
-          ]
-        }
+        "lessons/37-a-kernel-in-89-lines.json",
+        "lessons/38-the-whole-trip.json"
       ]
     }
   ]

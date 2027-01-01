@@ -1,0 +1,303 @@
+{
+  "id": "os.page-faults",
+  "title": "Promise now, deliver later",
+  "minutes": 4,
+  "needs": [
+    "os.memory"
+  ],
+  "cards": [
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.hundred-gb",
+            "type": "choice",
+            "prompt": "A machine has 8 GB of RAM. A program asks for 1 GB, then for another 100 GB. What happens?",
+            "options": [
+              "The second request fails",
+              "It succeeds, and the machine starts swapping",
+              "It succeeds at once, and uses almost no memory"
+            ],
+            "answer": "C",
+            "explain": "Asking took 0.002 ms. The kernel wrote down a promise and did nothing else."
+          }
+        }
+      ]
+    },
+    {
+      "title": "What was really used",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "start                 1 MB",
+            "ask for 1 GB          1 MB",
+            "touch half of it    513 MB",
+            "ask for 100 GB      no change"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Memory arrives one page at a time, when each page is first touched."
+        }
+      ]
+    },
+    {
+      "title": "The page fault",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Here is the moment of the first touch."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Program",
+                "icon": "code",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "*p = 5"
+              },
+              {
+                "id": "c",
+                "label": "CPU",
+                "icon": "chip",
+                "color": "grey",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "k",
+                "label": "Kernel",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "t",
+                "label": "Page table",
+                "icon": "table",
+                "color": "purple",
+                "at": [
+                  0.5,
+                  1
+                ],
+                "text": "page: empty"
+              },
+              {
+                "id": "r",
+                "label": "Frame",
+                "icon": "memory",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "free"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "The program writes to a page it was promised.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "c",
+                    "label": "write"
+                  }
+                ]
+              },
+              {
+                "note": "The CPU finds the entry empty.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "t",
+                    "label": "look up",
+                    "color": "purple"
+                  }
+                ],
+                "mark": [
+                  "t"
+                ]
+              },
+              {
+                "note": "It stops the program and calls the kernel: a page fault.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "k",
+                    "label": "fault",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "The kernel takes a free frame and fills it with zeros.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "r",
+                    "label": "clear",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "r": "all zeros"
+                }
+              },
+              {
+                "note": "It fills in the table entry.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "t",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "t": "page: frame 9"
+                },
+                "mark": [
+                  "t"
+                ]
+              },
+              {
+                "note": "The same instruction runs again, and now it works.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "r",
+                    "label": "write"
+                  }
+                ],
+                "set": {
+                  "r": "5"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "You pay on the first touch",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "First touch of a page",
+              "value": 1800,
+              "display": "1.8 μs",
+              "color": "red"
+            },
+            {
+              "label": "Every touch after that",
+              "value": 17,
+              "display": "17 ns",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Half a gigabyte took exactly 131,072 faults, one for each 4 KB page."
+        }
+      ]
+    },
+    {
+      "title": "Three kinds of fault",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Minor",
+              "note": "Promised but not delivered yet. Microseconds, and nobody notices.",
+              "color": "blue"
+            },
+            {
+              "label": "Major",
+              "note": "The contents are on disk. Wait for the drive.",
+              "color": "amber"
+            },
+            {
+              "label": "Invalid",
+              "note": "No such promise. Segmentation fault.",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Which number to look at",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`top` shows two numbers for each process."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "VIRT",
+              "note": "what was promised",
+              "color": "blue"
+            },
+            {
+              "label": "RES",
+              "note": "what was delivered",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Look at RES."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.touch-early",
+            "type": "choice",
+            "prompt": "A trading program must never pause while it is working. What does it do with its memory at start-up?",
+            "options": [
+              "Asks for twice as much",
+              "Writes to every page once",
+              "Nothing, malloc already did it"
+            ],
+            "answer": "B",
+            "explain": "That takes all the page faults before the work begins. Programs that care about delays touch their memory in advance."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Asking for memory is nearly free. Real RAM arrives when you first touch each page.",
+    "Touching a page that isn’t there causes a **page fault**: the CPU stops and the kernel fixes it.",
+    "The first touch of a page costs about a hundred times more than the next one."
+  ]
+}

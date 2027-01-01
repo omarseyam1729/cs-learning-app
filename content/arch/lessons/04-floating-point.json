@@ -1,0 +1,188 @@
+{
+  "id": "arch.floats",
+  "title": "Floating point",
+  "minutes": 5,
+  "needs": [
+    "arch.signed"
+  ],
+  "cards": [
+    {
+      "title": "Very large and very small",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "32 bits of integer reach 4 billion, and nothing between 0 and 1."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Science writes 6.02 × 10^23 instead: a few digits, and where the point goes. Floats do the same in base two."
+        }
+      ]
+    },
+    {
+      "title": "Three parts",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Sign",
+              "note": "1 bit",
+              "color": "red"
+            },
+            {
+              "label": "Exponent",
+              "note": "8 bits: how big",
+              "color": "amber"
+            },
+            {
+              "label": "Fraction",
+              "note": "23 bits: which digits",
+              "color": "blue"
+            }
+          ],
+          "caption": "A 32-bit float, as defined by the IEEE 754 standard."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Value = 1.fraction × 2^exponent"
+        }
+      ]
+    },
+    {
+      "title": "Take one apart",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "This is 1.0. Flip an amber bit, then a blue one."
+        },
+        {
+          "type": "sim",
+          "sim": "bits",
+          "config": {
+            "mode": "float32",
+            "value": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "title": "0.1 doesn’t fit",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One third has no end in decimal: 0.3333…"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "In the same way, one tenth has no end in **binary**. The nearest float is stored instead: 0.100000001490116."
+        }
+      ]
+    },
+    {
+      "title": "The famous surprise",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "0.1 + 0.2 == 0.3"
+          ]
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "false"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With 64-bit numbers, the sum is 0.30000000000000004. Two tiny errors added up."
+        }
+      ]
+    },
+    {
+      "title": "What to do",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Compare with a margin",
+              "note": "`abs(a - b) < 1e-9`",
+              "color": "green"
+            },
+            {
+              "label": "Count money in cents",
+              "note": "Integers are exact",
+              "color": "green"
+            },
+            {
+              "label": "Add small numbers first",
+              "note": "So they aren’t lost next to big ones",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Special patterns",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An exponent of all ones is reserved."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Infinity",
+              "note": "1.0 / 0.0",
+              "color": "red"
+            },
+            {
+              "label": "NaN, “not a number”",
+              "note": "0.0 / 0.0",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "NaN is not equal to anything, not even to itself."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.float-gap",
+            "type": "choice",
+            "prompt": "A 32-bit float holds 16,777,216. You add 1. What do you get?",
+            "options": [
+              "16,777,217",
+              "16,777,216",
+              "Infinity"
+            ],
+            "answer": "B",
+            "explain": "That is 2^24. With 24 significant bits, the next float is 16,777,218. The 1 is rounded away."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A float is a sign, an exponent and a fraction: like scientific notation in base two.",
+    "0.1 has no exact binary form. So `0.1 + 0.2` is not exactly 0.3.",
+    "Never compare floats with `==`. Check whether they are close enough."
+  ]
+}

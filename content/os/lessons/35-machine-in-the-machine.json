@@ -1,0 +1,261 @@
+{
+  "id": "os.virtualisation",
+  "title": "A machine inside the machine",
+  "minutes": 4,
+  "needs": [
+    "os.vms",
+    "os.page-tables"
+  ],
+  "cards": [
+    {
+      "title": "Trap and pretend",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Run the guest kernel in a less privileged mode. When it tries something powerful, it traps, and the hypervisor fakes the result."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It is what a kernel does for programs, one floor down."
+        }
+      ]
+    },
+    {
+      "title": "The chip makes room",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "In 2005 and 2006, Intel and AMD added a proper mode for this. ARM has its own level."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Guest programs",
+              "note": "ring 3 · EL0",
+              "color": "green"
+            },
+            {
+              "label": "Guest kernel",
+              "note": "ring 0 · EL1",
+              "color": "blue"
+            },
+            {
+              "label": "Hypervisor",
+              "note": "root mode · EL2",
+              "color": "red"
+            }
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Before that, about seventeen x86 instructions behaved differently in user mode **without** trapping. A guest would ask to mask interrupts, be quietly ignored, and carry on with a false belief. VMware’s early products got round it by rewriting the guest’s code as it ran."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.vm-syscall",
+            "type": "choice",
+            "prompt": "A program in a virtual machine makes an ordinary system call. How often does the hypervisor get involved?",
+            "options": [
+              "Never",
+              "Once",
+              "Twice, on the way in and out"
+            ],
+            "answer": "A",
+            "explain": "The guest has its own ring 0 or EL1. The call goes from the guest’s program to the guest’s kernel and back, at full speed."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two translations",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The guest believes it manages real memory. It doesn’t."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "v",
+                "label": "Guest virtual",
+                "icon": "code",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "0x1000"
+              },
+              {
+                "id": "g",
+                "label": "Guest physical",
+                "icon": "memory",
+                "color": "amber",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "?"
+              },
+              {
+                "id": "h",
+                "label": "Real RAM",
+                "icon": "memory",
+                "color": "red",
+                "at": [
+                  0,
+                  2
+                ],
+                "text": "?"
+              },
+              {
+                "id": "gt",
+                "label": "Guest’s tables",
+                "icon": "table",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "set by the guest"
+              },
+              {
+                "id": "ht",
+                "label": "Host’s tables",
+                "icon": "table",
+                "color": "red",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "set by the hypervisor"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "A program in the guest uses an address.",
+                "mark": [
+                  "v"
+                ]
+              },
+              {
+                "note": "The guest’s page table translates it.",
+                "move": [
+                  {
+                    "from": "v",
+                    "to": "g",
+                    "label": "walk 1",
+                    "color": "blue"
+                  }
+                ],
+                "mark": [
+                  "gt"
+                ],
+                "set": {
+                  "g": "0x7000"
+                }
+              },
+              {
+                "note": "The guest thinks that is real RAM. The hypervisor’s table says otherwise.",
+                "move": [
+                  {
+                    "from": "g",
+                    "to": "h",
+                    "label": "walk 2",
+                    "color": "red"
+                  }
+                ],
+                "mark": [
+                  "ht"
+                ],
+                "set": {
+                  "h": "0x9f000"
+                }
+              },
+              {
+                "note": "Neither the program nor the guest kernel can tell.",
+                "mark": [
+                  "h"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The price of two walks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each level of the guest’s table is itself at a guest address, and needs translating too."
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Reads on a TLB miss, normally",
+              "value": 4,
+              "display": "4",
+              "color": "green"
+            },
+            {
+              "label": "In a virtual machine",
+              "value": 24,
+              "display": "up to 24",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The TLB matters even more here."
+        }
+      ]
+    },
+    {
+      "title": "Exits",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "When the hypervisor has to step in, that is a **VM exit**: about a microsecond."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Pretending to be a real 1990s network card would cause thousands of them."
+        }
+      ]
+    },
+    {
+      "title": "virtio: a device that never existed",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "So guests use a made-up device: a shared queue in memory, and one exit to say “look”."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "One exit for many packets."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The chip has an extra mode, so a guest kernel can run at full speed without really being in charge.",
+    "Memory is translated twice: by the guest’s tables, then by the hypervisor’s.",
+    "A **VM exit** costs about a microsecond, so the art is in avoiding them."
+  ]
+}

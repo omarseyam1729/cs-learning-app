@@ -1,0 +1,271 @@
+{
+  "id": "net.switches",
+  "title": "How a switch learns",
+  "minutes": 4,
+  "needs": [
+    "net.frame"
+  ],
+  "cards": [
+    {
+      "title": "Nobody typed anything in",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Plug twenty computers into a new switch. They can talk at once."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "How does it know who is on which port?"
+        }
+      ]
+    },
+    {
+      "title": "Watch it learn",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The table starts empty."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "A",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "B",
+                "icon": "laptop",
+                "color": "green",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "c",
+                "label": "C",
+                "icon": "laptop",
+                "color": "purple",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Switch",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": [
+                  "table: empty"
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "s"
+              ],
+              [
+                "b",
+                "s"
+              ],
+              [
+                "c",
+                "s"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "A sends a frame to B. The switch notes: A is on port 1.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "s",
+                    "label": "to B"
+                  }
+                ],
+                "set": {
+                  "s": [
+                    "A: port 1"
+                  ]
+                }
+              },
+              {
+                "note": "Where is B? It doesn’t know, so it sends the frame to everyone else.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "b",
+                    "label": "to B",
+                    "color": "amber"
+                  },
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "to B",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "C sees that it isn’t meant, and ignores it. B answers.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "s",
+                    "label": "to A",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "s": [
+                    "A: port 1",
+                    "B: port 2"
+                  ]
+                }
+              },
+              {
+                "note": "A is in the table. The answer goes to port 1 only.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "a",
+                    "label": "to A",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "From now on, C hears nothing of the two.",
+                "mark": [
+                  "s"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The whole algorithm",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Learn",
+              "note": "the sender is behind the port where the frame came in",
+              "color": "amber"
+            },
+            {
+              "label": "Look up",
+              "note": "the destination",
+              "color": "amber"
+            },
+            {
+              "label": "Forward",
+              "note": "to that port, if known",
+              "color": "amber"
+            },
+            {
+              "label": "Flood",
+              "note": "to all other ports, if not, or if it is for everyone",
+              "color": "amber"
+            },
+            {
+              "label": "Forget",
+              "note": "after about 300 seconds of silence",
+              "color": "grey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Faster than a hub",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The old **hub** repeated every signal to everyone. 20 devices shared one line."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With a switch, ten pairs can talk at full speed, all at the same time."
+        }
+      ]
+    },
+    {
+      "title": "Two kinds of domain",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Collision domain",
+            "md": "Who can disturb whose signal? With a switch: nobody."
+          },
+          "right": {
+            "title": "Broadcast domain",
+            "md": "Who hears a call to everyone? All devices, up to the next router or VLAN."
+          }
+        }
+      ]
+    },
+    {
+      "title": "“With a switch, nobody can listen in”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Mostly true, but it isn’t a promise."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Flood the switch with invented addresses until its table is full, and it must send everything everywhere. Against listeners, use encryption."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.flooded",
+            "type": "multi",
+            "prompt": "The table is empty. 1: A sends to B. 2: B replies to A. 3: C sends to A. Which frames are flooded?",
+            "options": [
+              "Frame 1",
+              "Frame 2",
+              "Frame 3"
+            ],
+            "answers": [
+              "A"
+            ],
+            "explain": "After frame 1, the switch knows A. Frames 2 and 3 both go to A, so each goes to one port only."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A switch learns from the **source** address and forwards by the **destination** address.",
+    "What it doesn’t know, it sends everywhere: it **floods**.",
+    "Entries are forgotten after about 5 minutes of silence."
+  ]
+}

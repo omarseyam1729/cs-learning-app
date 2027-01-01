@@ -93,6 +93,17 @@ class Pen {
     );
   }
 
+  /// Lost, or thrown away.
+  void cross(Offset c, {double r = 6}) {
+    final paint = Paint()
+      ..color = p.bad.text
+      ..strokeWidth = r * .55
+      ..strokeCap = StrokeCap.round;
+    final d = r * scale;
+    canvas.drawLine(c - Offset(d, d), c + Offset(d, d), paint);
+    canvas.drawLine(c + Offset(d, -d), c + Offset(-d, d), paint);
+  }
+
   void token(Offset c, String s, Color color, {double r = 11, double size = 12}) {
     canvas.drawCircle(c, r, Paint()..color = color);
     canvas.drawCircle(

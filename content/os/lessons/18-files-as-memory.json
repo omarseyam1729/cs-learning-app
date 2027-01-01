@@ -1,0 +1,119 @@
+{
+  "id": "os.page-cache",
+  "title": "Files as memory",
+  "minutes": 3,
+  "needs": [
+    "os.page-faults"
+  ],
+  "cards": [
+    {
+      "title": "A file you can point at",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "**mmap** makes a file appear as a stretch of memory. Nothing is read yet."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Touch a byte and that page arrives, by page fault."
+        }
+      ]
+    },
+    {
+      "title": "How every program starts",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Programs and libraries are loaded this way."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So a 200 MB app can start without reading 200 MB. And fifty processes that use libc share one copy of it."
+        }
+      ]
+    },
+    {
+      "title": "Empty RAM is wasted RAM",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "When you read a file, the kernel keeps a copy in memory, in case you want it again."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This is the **page cache**. It grows until RAM is full, and that is the plan."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.free-memory",
+            "type": "choice",
+            "prompt": "A healthy Linux server with 64 GB has been up for a month. What does “free” memory show?",
+            "options": [
+              "About 60 GB",
+              "About half",
+              "Close to zero"
+            ],
+            "answer": "C",
+            "explain": "The page cache uses whatever nobody else wants. “Available” counts cache that can be dropped at once."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Where malloc fits",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`malloc` is not a system call. It is a library that buys memory in large pieces and cuts them up for you."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Your code",
+              "note": "malloc(40)",
+              "color": "green"
+            },
+            {
+              "label": "malloc",
+              "note": "gets big pieces, hands out small ones",
+              "color": "green"
+            },
+            {
+              "label": "Kernel",
+              "note": "deals in pages",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Why a process stays big",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`free` usually gives memory back to the library, not to the kernel."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So a process that freed a lot may still look large from outside."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**mmap** puts a file into the address space. It is read page by page, as you touch it.",
+    "The kernel fills spare RAM with recently read files: the **page cache**.",
+    "On Linux, little “free” memory is healthy. Look at “available”."
+  ]
+}

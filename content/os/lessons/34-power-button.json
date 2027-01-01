@@ -1,0 +1,275 @@
+{
+  "id": "os.boot",
+  "title": "From power button to PID 1",
+  "minutes": 4,
+  "needs": [
+    "os.switch"
+  ],
+  "cards": [
+    {
+      "title": "Nothing is there yet",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "At power-on there is no kernel and no page table. Not even the RAM works."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A core wakes knowing one thing: the address of its first instruction. The rest is a relay race."
+        }
+      ]
+    },
+    {
+      "title": "The relay on a PC",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "f",
+                "label": "Firmware",
+                "icon": "chip",
+                "color": "red",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "UEFI"
+              },
+              {
+                "id": "b",
+                "label": "Boot loader",
+                "icon": "file",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "asleep"
+              },
+              {
+                "id": "k",
+                "label": "Kernel",
+                "icon": "gear",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "asleep"
+              },
+              {
+                "id": "i",
+                "label": "PID 1",
+                "icon": "person",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "asleep"
+              },
+              {
+                "id": "m",
+                "label": "RAM",
+                "icon": "memory",
+                "color": "grey",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "not ready"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "The core starts in the firmware, a program in a chip on the board.",
+                "mark": [
+                  "f"
+                ]
+              },
+              {
+                "note": "The firmware gets the RAM working and finds the devices.",
+                "move": [
+                  {
+                    "from": "f",
+                    "to": "m",
+                    "label": "train",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "m": "ready"
+                }
+              },
+              {
+                "note": "It loads the boot loader from a small partition and runs it.",
+                "move": [
+                  {
+                    "from": "f",
+                    "to": "b",
+                    "label": "load",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "b": "running"
+                }
+              },
+              {
+                "note": "The boot loader loads the kernel.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "k",
+                    "label": "load",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "k": "running",
+                  "b": "done"
+                }
+              },
+              {
+                "note": "The kernel sets itself up and starts the first process.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "i",
+                    "label": "start",
+                    "color": "blue"
+                  }
+                ],
+                "set": {
+                  "i": "running"
+                }
+              },
+              {
+                "note": "Now the kernel goes quiet. It waits to be asked.",
+                "mark": [
+                  "i"
+                ],
+                "set": {
+                  "k": "asleep"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The kernel’s first second",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "1. Page tables on",
+              "note": "Addresses are now translated",
+              "color": "blue"
+            },
+            {
+              "label": "2. Trap table",
+              "note": "From here, mistakes are at least reported",
+              "color": "blue"
+            },
+            {
+              "label": "3. Memory, scheduler, timer",
+              "note": "The machinery you know",
+              "color": "blue"
+            },
+            {
+              "label": "4. Wake the other cores",
+              "note": "They were asleep all along",
+              "color": "blue"
+            },
+            {
+              "label": "5. Drivers, files, PID 1",
+              "note": "Then wait for work",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.identity-map",
+            "type": "choice",
+            "prompt": "One instruction turns translation on. The next instruction is fetched through the new page table. What must that table contain?",
+            "options": [
+              "Nothing special, the CPU handles it",
+              "The running code, at the same address it already has",
+              "A copy of the firmware"
+            ],
+            "answer": "B",
+            "explain": "The program counter doesn’t change, but its meaning does. If that address isn’t mapped, the machine resets, with no message."
+          }
+        }
+      ]
+    },
+    {
+      "title": "What hardware is there?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "On a PC",
+            "md": "The kernel can ask. Devices describe themselves."
+          },
+          "right": {
+            "title": "On a phone",
+            "md": "The kernel must be told, in a file called the **device tree**."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is why you can’t install plain Linux on any phone you like."
+        }
+      ]
+    },
+    {
+      "title": "Secure boot",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each stage checks the signature of the next. The first one sits in a chip that can’t be changed."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So only approved software runs. Phones are strict about this. PCs let the owner add keys."
+        }
+      ]
+    },
+    {
+      "title": "“hi” has ancestors",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "depth",
+          "md": [
+            "firmware, loader, kernel, init, login, shell, python3",
+            "",
+            "Run `pstree` and you can read most of the line."
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Booting is a relay: each stage builds just enough to load the next.",
+    "The kernel sets up page tables, the trap table, memory, the scheduler and the timer, then starts PID 1.",
+    "With **secure boot**, each stage checks the signature of the next."
+  ]
+}

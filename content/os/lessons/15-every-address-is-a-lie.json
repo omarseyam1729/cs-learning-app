@@ -1,0 +1,271 @@
+{
+  "id": "os.memory",
+  "title": "Every address is a lie",
+  "minutes": 4,
+  "needs": [
+    "os.birth"
+  ],
+  "cards": [
+    {
+      "title": "No program sees a real address",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Print the address of a variable and you get something like `0x7f5367bc83a0`."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It is not a place in your RAM chips. It is translated on the way out, every single time."
+        }
+      ]
+    },
+    {
+      "title": "Memory comes in pages",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Memory is handed out in fixed blocks called **pages**, usually 4 KB."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The matching block of real RAM is called a **frame**. Any page can sit in any frame."
+        }
+      ]
+    },
+    {
+      "title": "The page table",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "For each process, the kernel keeps a table: which page is in which frame."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Page",
+            "Frame"
+          ],
+          "rows": [
+            [
+              "0x10",
+              "7"
+            ],
+            [
+              "0x11",
+              "3"
+            ],
+            [
+              "0x12",
+              "nothing here"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The CPU consults it on every access."
+        }
+      ]
+    },
+    {
+      "title": "Same address, different places",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two processes use page `0x10`. Watch where each one lands."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Process A",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "reads 0x10"
+              },
+              {
+                "id": "b",
+                "label": "Process B",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "reads 0x10"
+              },
+              {
+                "id": "ta",
+                "label": "A’s table",
+                "icon": "table",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "0x10: frame 7"
+              },
+              {
+                "id": "tb",
+                "label": "B’s table",
+                "icon": "table",
+                "color": "red",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "0x10: frame 2"
+              },
+              {
+                "id": "f2",
+                "label": "Frame 2",
+                "icon": "memory",
+                "color": "grey",
+                "at": [
+                  2,
+                  2
+                ],
+                "text": "99"
+              },
+              {
+                "id": "f7",
+                "label": "Frame 7",
+                "icon": "memory",
+                "color": "grey",
+                "at": [
+                  0,
+                  2
+                ],
+                "text": "1"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "A asks for page 0x10. The CPU looks in A’s table.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "ta",
+                    "label": "0x10"
+                  }
+                ]
+              },
+              {
+                "note": "The table says frame 7, so A reads 1.",
+                "move": [
+                  {
+                    "from": "ta",
+                    "to": "f7",
+                    "label": "frame 7"
+                  }
+                ],
+                "mark": [
+                  "f7"
+                ]
+              },
+              {
+                "note": "B asks for the same address. Its table is a different one.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "tb",
+                    "label": "0x10",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "Frame 2. B reads 99, and can never even name frame 7.",
+                "move": [
+                  {
+                    "from": "tb",
+                    "to": "f2",
+                    "label": "frame 2",
+                    "color": "red"
+                  }
+                ],
+                "mark": [
+                  "f2"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.isolation",
+            "type": "choice",
+            "prompt": "Process A wants to read process B’s memory. What stops it?",
+            "options": [
+              "The kernel checks each access that A makes",
+              "No address that A can use leads to B’s frames",
+              "B’s memory is encrypted",
+              "The compiler refuses"
+            ],
+            "answer": "B",
+            "explain": "The kernel isn’t running while A reads memory. It only filled in A’s table, and B’s frames aren’t in it."
+          }
+        }
+      ]
+    },
+    {
+      "title": "It also explains fork",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "After a fork, parent and child printed the same address with different values."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Same address, two tables, two frames."
+        }
+      ]
+    },
+    {
+      "title": "“Nothing here” is useful too",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An entry can also say: **nothing here, ask the kernel**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That one feature gives the kernel room for a whole set of tricks. They are the next lessons."
+        }
+      ]
+    },
+    {
+      "title": "“hi” as an address",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "depth",
+          "md": [
+            "```",
+            "write(1, 0x7f53…, 2)",
+            "```",
+            "The kernel gets an address that only means something in your process. It can read it because your page table is still in force."
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Programs only ever see **virtual** addresses. The CPU translates each one to a real place in RAM.",
+    "The **page table** holds the translations, one entry per 4 KB page. Each process has its own.",
+    "What isn’t in the table can’t be reached. That is what keeps processes apart."
+  ]
+}

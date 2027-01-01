@@ -1,0 +1,177 @@
+{
+  "id": "net.wifi",
+  "title": "Why radio is different",
+  "minutes": 5,
+  "needs": [
+    "net.media",
+    "net.frame"
+  ],
+  "cards": [
+    {
+      "title": "1,800 on the box",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "600 next to it. 90 in the bedroom."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nothing is broken. Why this is normal explains most of how Wi-Fi works."
+        }
+      ]
+    },
+    {
+      "title": "A cable keeps to itself",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Shared",
+              "note": "with everyone near you, also the neighbours",
+              "color": "red"
+            },
+            {
+              "label": "Fading",
+              "note": "distance, walls and people swallow the signal",
+              "color": "red"
+            },
+            {
+              "label": "Echoes",
+              "note": "it arrives several times, a little late",
+              "color": "red"
+            },
+            {
+              "label": "Deaf while shouting",
+              "note": "a radio can’t hear others while it sends",
+              "color": "red"
+            },
+            {
+              "label": "Public",
+              "note": "everyone can listen",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Three bands",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Band",
+            "Good",
+            "Bad"
+          ],
+          "rows": [
+            [
+              "2.4 GHz",
+              "reaches far, goes through walls",
+              "narrow, crowded, shared with microwave ovens"
+            ],
+            [
+              "5 GHz",
+              "many wide channels",
+              "weaker through walls"
+            ],
+            [
+              "6 GHz",
+              "most room",
+              "shortest reach, new devices only"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Channels",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each band is cut into channels. At 2.4 GHz, only 1, 6 and 11 don’t overlap."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Two networks on the **same** channel hear each other, and take turns. Half overlapping is worse: each is just noise for the other."
+        }
+      ]
+    },
+    {
+      "title": "Strength in dBm",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Signal",
+            "Feels like"
+          ],
+          "rows": [
+            [
+              "−50 dBm",
+              "excellent"
+            ],
+            [
+              "−67 dBm",
+              "fine for calls and video"
+            ],
+            [
+              "−75 dBm",
+              "slow, with many repeats"
+            ],
+            [
+              "−85 dBm",
+              "hardly connected"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Every 10 less is a **tenth** of the power."
+        }
+      ]
+    },
+    {
+      "title": "More antennas",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "With several antennas, several streams fly through the same air at once. The echoes help to tell them apart: **MIMO**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Your phone usually has two. The number on the box counts all the router has, on all bands together."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.full-bars",
+            "type": "choice",
+            "prompt": "Full bars, but everything is slow. What do the bars tell you?",
+            "options": [
+              "That the provider is to blame",
+              "Only that you hear the access point well",
+              "That nobody else uses it"
+            ],
+            "answer": "B",
+            "explain": "They know nothing about how many share the channel, and nothing about the line behind the box. To find out, ping your own router: if that is already slow, the trouble is in the air."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Everyone nearby shares the same air, and anyone can listen.",
+    "2.4 GHz gets far but is crowded. 5 and 6 GHz are wide and fast, but don’t like walls.",
+    "Bars show how strong the signal is, not how fast your internet is."
+  ]
+}

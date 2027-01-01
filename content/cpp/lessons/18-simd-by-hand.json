@@ -1,0 +1,187 @@
+{
+  "id": "cpp.simd",
+  "title": "SIMD by hand",
+  "minutes": 4,
+  "needs": [
+    "cpp.assembly"
+  ],
+  "cards": [
+    {
+      "title": "The job",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "float dot(const float* a,",
+            "          const float* b, int n) {",
+            "  float s = 0;",
+            "  for (int i = 0; i < n; i++)",
+            "    s += a[i] * b[i];",
+            "  return s;",
+            "}"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Four floats fit into one NEON register. So four times faster?"
+        }
+      ]
+    },
+    {
+      "title": "With intrinsics",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "float32x4_t s = vdupq_n_f32(0);",
+            "for (int i = 0; i < n; i += 4)",
+            "  s = vfmaq_f32(s, vld1q_f32(a + i),",
+            "                   vld1q_f32(b + i));",
+            "return vaddvq_f32(s);"
+          ]
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "vld1q",
+              "note": "load four floats",
+              "color": "blue"
+            },
+            {
+              "label": "vfmaq",
+              "note": "multiply and add, four at once",
+              "color": "blue"
+            },
+            {
+              "label": "vaddvq",
+              "note": "add up the four lanes",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The result",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "16,000 floats on an M4 Pro:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Plain loop",
+              "value": 9.5,
+              "display": "9.5 μs",
+              "color": "red"
+            },
+            {
+              "label": "One vector register",
+              "value": 3.6,
+              "display": "3.6 μs",
+              "color": "amber"
+            },
+            {
+              "label": "Four vector registers",
+              "value": 0.97,
+              "display": "1.0 μs",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Why do four registers help?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each step needs the sum from the step before, and the addition takes some cycles. So the CPU waits."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Four independent sums can overlap. The units stay busy, as in a pipeline."
+        }
+      ]
+    },
+    {
+      "title": "Why didn’t the compiler do this?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Adding floats in another order can change the last digits. The compiler isn’t allowed to do that on its own."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Tell it that you don’t mind, with `-ffast-math` or `#pragma clang fp reassociate(on)`."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Then the plain loop also takes **1.0 μs**."
+        }
+      ]
+    },
+    {
+      "title": "Help the compiler",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Keep the loop simple",
+              "note": "no calls, no early exit",
+              "color": "green"
+            },
+            {
+              "label": "Say there is no overlap",
+              "note": "`__restrict` on pointers",
+              "color": "green"
+            },
+            {
+              "label": "Structs of arrays",
+              "note": "all x together, then all y",
+              "color": "green"
+            },
+            {
+              "label": "Ask what it did",
+              "note": "`-Rpass=loop-vectorize` in clang",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.soa",
+            "type": "choice",
+            "prompt": "You add up only `x` of a million points. Which layout is best for SIMD?",
+            "options": [
+              "`struct {float x, y, z;} p[N];`",
+              "`float x[N], y[N], z[N];`",
+              "A linked list of points"
+            ],
+            "answer": "B",
+            "explain": "All x lie side by side, so a vector load gets four useful values. In the first layout, two thirds of everything loaded is y and z."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Intrinsics** are functions that stand for one vector instruction each.",
+    "First help the compiler: simple loops, no overlap, and permission to regroup floats.",
+    "Measure. Compilers often do as well as you, and the code stays readable."
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "id": "arch.coherence",
+  "title": "Keeping caches in agreement",
+  "minutes": 5,
+  "needs": [
+    "arch.cache-misses"
+  ],
+  "cards": [
+    {
+      "title": "Two copies, one truth",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Core 0 and core 1 both have x in their cache. Core 0 writes x = 1."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "What does core 1 read now? Without some agreement: the old value."
+        }
+      ]
+    },
+    {
+      "title": "Four states",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Modified",
+              "note": "The only copy, and newer than memory",
+              "color": "red"
+            },
+            {
+              "label": "Exclusive",
+              "note": "The only copy, same as memory",
+              "color": "purple"
+            },
+            {
+              "label": "Shared",
+              "note": "Others have it too",
+              "color": "green"
+            },
+            {
+              "label": "Invalid",
+              "note": "Don’t use it",
+              "color": "grey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The one rule",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "Many may read, or one may write. Never both."
+        },
+        {
+          "type": "text",
+          "md": "Before a core writes, every other copy must go."
+        }
+      ]
+    },
+    {
+      "title": "Be the cores",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Let both read x, then let one write. Watch the letters."
+        },
+        {
+          "type": "sim",
+          "sim": "coherence",
+          "config": {
+            "cores": 2,
+            "line": [
+              "x"
+            ],
+            "buttons": [
+              "0r x",
+              "0w x",
+              "1r x",
+              "1w x"
+            ],
+            "script": [
+              "0r x",
+              "1r x",
+              "0w x",
+              "1r x"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.mesi-silent",
+            "type": "choice",
+            "prompt": "In which state can a core write without sending any message?",
+            "options": [
+              "Shared",
+              "Exclusive",
+              "Invalid"
+            ],
+            "answer": "B",
+            "explain": "Exclusive means that nobody else has a copy. The line silently becomes Modified. That is what the E is for."
+          }
+        }
+      ]
+    },
+    {
+      "title": "False sharing",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "a and b are different variables on the same line. Core 0 writes only a, core 1 only b."
+        },
+        {
+          "type": "sim",
+          "sim": "coherence",
+          "config": {
+            "cores": 2,
+            "line": [
+              "a",
+              "b"
+            ],
+            "script": [
+              "0w a",
+              "1w b",
+              "0w a",
+              "1w b",
+              "0w a"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What it costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two threads, each with a counter of its own, on an Apple M4 Pro:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "On the same cache line",
+              "value": 5.7,
+              "display": "5.7 ns",
+              "color": "red"
+            },
+            {
+              "label": "On lines of their own",
+              "value": 1.6,
+              "display": "1.6 ns",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The cure is **padding**: leave a line’s width between them."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Two cores may cache the same line. **Coherence** makes sure nobody reads an outdated copy.",
+    "**MESI** gives each copy a state: Modified, Exclusive, Shared or Invalid.",
+    "Two variables on one line cause **false sharing**: cores fight though they share nothing."
+  ]
+}

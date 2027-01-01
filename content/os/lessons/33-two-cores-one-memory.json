@@ -1,0 +1,247 @@
+{
+  "id": "os.memory-order",
+  "title": "Two cores, one memory",
+  "minutes": 5,
+  "needs": [
+    "os.switch",
+    "os.locks"
+  ],
+  "cards": [
+    {
+      "title": "A small experiment",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "X and Y start at 0. Two cores run this at the same time."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Core 1",
+            "Core 2"
+          ],
+          "rows": [
+            [
+              "X = 1",
+              "Y = 1"
+            ],
+            [
+              "read Y",
+              "read X"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Whoever is second should see the other’s 1."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.both-zero",
+            "type": "choice",
+            "prompt": "Can both cores read 0?",
+            "options": [
+              "Impossible",
+              "On ARM yes, on x86 never",
+              "Yes, even on x86, and often"
+            ],
+            "answer": "C",
+            "explain": "On an Intel machine it happened 1,211,964 times out of 5,000,000. No order of the four steps explains that."
+          }
+        }
+      ]
+    },
+    {
+      "title": "See it happen",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each write waits in its core’s buffer until you send it. Can you make both read 0?"
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "shared": {
+              "X": 0,
+              "Y": 0
+            },
+            "memory": "tso",
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "store X, 1",
+                  "load r1, Y"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "store Y, 1",
+                  "load r1, X"
+                ]
+              }
+            ],
+            "expect": "A.r1 == 1 || B.r1 == 1",
+            "show": [
+              "A.r1",
+              "B.r1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The store buffer",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Writing to memory is slow. So the core drops the write in a private queue and moves on."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A core always sees its own writes in order. Only **another** core can catch it out."
+        }
+      ]
+    },
+    {
+      "title": "How much may be swapped?",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "As seen by another core",
+            "x86",
+            "ARM"
+          ],
+          "rows": [
+            [
+              "write, then read",
+              "yes",
+              "yes"
+            ],
+            [
+              "write, then write",
+              "no",
+              "yes"
+            ],
+            [
+              "read, then read",
+              "no",
+              "yes"
+            ],
+            [
+              "read, then write",
+              "no",
+              "yes"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The bug on ARM",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Make R see the flag, but old data."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "shared": {
+              "data": 0,
+              "ready": 0
+            },
+            "memory": "arm",
+            "threads": [
+              {
+                "name": "W",
+                "code": [
+                  "store data, 42",
+                  "store ready, 1"
+                ]
+              },
+              {
+                "name": "R",
+                "code": [
+                  "load r1, ready",
+                  "load r2, data"
+                ]
+              }
+            ],
+            "expect": "R.r1 == 0 || R.r2 == 42",
+            "show": [
+              "R.r1",
+              "R.r2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Say what you mean",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "“Fill in the data, then raise a flag” is everywhere."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Release, when writing the flag",
+              "note": "Everything before this must be visible first.",
+              "color": "blue"
+            },
+            {
+              "label": "Acquire, when reading the flag",
+              "note": "Nothing after this may happen early.",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Free on x86, a special instruction on ARM."
+        }
+      ]
+    },
+    {
+      "title": "You rarely write this yourself",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Locks, atomics and channels include the right ordering."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The danger is clever code that skips them. It can run for years on an Intel server, and fail once a week on a Mac."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "When Apple moved Macs from x86 to ARM, it gave its chips a switch that makes them follow x86’s stricter order. It is on while translated Intel apps run. Without it, those apps would have been full of bugs that were never their fault."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Each core puts its writes in a private **store buffer** first. Other cores see them later.",
+    "x86 lets only a write followed by a read appear swapped. ARM allows all four swaps.",
+    "Correct code says which order it needs: **release** when writing a flag, **acquire** when reading it."
+  ]
+}

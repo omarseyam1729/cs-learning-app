@@ -1,0 +1,231 @@
+{
+  "id": "cpp.std-thread",
+  "title": "std::thread and locks",
+  "minutes": 5,
+  "needs": [
+    "cpp.raii",
+    "threads.mutex"
+  ],
+  "cards": [
+    {
+      "title": "Start and join",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "void work(int n) { … }",
+              "int main() {",
+              "  std::thread t(work, 5);",
+              "  draw();",
+              "  t.join();",
+              "  print(\"done\");",
+              "}"
+            ],
+            "steps": [
+              {
+                "line": 2,
+                "call": "main"
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "t": "running"
+                },
+                "note": "A new thread starts in work. main goes straight on."
+              },
+              {
+                "line": 4,
+                "note": "Both run at the same time, in any order."
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "t": "finished"
+                },
+                "note": "main waits here until work has returned."
+              },
+              {
+                "line": 6,
+                "out": "done"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "If you forget",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "int main() {",
+            "  std::thread t(work, 5);",
+            "}   // no join"
+          ]
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "output": true,
+          "code": [
+            "libc++abi: terminating"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The destructor of a running thread ends the whole program. In C++20, `std::jthread` joins instead. Use that."
+        }
+      ]
+    },
+    {
+      "title": "Locks clean up too",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "void add(int x) {",
+            "  std::lock_guard g(m);",
+            "  if (x < 0) return;   // unlocks",
+            "  data.push_back(x);   // may throw",
+            "}"
+          ],
+          "highlight": [
+            2
+          ]
+        },
+        {
+          "type": "text",
+          "md": "RAII again. An uncontended lock and unlock took 8 ns on an M4 Pro."
+        }
+      ]
+    },
+    {
+      "title": "Four kinds of guard",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Guard",
+            "For"
+          ],
+          "rows": [
+            [
+              "`lock_guard`",
+              "the normal case"
+            ],
+            [
+              "`scoped_lock`",
+              "several mutexes at once, without deadlock"
+            ],
+            [
+              "`unique_lock`",
+              "when you must unlock early, or wait"
+            ],
+            [
+              "`shared_lock`",
+              "reading, with a shared_mutex"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Waiting",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "std::unique_lock l(m);",
+            "cv.wait(l, [&] {",
+            "  return !q.empty(); });",
+            "auto job = q.front(); q.pop();"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "With the condition as a lambda, the loop is built in. You can’t forget it."
+        }
+      ]
+    },
+    {
+      "title": "A thread that outlives its data",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "void start() {",
+              "  int n = 5;",
+              "  std::thread t([&] { use(n); });",
+              "  t.detach();",
+              "}"
+            ],
+            "right": "Elsewhere",
+            "steps": [
+              {
+                "line": 1,
+                "call": "start"
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "n": "5"
+                }
+              },
+              {
+                "line": 3,
+                "heap": {
+                  "t": "thread: n by reference"
+                },
+                "note": "The lambda holds a reference to n."
+              },
+              {
+                "line": 4,
+                "note": "Nobody will wait for it."
+              },
+              {
+                "line": 5,
+                "unset": [
+                  "n"
+                ],
+                "heap": {
+                  "t": "thread: reads garbage"
+                },
+                "note": "n is gone. The thread may still be running, and reads it."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.lock-temp",
+            "type": "choice",
+            "prompt": "`std::lock_guard<std::mutex>(m);` stands at the top of a function. What is wrong?",
+            "options": [
+              "Nothing",
+              "The guard has no name, so it is gone at the end of the line",
+              "lock_guard needs two mutexes"
+            ],
+            "answer": "B",
+            "explain": "A temporary object lives until the semicolon. The mutex is unlocked at once, and the rest of the function is unprotected. Give it a name."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Every `std::thread` must be joined, or the program is ended. **`std::jthread`** joins by itself.",
+    "Never call `lock()` yourself. Use `lock_guard`, which unlocks on every way out.",
+    "Arguments are copied. To pass a reference, say `std::ref`, and keep the object alive."
+  ]
+}

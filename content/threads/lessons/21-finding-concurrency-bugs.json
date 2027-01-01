@@ -1,0 +1,217 @@
+{
+  "id": "threads.debugging",
+  "title": "Finding concurrency bugs",
+  "minutes": 5,
+  "needs": [
+    "threads.races",
+    "threads.liveness"
+  ],
+  "cards": [
+    {
+      "title": "It works on my machine",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two threads add to one counter, without a lock. Out of 1,000 runs, how many gave a wrong result?"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "10 adds each",
+              "value": 1,
+              "display": "1 run",
+              "color": "green"
+            },
+            {
+              "label": "100 adds",
+              "value": 88,
+              "display": "88 runs",
+              "color": "amber"
+            },
+            {
+              "label": "1,000 adds",
+              "value": 268,
+              "display": "268 runs",
+              "color": "amber"
+            },
+            {
+              "label": "100,000 adds",
+              "value": 998,
+              "display": "998 runs",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "With a small test, you would never know."
+        }
+      ]
+    },
+    {
+      "title": "It hides when you look",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Add a `printf` and the timing changes. The bug is gone."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "People call these **heisenbugs**. So don’t hunt them by staring at output. Use a tool."
+        }
+      ]
+    },
+    {
+      "title": "ThreadSanitizer",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "WARNING: ThreadSanitizer: data race",
+            "  Write of size 4 by thread T2:",
+            "    #0 work() race.cpp:6",
+            "  Previous write by thread T1:",
+            "    #0 work() race.cpp:6"
+          ],
+          "caption": "Shortened, typical report"
+        },
+        {
+          "type": "text",
+          "md": "Compile with `-fsanitize=thread -g` and run. It names both places."
+        }
+      ]
+    },
+    {
+      "title": "How it knows",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It watches every memory access, and every lock and unlock."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If two threads touch the same place and nothing puts the one **before** the other, it reports. Even if nothing went wrong this time."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The price: 5 to 15 times slower, and it only sees code that actually runs."
+        }
+      ]
+    },
+    {
+      "title": "Shake it",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Repeat",
+              "note": "Thousands of runs, not one",
+              "color": "amber"
+            },
+            {
+              "label": "Crowd it",
+              "note": "More threads than cores",
+              "color": "amber"
+            },
+            {
+              "label": "Disturb it",
+              "note": "Short random sleeps between the steps",
+              "color": "amber"
+            },
+            {
+              "label": "Small programs",
+              "note": "Then a tool can try **every** ordering, like the lab here",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading a deadlock",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The program stands still and uses no CPU. Ask where each thread is. This is a real one:"
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "Thread 1   pay_a_to_b()  dead.cpp:4",
+            "             std::mutex::lock()",
+            "Thread 2   pay_b_to_a()  dead.cpp:5",
+            "             std::mutex::lock()"
+          ],
+          "caption": "macOS `sample`, shortened"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Both are inside `lock`. One holds a and wants b, the other holds b and wants a."
+        }
+      ]
+    },
+    {
+      "title": "How to ask",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "System",
+            "Command"
+          ],
+          "rows": [
+            [
+              "Linux",
+              "`gdb -p PID`, then `thread apply all bt`"
+            ],
+            [
+              "macOS",
+              "`sample PID`"
+            ],
+            [
+              "Java",
+              "`jstack PID`"
+            ],
+            [
+              "Go",
+              "send it `SIGQUIT`"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.tsan-clean",
+            "type": "choice",
+            "prompt": "ThreadSanitizer reports nothing. What do you know?",
+            "options": [
+              "There are no races in the program",
+              "There were none in the code that ran, in the way it ran",
+              "The program has no deadlocks"
+            ],
+            "answer": "B",
+            "explain": "Code that didn’t run was not checked. And a race condition made of correct atomic steps is not a data race, so it stays silent."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A test that passes proves little. A race may show up once in a million runs.",
+    "**ThreadSanitizer** finds races even in runs that went well.",
+    "In a deadlock, look at where each thread is standing."
+  ]
+}

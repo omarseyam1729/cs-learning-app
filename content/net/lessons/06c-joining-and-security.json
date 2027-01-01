@@ -1,0 +1,257 @@
+{
+  "id": "net.wifi-join",
+  "title": "Joining, and keeping others out",
+  "minutes": 4,
+  "needs": [
+    "net.csma"
+  ],
+  "cards": [
+    {
+      "title": "Coming home",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Phone",
+                "icon": "phone"
+              },
+              {
+                "id": "a",
+                "label": "Access point",
+                "icon": "wifi",
+                "color": "amber"
+              }
+            ],
+            "steps": [
+              {
+                "note": "About ten times a second, the access point says hello.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "p",
+                    "label": "I am “Home”",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "The phone knows this name.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "a",
+                    "label": "let me in"
+                  }
+                ]
+              },
+              {
+                "note": "Accepted. But nothing is encrypted yet.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "p",
+                    "label": "fine",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "Now both prove that they know the password, without saying it.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "p",
+                    "label": "random number",
+                    "color": "amber"
+                  },
+                  {
+                    "from": "p",
+                    "to": "a",
+                    "label": "number + proof"
+                  }
+                ]
+              },
+              {
+                "note": "Both calculate the same fresh key.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "p",
+                    "label": "proof",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "From here on everything is encrypted. Last, an IP address.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "a",
+                    "label": "an address?"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "Which security?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Name",
+            "Today"
+          ],
+          "rows": [
+            [
+              "WEP",
+              "broken in minutes. Never"
+            ],
+            [
+              "WPA",
+              "outdated"
+            ],
+            [
+              "WPA2",
+              "fine, with a long password"
+            ],
+            [
+              "WPA3",
+              "best"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The weak point of WPA2",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Somebody in the street records how your phone joins."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "At home, they try millions of passwords per second against the recording. “summer2024” falls at once."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "WPA3 stops this: each guess needs a live attempt at your router."
+        }
+      ]
+    },
+    {
+      "title": "More than two addresses",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "From laptop to access point to router: a Wi-Fi frame needs **three** addresses."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Who should hear it now?",
+              "note": "the access point",
+              "color": "amber"
+            },
+            {
+              "label": "Who is sending?",
+              "note": "your laptop",
+              "color": "amber"
+            },
+            {
+              "label": "Who is it really for?",
+              "note": "the router",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The access point turns it into an ordinary Ethernet frame."
+        }
+      ]
+    },
+    {
+      "title": "Walking through the house",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Several access points with the same name. Your phone decides when to change, often too late."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A **repeater** uses the air twice for each packet, so about half the speed is left. A cable to the second access point is best."
+        }
+      ]
+    },
+    {
+      "title": "Generations",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Name",
+            "One antenna",
+            "New"
+          ],
+          "rows": [
+            [
+              "Wi-Fi 5",
+              "867 Mb/s",
+              "wide channels"
+            ],
+            [
+              "Wi-Fi 6",
+              "1.2 Gb/s",
+              "serves many at once"
+            ],
+            [
+              "Wi-Fi 7",
+              "2.9 Gb/s",
+              "two bands together"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.wpa2-offline",
+            "type": "choice",
+            "prompt": "A neighbour recorded your WPA2 connection. What helps most against them?",
+            "options": [
+              "Hiding the network name",
+              "A long, random password",
+              "A filter for MAC addresses"
+            ],
+            "answer": "B",
+            "explain": "They must guess the password, and a long random one can’t be guessed. Hidden names and MAC addresses are visible in the air anyway."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Scan, authenticate, associate, agree on keys, get an IP address.",
+    "WPA2 and WPA3 make fresh keys for each connection. The password itself is never sent.",
+    "With WPA2, someone who records the start can try out passwords at home."
+  ]
+}

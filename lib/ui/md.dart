@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'theme.dart';
 
 /// The bit of Markdown that lessons need: ## headings, lists, ``` code,
-/// **bold**, *italic* and `code`. Lines in a row form one paragraph.
+/// **bold**, *italic*, `code` and 2^16 for powers. Lines in a row form one paragraph.
 class Md extends StatelessWidget {
   const Md(this.text, {super.key, this.style, this.accent});
   final String text;
@@ -81,10 +81,10 @@ class Md extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: out);
   }
 
-  static final _marks = RegExp(r'\*\*(.+?)\*\*|`([^`]+)`|\*(?!\s)([^*]+?)\*');
+  static final _marks = RegExp(r'\*\*(.+?)\*\*|`([^`]+)`|\*(?!\s)([^*]+?)\*|(?<=[\w)])\^([−-]?\w+)');
 
   static TextSpan inline(String s, TextStyle base, Palette p) {
-    final spans = <TextSpan>[];
+    final spans = <InlineSpan>[];
     var from = 0;
     for (final m in _marks.allMatches(s)) {
       if (m.start > from) spans.add(TextSpan(text: s.substring(from, m.start)));
@@ -92,7 +92,7 @@ class Md extends StatelessWidget {
         spans.add(
           TextSpan(
             style: const TextStyle(fontWeight: FontWeight.w700),
-            children: [inline(m[1]!, const TextStyle(fontWeight: FontWeight.w700), p)],
+            children: [inline(m[1]!, base.copyWith(fontWeight: FontWeight.w700), p)],
           ),
         );
       } else if (m[2] != null) {
@@ -103,6 +103,18 @@ class Md extends StatelessWidget {
               fontFamily: monoFont,
               fontSize: (base.fontSize ?? 17) * .93,
               backgroundColor: p.line.withValues(alpha: .55),
+            ),
+          ),
+        );
+      } else if (m[4] != null) {
+        final size = base.fontSize ?? 17;
+        spans.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: Transform.translate(
+              offset: Offset(0, -size * .36),
+              child: Text(m[4]!, style: base.copyWith(fontSize: size * .7, height: 1)),
             ),
           ),
         );

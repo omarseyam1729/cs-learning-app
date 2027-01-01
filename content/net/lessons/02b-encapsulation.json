@@ -1,0 +1,407 @@
+{
+  "id": "net.encapsulation",
+  "title": "Encapsulation",
+  "minutes": 5,
+  "needs": [
+    "net.osi"
+  ],
+  "cards": [
+    {
+      "title": "37 bytes",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "GET / HTTP/1.1",
+            "Host: example.com"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A tiny web request. Before it leaves your laptop, it grows to 95 bytes. Who adds the rest?"
+        }
+      ]
+    },
+    {
+      "title": "Down the stack",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Watch the layers wrap it."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Application",
+                "icon": "person",
+                "color": "purple",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "HTTP: 37 bytes"
+              },
+              {
+                "id": "t",
+                "label": "Transport",
+                "icon": "gear",
+                "color": "blue",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "waits"
+              },
+              {
+                "id": "n",
+                "label": "Network",
+                "icon": "globe",
+                "color": "red",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "waits"
+              },
+              {
+                "id": "l",
+                "label": "Data link",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "waits"
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "t"
+              ],
+              [
+                "t",
+                "n"
+              ],
+              [
+                "n",
+                "l"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The browser hands 37 bytes to TCP.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "t",
+                    "label": "HTTP",
+                    "color": "purple"
+                  }
+                ],
+                "set": {
+                  "t": "HTTP"
+                }
+              },
+              {
+                "note": "TCP puts its header in front: 20 bytes with ports and numbers.",
+                "set": {
+                  "t": [
+                    "TCP + HTTP",
+                    "57 bytes"
+                  ]
+                },
+                "mark": [
+                  "t"
+                ]
+              },
+              {
+                "note": "IP gets 57 bytes. It doesn’t care what they are.",
+                "move": [
+                  {
+                    "from": "t",
+                    "to": "n",
+                    "label": "57 bytes",
+                    "color": "blue"
+                  }
+                ],
+                "set": {
+                  "n": [
+                    "IP + TCP + HTTP",
+                    "77 bytes"
+                  ]
+                }
+              },
+              {
+                "note": "Ethernet adds 14 bytes in front, and a 4-byte check at the end.",
+                "move": [
+                  {
+                    "from": "n",
+                    "to": "l",
+                    "label": "77 bytes",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "l": [
+                    "Eth + IP + TCP",
+                    "+ HTTP + check",
+                    "95 bytes"
+                  ]
+                }
+              },
+              {
+                "note": "95 bytes go out as signals. The other side unwraps them in reverse.",
+                "mark": [
+                  "l"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The finished frame",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Ethernet, 14",
+              "note": "to which device next?",
+              "color": "amber"
+            },
+            {
+              "label": "IP, 20",
+              "note": "to which host in the world?",
+              "color": "red"
+            },
+            {
+              "label": "TCP, 20",
+              "note": "to which program, and which part?",
+              "color": "blue"
+            },
+            {
+              "label": "HTTP, 37",
+              "note": "the request itself",
+              "color": "purple"
+            },
+            {
+              "label": "Check, 4",
+              "note": "is it undamaged?",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Only 37 of 95 bytes are yours. In a full packet it is 1,460 of 1,518."
+        }
+      ]
+    },
+    {
+      "title": "How does the receiver know?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "After the Ethernet header comes… what? Each header carries a number that says who is next."
+        },
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "In",
+            "Field",
+            "For example"
+          ],
+          "rows": [
+            [
+              "Ethernet",
+              "EtherType",
+              "`0x0800` is IPv4"
+            ],
+            [
+              "IP",
+              "Protocol",
+              "6 is TCP, 17 is UDP"
+            ],
+            [
+              "TCP, UDP",
+              "destination port",
+              "80 is HTTP, 443 HTTPS"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The boxes in between",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each device unwraps only as far as it has to."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Laptop",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "layers 1–7"
+              },
+              {
+                "id": "s",
+                "label": "Switch",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "layers 1–2"
+              },
+              {
+                "id": "r",
+                "label": "Router",
+                "icon": "router",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "layers 1–3"
+              },
+              {
+                "id": "b",
+                "label": "Server",
+                "icon": "server",
+                "color": "purple",
+                "at": [
+                  3,
+                  0
+                ],
+                "text": "layers 1–7"
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "s"
+              ],
+              [
+                "s",
+                "r"
+              ],
+              [
+                "r",
+                "b"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The frame is addressed to the router, the packet to the server.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "s",
+                    "label": "frame 1"
+                  }
+                ]
+              },
+              {
+                "note": "The switch reads the frame’s address and passes it on, unchanged.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "r",
+                    "label": "frame 1",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "The router unwraps the frame, reads the IP address…",
+                "mark": [
+                  "r"
+                ]
+              },
+              {
+                "note": "…and packs the same packet into a new frame for the next link.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "b",
+                    "label": "frame 2",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "Only the server opens everything.",
+                "mark": [
+                  "b"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.two-routers",
+            "type": "multi",
+            "prompt": "A packet crosses two routers. Which addresses are the same at the end as at the start? (No NAT.)",
+            "options": [
+              "Source MAC",
+              "Destination MAC",
+              "Source IP",
+              "Destination IP"
+            ],
+            "answers": [
+              "C",
+              "D"
+            ],
+            "explain": "MAC addresses are for one link only, so each router writes new ones. The IP addresses name the two ends and stay."
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.udp-frame",
+            "type": "number",
+            "prompt": "100 bytes of data over UDP (8), IPv4 (20) and Ethernet (14 in front, 4 behind). How many bytes has the frame?",
+            "answer": 146,
+            "explain": "100 + 8 + 20 + 14 + 4 = 146.",
+            "unit": "bytes"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "On the way down, each layer wraps the data in its own **header**. On the way up, it takes it off.",
+    "No layer reads what it carries. It is just a payload.",
+    "Each header names who gets the payload next: EtherType, Protocol, port."
+  ]
+}

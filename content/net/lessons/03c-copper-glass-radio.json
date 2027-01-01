@@ -1,0 +1,275 @@
+{
+  "id": "net.media",
+  "title": "Copper, glass and radio",
+  "minutes": 4,
+  "needs": [
+    "net.shannon"
+  ],
+  "cards": [
+    {
+      "title": "Copper: two wires are quieter than one",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An Ethernet cable holds four **twisted pairs**."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "s",
+                "label": "Sender",
+                "icon": "chip",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "sends +1 and −1"
+              },
+              {
+                "id": "n",
+                "label": "Noise",
+                "icon": "bell",
+                "color": "red",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "–"
+              },
+              {
+                "id": "r",
+                "label": "Receiver",
+                "icon": "chip",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "–"
+              }
+            ],
+            "links": [
+              [
+                "s",
+                "n"
+              ],
+              [
+                "n",
+                "r"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "One wire carries +1, the other −1.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "n",
+                    "label": "+1 / −1"
+                  }
+                ]
+              },
+              {
+                "note": "Noise from outside hits both wires alike.",
+                "set": {
+                  "n": "adds 0.3"
+                },
+                "mark": [
+                  "n"
+                ]
+              },
+              {
+                "note": "The receiver gets +1.3 and −0.7.",
+                "move": [
+                  {
+                    "from": "n",
+                    "to": "r",
+                    "label": "+1.3 / −0.7",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "r": [
+                    "+1.3 and −0.7"
+                  ]
+                }
+              },
+              {
+                "note": "It takes the difference: 2.0. The noise has cancelled itself.",
+                "set": {
+                  "r": [
+                    "difference: 2.0"
+                  ]
+                },
+                "mark": [
+                  "r"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Which cable?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Category",
+            "Speed",
+            "Up to"
+          ],
+          "rows": [
+            [
+              "Cat 5e",
+              "1 Gb/s",
+              "100 m"
+            ],
+            [
+              "Cat 6",
+              "10 Gb/s",
+              "about 55 m"
+            ],
+            [
+              "Cat 6a",
+              "10 Gb/s",
+              "100 m"
+            ],
+            [
+              "Cat 8",
+              "25 or 40 Gb/s",
+              "30 m"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "At 1 Gb/s, all four pairs send in both directions at once. Each end subtracts what it is sending itself."
+        }
+      ]
+    },
+    {
+      "title": "Glass",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Light stays inside a glass core that is thinner than a hair, reflected at its edge."
+        },
+        {
+          "type": "compare",
+          "left": {
+            "title": "Multimode",
+            "md": "A wider core. Cheap light sources, some hundred metres."
+          },
+          "right": {
+            "title": "Single-mode",
+            "md": "A core of 9 μm. Lasers, tens of kilometres and more."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Many colours, one fibre",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each colour of light is a channel of its own. A single fibre can carry over a hundred."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Cables like this on the ocean floor carry nearly all traffic between continents, with amplifiers every several tens of kilometres."
+        }
+      ]
+    },
+    {
+      "title": "Radio",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Shared by everyone, and full of echoes, walls and neighbours."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "High frequencies offer wide channels, but don’t get far. Low ones get through walls, but are narrow."
+        }
+      ]
+    },
+    {
+      "title": "One way, in turns, or both",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Simplex",
+              "note": "one direction: a broadcast",
+              "color": "blue"
+            },
+            {
+              "label": "Half duplex",
+              "note": "both, but in turns: Wi-Fi",
+              "color": "blue"
+            },
+            {
+              "label": "Full duplex",
+              "note": "both at once: Ethernet with a switch",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "“The light is on, so it works”",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "misconception",
+          "md": "Layer 1 works or it doesn’t."
+        },
+        {
+          "type": "text",
+          "md": "A bad cable may damage one frame in a thousand. TCP sends it again, so all you notice is that things are slow."
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "code": [
+            "ip -s link show    # error counters",
+            "sudo ethtool eth0  # speed, duplex"
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.broken-pair",
+            "type": "choice",
+            "prompt": "A cable has one broken pair. It connects at 100 Mb/s, but never at 1 Gb/s. Why?",
+            "options": [
+              "Chance",
+              "100 Mb/s needs two pairs, 1 Gb/s needs all four",
+              "The switch is too old"
+            ],
+            "answer": "B",
+            "explain": "The fast standard spreads the data over all four pairs. The older one uses one pair for each direction, and those two happen to be intact."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Twisted pair** sends the difference of two wires, so noise cancels out.",
+    "**Fibre** loses little light, and carries many colours at once.",
+    "A link light doesn’t prove a clean link. Look at the error counters."
+  ]
+}

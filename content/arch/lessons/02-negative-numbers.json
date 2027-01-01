@@ -1,0 +1,165 @@
+{
+  "id": "arch.signed",
+  "title": "Negative numbers",
+  "minutes": 4,
+  "needs": [
+    "arch.integers"
+  ],
+  "cards": [
+    {
+      "title": "Where to put the minus?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "There is no minus sign in a register, only bits."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "You could use one bit as the sign. But then there are two zeros, +0 and −0, and adding gets complicated."
+        }
+      ]
+    },
+    {
+      "title": "The trick: a negative place",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Let the top place count as **negative**. In 8 bits it is worth −128."
+        },
+        {
+          "type": "code",
+          "code": [
+            "1100 1000  =  -128 + 64 + 8  =  -56"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This is **two’s complement**. Every modern computer uses it."
+        }
+      ]
+    },
+    {
+      "title": "Two readings of one pattern",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Turn on the top bit and compare. Then set all eight bits."
+        },
+        {
+          "type": "sim",
+          "sim": "bits",
+          "config": {
+            "bits": 8,
+            "value": 72,
+            "show": [
+              "unsigned",
+              "signed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why all ones is −1",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Add 1 to 1111 1111. Every place overflows into the next, and zero is left."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The number that gives zero when you add one is −1."
+        }
+      ]
+    },
+    {
+      "title": "To negate",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "Flip every bit, then add one."
+        },
+        {
+          "type": "code",
+          "code": [
+            " 5 = 0000 0101",
+            "flip 1111 1010",
+            " +1  1111 1011 = -5"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The same adder for both",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Add 100 and 50 in 8 bits. Watch what goes wrong, and for whom."
+        },
+        {
+          "type": "sim",
+          "sim": "bits",
+          "config": {
+            "mode": "add",
+            "value": 100,
+            "other": 50
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two ways to be wrong",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Carry",
+              "note": "The unsigned result didn’t fit",
+              "color": "red"
+            },
+            {
+              "label": "Overflow",
+              "note": "The signed result didn’t fit: two positives gave a negative",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The CPU keeps a flag for each."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.int8-max",
+            "type": "choice",
+            "prompt": "A signed 8-bit number holds 127. You add 1. What does it hold now?",
+            "options": [
+              "128",
+              "0",
+              "−128",
+              "127"
+            ],
+            "answer": "C",
+            "explain": "127 is 0111 1111. Adding one gives 1000 0000, and the top place counts −128."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "In **two’s complement** the top bit counts as negative.",
+    "To negate a number, flip all its bits and add one.",
+    "If a result doesn’t fit, it wraps round. That is **overflow**."
+  ]
+}

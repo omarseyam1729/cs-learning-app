@@ -1,0 +1,217 @@
+{
+  "id": "net.errors",
+  "title": "Finding errors",
+  "minutes": 5,
+  "needs": [
+    "net.ethernet"
+  ],
+  "cards": [
+    {
+      "title": "The cheapest check",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "**Parity**: one extra bit, so that the number of ones is even."
+        },
+        {
+          "type": "code",
+          "code": [
+            "1 0 1 1 0 0 1 | 0    four ones",
+            "1 0 1 0 0 0 1 | 0    three: wrong!"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "But two flipped bits cancel each other, and nobody notices."
+        }
+      ]
+    },
+    {
+      "title": "The Internet checksum",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "IP, TCP and UDP add up the data in pieces of 16 bits."
+        },
+        {
+          "type": "code",
+          "code": [
+            "4500 + 0073 + BEEF = 1 0462",
+            "carry round:         0463",
+            "turn all bits over:  FB9C"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Quick in software, but weak: swap two pieces, and the sum is the same."
+        }
+      ]
+    },
+    {
+      "title": "CRC: the remainder",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Divide the data by an agreed number, and send the **remainder** along."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "In this arithmetic, subtracting is XOR, and nothing is carried. So the hardware for it is tiny."
+        }
+      ]
+    },
+    {
+      "title": "Work one",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Data 11010110, divided by 1011. Three zeros go behind the data first."
+        },
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "11010110 000",
+              "1011",
+              " 1100110 000",
+              " 1011",
+              "  111110 000",
+              "  1011",
+              "   ...",
+              "         111"
+            ],
+            "left": "What is left",
+            "steps": [
+              {
+                "line": 1,
+                "call": "division",
+                "vars": {
+                  "left": "11010110000"
+                },
+                "note": "Put 1011 under the first 1."
+              },
+              {
+                "line": 2,
+                "note": "XOR: equal bits give 0, different bits give 1."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "left": "1100110000"
+                },
+                "note": "The first bit is gone. Again, under the first 1."
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "left": "111110000"
+                }
+              },
+              {
+                "line": 7,
+                "vars": {
+                  "left": "10010000"
+                },
+                "note": "And so on…"
+              },
+              {
+                "line": 7,
+                "vars": {
+                  "left": "100000"
+                }
+              },
+              {
+                "line": 7,
+                "vars": {
+                  "left": "1100"
+                }
+              },
+              {
+                "line": 8,
+                "vars": {
+                  "left": "111"
+                },
+                "note": "Too short to go on. The remainder is 111."
+              },
+              {
+                "line": 1,
+                "vars": {
+                  "sent": "11010110 111"
+                },
+                "note": "Send data and remainder. The receiver divides, and must get 0."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What Ethernet’s CRC-32 catches",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Any 1, 2 or 3 wrong bits",
+              "note": "always",
+              "color": "green"
+            },
+            {
+              "label": "Any damaged stretch of up to 32 bits",
+              "note": "always",
+              "color": "green"
+            },
+            {
+              "label": "Anything worse",
+              "note": "all but about 1 in 4 billion",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "It isn’t the whole story",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A switch checks the CRC, and makes a **new** one when it sends the frame on."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If its memory damages the data in between, the new CRC is correct, for wrong data. So TCP checks again."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.crc-attacker",
+            "type": "choice",
+            "prompt": "Someone on the way changes your data on purpose. Does the CRC protect you?",
+            "options": [
+              "Yes, any change is noticed",
+              "No, they just calculate a new one",
+              "Only for short frames"
+            ],
+            "answer": "B",
+            "explain": "Everybody knows how a CRC is calculated. Against people you need a secret key, which is what TLS adds."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The sender adds a few bits calculated from the data. The receiver calculates again and compares.",
+    "**CRC** is the remainder of a division. It catches nearly all accidental damage.",
+    "It is no protection against people: whoever changes the data can also change the CRC."
+  ]
+}

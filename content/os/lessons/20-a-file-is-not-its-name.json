@@ -1,0 +1,309 @@
+{
+  "id": "os.files",
+  "title": "A file is not its name",
+  "minutes": 4,
+  "needs": [
+    "os.page-cache"
+  ],
+  "cards": [
+    {
+      "title": "A drive is numbered blocks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A drive knows nothing about folders. It stores block 0, block 1, block 2, and so on."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A **file system** is the bookkeeping that turns blocks into names and folders."
+        }
+      ]
+    },
+    {
+      "title": "The file itself",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "On Linux and macOS a file is an **inode**: a small numbered record."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Size",
+              "note": "1,204 bytes",
+              "color": "blue"
+            },
+            {
+              "label": "Owner",
+              "note": "you",
+              "color": "blue"
+            },
+            {
+              "label": "Permissions",
+              "note": "rw-r-----",
+              "color": "blue"
+            },
+            {
+              "label": "Blocks",
+              "note": "8,412,077",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Something is missing: its name."
+        }
+      ]
+    },
+    {
+      "title": "Names live in directories",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A directory is a file too. Its contents are names with inode numbers beside them."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Name",
+            "Inode"
+          ],
+          "rows": [
+            [
+              "notes.txt",
+              "5120"
+            ],
+            [
+              "photo.jpg",
+              "7733"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Opening a path",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Follow the kernel to `/home/you/notes.txt`."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "r",
+                "label": "/",
+                "icon": "file",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "home: 12"
+              },
+              {
+                "id": "h",
+                "label": "home",
+                "icon": "file",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "you: 88"
+              },
+              {
+                "id": "y",
+                "label": "you",
+                "icon": "file",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "notes.txt: 5120"
+              },
+              {
+                "id": "i",
+                "label": "Inode 5120",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": [
+                  "1,204 bytes",
+                  "block 8,412,077"
+                ]
+              },
+              {
+                "id": "k",
+                "label": "Kernel",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "looks for: home"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Read the root directory and look for “home”.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "r",
+                    "label": "home?",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "It is inode 12. Read that directory and look for “you”.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "h",
+                    "label": "12"
+                  }
+                ],
+                "set": {
+                  "k": "looks for: you"
+                }
+              },
+              {
+                "note": "Inode 88. Read it and look for “notes.txt”.",
+                "move": [
+                  {
+                    "from": "h",
+                    "to": "y",
+                    "label": "88"
+                  }
+                ],
+                "set": {
+                  "k": "looks for: notes.txt"
+                }
+              },
+              {
+                "note": "Inode 5120. This is the file itself.",
+                "move": [
+                  {
+                    "from": "y",
+                    "to": "i",
+                    "label": "5120"
+                  }
+                ],
+                "mark": [
+                  "i"
+                ],
+                "set": {
+                  "k": "found it"
+                }
+              },
+              {
+                "note": "The kernel remembers these names, so the next time is nearly free."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Odd things that now make sense",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "One file, two names",
+              "note": "A **hard link** is a second entry for the same inode. Neither is the original.",
+              "color": "blue"
+            },
+            {
+              "label": "Renaming 50 GB is instant",
+              "note": "Only the list of names changes.",
+              "color": "blue"
+            },
+            {
+              "label": "Deleting removes a name",
+              "note": "The file may live on.",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.rm-open",
+            "type": "choice",
+            "prompt": "A program has a 100 GB log file open. You delete the file with `rm`. How much space do you get back?",
+            "options": [
+              "100 GB",
+              "None, until the program closes it",
+              "rm refuses, the file is in use"
+            ],
+            "answer": "B",
+            "explain": "The name is gone, the inode isn’t. This is the classic “disk full, but I can’t find what is using it”. `lsof +L1` lists such files."
+          }
+        }
+      ]
+    },
+    {
+      "title": "A link that holds a path",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A **symbolic link** is different: a tiny file whose content is another path."
+        },
+        {
+          "type": "compare",
+          "left": {
+            "title": "Hard link",
+            "md": "Same inode. Survives when the other name goes."
+          },
+          "right": {
+            "title": "Symbolic link",
+            "md": "Holds a path. Breaks when the target moves."
+          }
+        }
+      ]
+    },
+    {
+      "title": "One set of verbs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "ext4, a USB stick, a network share and `/proc` all answer to `open` and `read`."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A layer called the **VFS** defines the verbs. Each file system supplies its own version."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Nothing says there must be a disk. `/proc` is a file system whose files are made up on the spot when you read them. That is how `ps` and `top` learn about processes."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The file itself is an **inode**: size, owner, and where the blocks are. It doesn’t know its name.",
+    "A **directory** is a list of names, each with an inode number.",
+    "Deleting removes a name. The file goes when its last name and its last open descriptor are gone."
+  ]
+}

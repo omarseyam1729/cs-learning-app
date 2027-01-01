@@ -1,0 +1,232 @@
+{
+  "id": "cpp.std-async",
+  "title": "Futures and coroutines",
+  "minutes": 4,
+  "needs": [
+    "threads.futures",
+    "cpp.std-thread"
+  ],
+  "cards": [
+    {
+      "title": "Two jobs at once",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "auto f = std::async(",
+            "    std::launch::async, slow, 300);",
+            "auto g = std::async(",
+            "    std::launch::async, slow, 200);",
+            "int s = f.get() + g.get();"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "300 ms and 200 ms of work, side by side. Measured: **301 ms**."
+        }
+      ]
+    },
+    {
+      "title": "Exceptions travel too",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If the function throws, nothing happens yet. The future keeps the exception, and `get()` throws it, in **your** thread."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With a bare `std::thread`, an exception that gets out ends the whole program."
+        }
+      ]
+    },
+    {
+      "title": "The two ends",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "std::promise<int> p;",
+              "auto f = p.get_future();",
+              "std::thread t([&] {",
+              "  p.set_value(42);",
+              "});",
+              "int x = f.get();",
+              "t.join();"
+            ],
+            "right": "Shared state",
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "vars": {
+                  "p": "->s"
+                },
+                "heap": {
+                  "s": "empty"
+                },
+                "note": "A promise is where the value will be put."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "f": "->s"
+                },
+                "note": "The future is where it will be taken out."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "t": "running"
+                }
+              },
+              {
+                "line": 6,
+                "note": "Nothing there yet. main sleeps."
+              },
+              {
+                "line": 4,
+                "heap": {
+                  "s": "42"
+                },
+                "note": "The thread delivers, and main wakes up."
+              },
+              {
+                "line": 6,
+                "vars": {
+                  "x": "42"
+                }
+              },
+              {
+                "line": 7,
+                "vars": {
+                  "t": "finished"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The quiet trap",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "std::async(launch::async, save);",
+            "std::async(launch::async, send);"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Nobody keeps the futures. Do the two run side by side?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No. The destructor of a future from `async` **waits**. So the first line finishes before the second starts."
+        }
+      ]
+    },
+    {
+      "title": "A coroutine",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "Gen count(int from) {",
+              "  for (int i = from; ; i++)",
+              "    co_yield i;",
+              "}",
+              "auto c = count(5);",
+              "int a = c.next();",
+              "int b = c.next();"
+            ],
+            "steps": [
+              {
+                "line": 5,
+                "call": "main",
+                "vars": {
+                  "c": "->f"
+                },
+                "heap": {
+                  "f": "from=5, not started"
+                },
+                "note": "The call makes a frame on the heap, and returns at once."
+              },
+              {
+                "line": 3,
+                "heap": {
+                  "f": "i=5, paused at 3"
+                },
+                "note": "It runs up to co_yield, and pauses."
+              },
+              {
+                "line": 6,
+                "vars": {
+                  "a": "5"
+                }
+              },
+              {
+                "line": 3,
+                "heap": {
+                  "f": "i=6, paused at 3"
+                },
+                "note": "It goes on exactly where it stopped. i is still there."
+              },
+              {
+                "line": 7,
+                "vars": {
+                  "b": "6"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What C++20 gives you",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The three words `co_await`, `co_yield` and `co_return`, and the machinery. But hardly any ready-made types."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So use a library: cppcoro or Asio. C++23 adds at least `std::generator`."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.coroutine-frame",
+            "type": "choice",
+            "prompt": "Why does a coroutine keep its variables on the heap?",
+            "options": [
+              "The heap is faster",
+              "It may pause, return to its caller and go on later. A stack frame would be gone",
+              "To share them with other threads"
+            ],
+            "answer": "B",
+            "explain": "A frame on the stack dies when the function returns. A paused coroutine has returned, but isn’t finished. If the compiler can see that it doesn’t live long, it may leave the heap out."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "`std::async` starts a function and gives you a **future** for the result, or for its exception.",
+    "Always say `std::launch::async`. Otherwise it may run only when you ask for the value.",
+    "A coroutine’s local variables live on the heap, so it can pause and go on later."
+  ]
+}

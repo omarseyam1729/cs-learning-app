@@ -1,0 +1,294 @@
+{
+  "id": "threads.async",
+  "title": "Event loops and async",
+  "minutes": 5,
+  "needs": [
+    "threads.pools"
+  ],
+  "cards": [
+    {
+      "title": "10,000 chats, all silent",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A chat server has 10,000 connections. Nearly all of them are waiting at any moment."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A thread for each would mean 10,000 stacks that do nothing."
+        }
+      ]
+    },
+    {
+      "title": "One waiter for the whole room",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A waiter doesn’t stand at one table until the food is ready. They take the order, and go to the next."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is an **event loop**: wait for anything to happen, deal with it briefly, wait again."
+        }
+      ]
+    },
+    {
+      "title": "The loop",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Anna",
+                "icon": "person",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Ben",
+                "icon": "person",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "q",
+                "label": "Ready",
+                "icon": "bell",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "–"
+              },
+              {
+                "id": "l",
+                "label": "The one thread",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "waits"
+              },
+              {
+                "id": "d",
+                "label": "Database",
+                "icon": "database",
+                "color": "purple",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Anna’s request arrives.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "q",
+                    "label": "A"
+                  }
+                ],
+                "set": {
+                  "q": "A"
+                }
+              },
+              {
+                "note": "The thread takes it and asks the database. It doesn’t wait for the answer.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "l",
+                    "label": "A",
+                    "color": "amber"
+                  },
+                  {
+                    "from": "l",
+                    "to": "d",
+                    "label": "A?",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "q": "–",
+                  "l": "waits"
+                }
+              },
+              {
+                "note": "So it is free when Ben arrives.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "q",
+                    "label": "B",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "q": "B"
+                }
+              },
+              {
+                "note": "Ben needs no database, and is answered at once.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "l",
+                    "label": "B",
+                    "color": "amber"
+                  },
+                  {
+                    "from": "l",
+                    "to": "b",
+                    "label": "reply",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "q": "–"
+                }
+              },
+              {
+                "note": "The database is done. That is just another event.",
+                "move": [
+                  {
+                    "from": "d",
+                    "to": "q",
+                    "label": "A!",
+                    "color": "purple"
+                  }
+                ],
+                "set": {
+                  "q": "A!"
+                }
+              },
+              {
+                "note": "Now Anna gets her answer.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "a",
+                    "label": "reply",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "q": "–"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Inside",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "while (true) {",
+            "  events = epoll_wait(...);",
+            "  for (e : events)",
+            "    handle(e);     // must be quick!",
+            "}"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "`epoll` on Linux, `kqueue` on macOS. Node.js, nginx and Redis work like this."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.block-loop",
+            "type": "choice",
+            "prompt": "One handler in an event loop computes for 2 seconds. What do the other 9,999 users notice?",
+            "options": [
+              "Nothing",
+              "They all wait 2 seconds",
+              "Their connections are closed"
+            ],
+            "answer": "B",
+            "explain": "There is only one thread. Long calculations belong into a pool, which reports back with an event."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Callbacks get messy",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each wait cuts your function in two. After three waits, nobody can follow it."
+        },
+        {
+          "type": "code",
+          "code": [
+            "read(a, [](text) {",
+            "  query(text, [](rows) {",
+            "    write(b, rows, [](ok) { …"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Coroutines",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "task serve(conn c) {",
+            "  auto text = co_await c.read();",
+            "  auto rows = co_await query(text);",
+            "  co_await c.write(rows);",
+            "}"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "At each `co_await`, the function pauses and the thread does something else. It reads like ordinary code."
+        }
+      ]
+    },
+    {
+      "title": "What is kept",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A paused thread needs a stack of many kilobytes. A paused coroutine keeps only its local variables and the place where it stopped."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Often a few hundred bytes. So a million of them fit into memory."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An **event loop** is one thread that serves many waits, a little at a time.",
+    "Never block in it: while one handler runs, everything else stands still.",
+    "A **coroutine** is a function that can pause and go on later from the same place."
+  ]
+}

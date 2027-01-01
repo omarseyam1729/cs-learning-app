@@ -1,0 +1,134 @@
+{
+  "id": "os.permissions",
+  "title": "Who may do what",
+  "minutes": 3,
+  "needs": [
+    "os.files"
+  ],
+  "cards": [
+    {
+      "title": "Each process acts for a user",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each file has an owner, a group, and permission bits."
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "-rw-r-----  root shadow  /etc/shadow"
+          ]
+        },
+        {
+          "type": "layers",
+          "wait": true,
+          "rows": [
+            {
+              "label": "rw-",
+              "note": "the owner reads and writes",
+              "color": "blue"
+            },
+            {
+              "label": "r--",
+              "note": "the group reads",
+              "color": "blue"
+            },
+            {
+              "label": "---",
+              "note": "everyone else gets nothing",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Checked once, at open",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The kernel checks when the file is **opened**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "After that, the descriptor is a ticket. Whoever holds it may use it, even if the permissions change."
+        }
+      ]
+    },
+    {
+      "title": "How you can change your password",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Passwords are in a file you can’t write to. But look at this program:"
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "-rwsr-xr-x root root /usr/bin/passwd"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The **s** means: run this as its owner, not as you. It checks who you are, then edits the file for you."
+        }
+      ]
+    },
+    {
+      "title": "Root can do nearly anything",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "User 0, **root**, skips most checks. That is a lot of power for one flag."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So Linux also splits it into about 40 **capabilities**, such as “may open low ports”."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.least-power",
+            "type": "choice",
+            "prompt": "A web server must listen on port 80 and do nothing else special. What should it get?",
+            "options": [
+              "Root, to be safe",
+              "The one capability for low ports",
+              "A setuid shell"
+            ],
+            "answer": "B",
+            "explain": "If it is broken into, the attacker gets one small right and not the whole machine."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fewer doors",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "**seccomp** is a filter on which system calls a process may use at all."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Browsers use it for every tab. Malicious code in a page has very few doors left to knock on."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Every process acts for a user. The kernel checks permissions when a file is opened.",
+    "After that the descriptor is a ticket: holding it is enough.",
+    "**Capabilities** and **seccomp** split up the power that root has all at once."
+  ]
+}

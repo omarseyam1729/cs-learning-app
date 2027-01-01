@@ -1,0 +1,205 @@
+{
+  "id": "cpp.syscalls",
+  "title": "Calling the kernel",
+  "minutes": 4,
+  "needs": [
+    "cpp.raii"
+  ],
+  "cards": [
+    {
+      "title": "Open, read, close",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "int fd = open(\"main.cpp\", O_RDONLY);",
+              "char buf[16];",
+              "ssize_t n = read(fd, buf, 16);",
+              "close(fd);",
+              "n = read(fd, buf, 1);"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "vars": {
+                  "fd": "3"
+                },
+                "note": "0, 1 and 2 are taken, so you get 3."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "buf": "?"
+                }
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "n": "16",
+                  "buf": "#include \"add.h\""
+                },
+                "note": "You may get fewer bytes than you asked for. Always check."
+              },
+              {
+                "line": 4
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "n": "-1"
+                },
+                "note": "Bad file descriptor. 3 doesn’t mean anything any more."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "When it fails",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "int fd = open(\"nofile\", O_RDONLY);",
+            "if (fd < 0)",
+            "  printf(\"%s\\n\", strerror(errno));"
+          ]
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "No such file or directory"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "`errno` is overwritten by the next call that fails. Read it at once. Each thread has its own."
+        }
+      ]
+    },
+    {
+      "title": "Wrap it",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "File descriptors leak just like memory. Use RAII:"
+        },
+        {
+          "type": "code",
+          "code": [
+            "struct Fd {",
+            "  int fd;",
+            "  explicit Fd(int f) : fd(f) {}",
+            "  ~Fd() { if (fd >= 0) close(fd); }",
+            "  Fd(const Fd&) = delete;",
+            "};"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "One byte at a time?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Reading 64 MB that are already in memory, on an M4 Pro:"
+        },
+        {
+          "type": "bars",
+          "log": true,
+          "rows": [
+            {
+              "label": "16 bytes per call",
+              "value": 1125,
+              "display": "1,125 ms",
+              "color": "red"
+            },
+            {
+              "label": "4 KB",
+              "value": 6.4,
+              "display": "6.4 ms",
+              "color": "amber"
+            },
+            {
+              "label": "64 KB",
+              "value": 2.8,
+              "display": "2.8 ms",
+              "color": "green"
+            },
+            {
+              "label": "1 MB",
+              "value": 2.5,
+              "display": "2.5 ms",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "One call took 262 ns, however little it did."
+        }
+      ]
+    },
+    {
+      "title": "That is why streams have a buffer",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`std::ifstream` and `fread` fetch a few KB at once and hand them out bit by bit."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "And it is why `std::endl` in a loop is slow: it empties the buffer with a system call every time. Use `'\\n'`."
+        }
+      ]
+    },
+    {
+      "title": "A file as an array",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "char* p = (char*)mmap(nullptr, size,",
+            "  PROT_READ, MAP_PRIVATE, fd, 0);",
+            "for (size_t i = 0; i < size; i++)",
+            "  lines += p[i] == '\\n';"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "No `read`, no buffer of your own. Each page is loaded when you first touch it."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.eintr",
+            "type": "choice",
+            "prompt": "`read` asked for 4096 bytes from a network connection and returned 100. What happened?",
+            "options": [
+              "An error",
+              "100 bytes were there. The rest may come later",
+              "The connection was closed"
+            ],
+            "answer": "B",
+            "explain": "read gives you what is there. Call it again in a loop. 0 would mean that the other side has closed, and −1 an error."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "System calls return −1 on failure, and put the reason into `errno`.",
+    "Each call costs hundreds of nanoseconds. So read in large chunks.",
+    "`mmap` makes a file look like memory, and the kernel loads it page by page."
+  ]
+}

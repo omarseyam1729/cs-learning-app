@@ -1,0 +1,200 @@
+{
+  "id": "threads.philosophers",
+  "title": "Dining philosophers",
+  "minutes": 4,
+  "needs": [
+    "threads.liveness"
+  ],
+  "cards": [
+    {
+      "title": "A strange dinner",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Philosophers sit round a table. Between every two lies **one** fork. To eat, you need two."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Each one thinks, takes the left fork, takes the right fork, eats, puts both back."
+        }
+      ]
+    },
+    {
+      "title": "Three at a table",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Let each one take one fork. Then try to go on."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "lock f1",
+                  "lock f2",
+                  "atomic_add meals, 1",
+                  "unlock f2",
+                  "unlock f1"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "lock f2",
+                  "lock f3",
+                  "atomic_add meals, 1",
+                  "unlock f3",
+                  "unlock f2"
+                ]
+              },
+              {
+                "name": "C",
+                "code": [
+                  "lock f3",
+                  "lock f1",
+                  "atomic_add meals, 1",
+                  "unlock f1",
+                  "unlock f3"
+                ]
+              }
+            ],
+            "shared": {
+              "meals": 0
+            },
+            "locks": [
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "expect": "meals == 3"
+          }
+        }
+      ]
+    },
+    {
+      "title": "The circle",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A waits for B, B for C, and C for A."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With five at the table it is rarer, but it will happen on some evening."
+        }
+      ]
+    },
+    {
+      "title": "One reaches the other way",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "C now takes f1 first. Try every ordering."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "lock f1",
+                  "lock f2",
+                  "atomic_add meals, 1",
+                  "unlock f2",
+                  "unlock f1"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "lock f2",
+                  "lock f3",
+                  "atomic_add meals, 1",
+                  "unlock f3",
+                  "unlock f2"
+                ]
+              },
+              {
+                "name": "C",
+                "code": [
+                  "lock f1",
+                  "lock f3",
+                  "atomic_add meals, 1",
+                  "unlock f3",
+                  "unlock f1"
+                ]
+              }
+            ],
+            "shared": {
+              "meals": 0
+            },
+            "locks": [
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "expect": "meals == 3"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Three ways out",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Number the forks",
+              "note": "Always take the smaller number first",
+              "color": "green"
+            },
+            {
+              "label": "One seat fewer",
+              "note": "With four of five seated, somebody always gets two forks",
+              "color": "green"
+            },
+            {
+              "label": "A waiter",
+              "note": "Both forks at once, or none",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.philo-real",
+            "type": "choice",
+            "prompt": "Which real problem has the same shape?",
+            "options": [
+              "Two threads adding to one counter",
+              "Transfers that each lock two bank accounts",
+              "One thread waiting for a download"
+            ],
+            "answer": "B",
+            "explain": "Each needs two shared things and takes them one after the other. Number the accounts, and the circle is gone."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Everyone takes the left fork first, and all starve: a deadlock in a circle.",
+    "Cure 1: one philosopher reaches the other way round. Cure 2: seat one fewer. Cure 3: ask a waiter.",
+    "It is the pattern behind every set of threads that need two shared things."
+  ]
+}

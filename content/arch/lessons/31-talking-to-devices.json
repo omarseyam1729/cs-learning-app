@@ -1,0 +1,244 @@
+{
+  "id": "arch.io",
+  "title": "Polling, interrupts and DMA",
+  "minutes": 4,
+  "needs": [
+    "arch.datapath"
+  ],
+  "cards": [
+    {
+      "title": "A slow partner",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A key press comes every 100 ms or so. In that time a core runs a few hundred million instructions."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "How should it wait?"
+        }
+      ]
+    },
+    {
+      "title": "Three ways",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Polling",
+              "note": "Look again and again: anything yet?",
+              "color": "blue"
+            },
+            {
+              "label": "Interrupts",
+              "note": "Do something else. The device calls",
+              "color": "amber"
+            },
+            {
+              "label": "DMA",
+              "note": "The device also moves the data by itself",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When polling is right",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Asking wastes time if the answer is usually no."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "But if the answer is nearly always yes, as on a very busy network card, polling is the **cheaper** way."
+        }
+      ]
+    },
+    {
+      "title": "What an interrupt costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Stop, save the registers, run the handler, restore: around a microsecond in all."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Once per key press, that is nothing. Once per byte from an SSD, it would be a disaster."
+        }
+      ]
+    },
+    {
+      "title": "Who is more urgent?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A network card and a power-failure sensor call at the same time."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "n",
+                "label": "Network card",
+                "icon": "globe",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "priority 3"
+              },
+              {
+                "id": "s",
+                "label": "Power sensor",
+                "icon": "bell",
+                "color": "red",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "priority 9"
+              },
+              {
+                "id": "c",
+                "label": "Interrupt controller",
+                "icon": "gear",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "–"
+              },
+              {
+                "id": "u",
+                "label": "CPU",
+                "icon": "chip",
+                "color": "purple",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "your program"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "The network card calls.",
+                "move": [
+                  {
+                    "from": "n",
+                    "to": "c",
+                    "label": "ready"
+                  }
+                ],
+                "set": {
+                  "c": "network: 3"
+                }
+              },
+              {
+                "note": "The CPU pauses your program and runs the handler.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "u",
+                    "label": "3",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "u": "network handler"
+                }
+              },
+              {
+                "note": "Something more urgent comes in.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "power!",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "c": "power: 9"
+                }
+              },
+              {
+                "note": "9 beats 3, so the handler itself is interrupted.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "u",
+                    "label": "9",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "u": "power handler"
+                },
+                "mark": [
+                  "u"
+                ]
+              },
+              {
+                "note": "Then back, in reverse order: network, and finally your program.",
+                "set": {
+                  "u": "your program",
+                  "c": "–"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "DMA",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The CPU says: this many bytes, from there to here. A **DMA controller** does the rest."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "One interrupt at the end, for the whole block."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.io-choice",
+            "type": "choice",
+            "prompt": "A camera delivers 8 MB per picture, 30 times a second. What should the driver use?",
+            "options": [
+              "Polling for each byte",
+              "An interrupt for each byte",
+              "DMA, and an interrupt per picture"
+            ],
+            "answer": "C",
+            "explain": "240 million interrupts a second would drown any CPU. With DMA there are 30."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Polling** asks again and again. An **interrupt** lets the device call when it is ready.",
+    "Interrupts have priorities, so urgent ones can interrupt others.",
+    "With **DMA**, a controller moves the data and the CPU is free."
+  ]
+}

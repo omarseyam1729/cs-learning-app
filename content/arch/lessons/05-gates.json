@@ -1,0 +1,191 @@
+{
+  "id": "arch.gates",
+  "title": "Gates",
+  "minutes": 3,
+  "needs": [
+    "arch.integers"
+  ],
+  "cards": [
+    {
+      "title": "Switches that control switches",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A **transistor** is a switch that is opened and closed by a voltage."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Put two in a row and current flows only if both are on. That is the first gate: AND."
+        }
+      ]
+    },
+    {
+      "title": "Four gates",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "AND",
+              "note": "1 if both are 1",
+              "color": "blue"
+            },
+            {
+              "label": "OR",
+              "note": "1 if at least one is 1",
+              "color": "blue"
+            },
+            {
+              "label": "XOR",
+              "note": "1 if exactly one is 1",
+              "color": "blue"
+            },
+            {
+              "label": "NOT",
+              "note": "turns 0 into 1 and 1 into 0",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Play with three",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Switch A and B. Which gate is on when the two are different?"
+        },
+        {
+          "type": "sim",
+          "sim": "logic",
+          "config": {
+            "inputs": [
+              "A",
+              "B"
+            ],
+            "gates": [
+              {
+                "id": "and",
+                "op": "and",
+                "in": [
+                  "A",
+                  "B"
+                ]
+              },
+              {
+                "id": "or",
+                "op": "or",
+                "in": [
+                  "A",
+                  "B"
+                ]
+              },
+              {
+                "id": "xor",
+                "op": "xor",
+                "in": [
+                  "A",
+                  "B"
+                ]
+              }
+            ],
+            "outputs": {
+              "and": "and",
+              "or": "or",
+              "xor": "xor"
+            },
+            "on": [
+              "A"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "One gate to build them all",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "**NAND** is AND with the answer turned round."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "You can build every other gate from NANDs alone. Here is OR, made of three."
+        }
+      ]
+    },
+    {
+      "title": "OR from three NANDs",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "logic",
+          "config": {
+            "inputs": [
+              "A",
+              "B"
+            ],
+            "gates": [
+              {
+                "id": "na",
+                "op": "nand",
+                "in": [
+                  "A",
+                  "A"
+                ]
+              },
+              {
+                "id": "nb",
+                "op": "nand",
+                "in": [
+                  "B",
+                  "B"
+                ]
+              },
+              {
+                "id": "o",
+                "op": "nand",
+                "in": [
+                  "na",
+                  "nb"
+                ]
+              }
+            ],
+            "outputs": {
+              "A or B": "o"
+            },
+            "table": true
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.xor",
+            "type": "choice",
+            "prompt": "Two switches control one lamp on the stairs. Either switch changes it. Which gate is that?",
+            "options": [
+              "AND",
+              "OR",
+              "XOR"
+            ],
+            "answer": "C",
+            "explain": "The lamp is on when exactly one switch is up. Flipping either one changes the answer."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **gate** is a tiny circuit that turns one or two bits into another bit.",
+    "AND needs both, OR needs at least one, XOR needs exactly one, NOT turns the bit round.",
+    "NAND alone is enough to build every other gate."
+  ]
+}

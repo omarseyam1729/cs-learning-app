@@ -1,0 +1,307 @@
+{
+  "id": "arch.out-of-order",
+  "title": "Out-of-order execution",
+  "minutes": 5,
+  "needs": [
+    "arch.branches"
+  ],
+  "cards": [
+    {
+      "title": "Waiting for nothing",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "lw  r1, 0(r2)     ; slow",
+            "add r3, r1, r4    ; needs r1",
+            "mul r5, r6, r7    ; needs nothing"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The load misses the cache and takes 300 cycles. The add must wait."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Why should the `mul` wait too?"
+        }
+      ]
+    },
+    {
+      "title": "Let ready ones pass",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Watch the three instructions."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "w",
+                "label": "Waiting room",
+                "icon": "queue",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": [
+                  "lw r1",
+                  "add r3, r1",
+                  "mul r5"
+                ]
+              },
+              {
+                "id": "e",
+                "label": "Execute",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": [
+                  "–",
+                  "–"
+                ]
+              },
+              {
+                "id": "d",
+                "label": "Done",
+                "icon": "table",
+                "color": "purple",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": [
+                  "1 lw: –",
+                  "2 add: –",
+                  "3 mul: –"
+                ]
+              },
+              {
+                "id": "r",
+                "label": "Your registers",
+                "icon": "box",
+                "color": "green",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "nothing yet"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "The load starts. It will take long.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "e",
+                    "label": "lw",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "w": [
+                    "add r3, r1",
+                    "mul r5"
+                  ],
+                  "e": [
+                    "lw …",
+                    "–"
+                  ]
+                }
+              },
+              {
+                "note": "add needs r1, so it stays. mul needs nothing and overtakes.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "e",
+                    "label": "mul",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "w": [
+                    "add r3, r1"
+                  ],
+                  "e": [
+                    "lw …",
+                    "mul"
+                  ]
+                }
+              },
+              {
+                "note": "mul is done first. But it may not be official yet.",
+                "move": [
+                  {
+                    "from": "e",
+                    "to": "d",
+                    "label": "mul",
+                    "color": "purple"
+                  }
+                ],
+                "set": {
+                  "e": [
+                    "lw …",
+                    "–"
+                  ],
+                  "d": [
+                    "1 lw: –",
+                    "2 add: –",
+                    "3 mul: done"
+                  ]
+                }
+              },
+              {
+                "note": "The load arrives. Now it counts, and add can start.",
+                "move": [
+                  {
+                    "from": "e",
+                    "to": "d",
+                    "label": "lw",
+                    "color": "purple"
+                  },
+                  {
+                    "from": "w",
+                    "to": "e",
+                    "label": "add",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "w": "empty",
+                  "e": [
+                    "add",
+                    "–"
+                  ],
+                  "d": [
+                    "1 lw: done",
+                    "2 add: –",
+                    "3 mul: done"
+                  ]
+                }
+              },
+              {
+                "note": "add is done. Now all three become official, in order.",
+                "move": [
+                  {
+                    "from": "d",
+                    "to": "r",
+                    "label": "1, 2, 3"
+                  }
+                ],
+                "set": {
+                  "e": [
+                    "–",
+                    "–"
+                  ],
+                  "d": [
+                    "1 lw: done",
+                    "2 add: done",
+                    "3 mul: done"
+                  ],
+                  "r": "r1, r3, r5"
+                },
+                "mark": [
+                  "r"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "In order out the door",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Results wait in a **reorder buffer** until everything before them is finished."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Then they **retire** in the original order. From outside, the program ran line by line."
+        }
+      ]
+    },
+    {
+      "title": "Only the name is the same",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "r1 = a + b",
+            "c  = r1 * 2",
+            "r1 = d + e     ; same name, new value",
+            "f  = r1 * 2"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The last two lines have nothing to do with the first two, except the name r1."
+        }
+      ]
+    },
+    {
+      "title": "Register renaming",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The chip has hundreds of hidden registers. Each write to r1 gets a fresh one."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Now the two halves can run at the same time. Your program sees 16 or 31 registers, the chip uses several hundred."
+        }
+      ]
+    },
+    {
+      "title": "Speculation",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The core also runs ahead past branches, on a guess."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If the guess was wrong, nothing behind it retires. It is as if it never happened. Almost: it leaves traces in the cache, and Spectre reads them."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.ooo-limit",
+            "type": "choice",
+            "prompt": "Which loop gains the most from out-of-order execution?",
+            "options": [
+              "Following a linked list: p = p->next",
+              "Adding 1 to each element of an array",
+              "Neither can gain"
+            ],
+            "answer": "B",
+            "explain": "The array elements are independent, so many can be worked on at once. In a linked list, each step needs the result of the one before."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A modern core starts several instructions per cycle, in whatever order their inputs are ready.",
+    "**Register renaming** removes conflicts that are only about names.",
+    "Instructions **retire** in the original order, so nobody can tell."
+  ]
+}

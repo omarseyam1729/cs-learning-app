@@ -1,0 +1,289 @@
+{
+  "id": "threads.liveness",
+  "title": "Deadlock, livelock, starvation",
+  "minutes": 5,
+  "needs": [
+    "threads.mutex"
+  ],
+  "cards": [
+    {
+      "title": "Four conditions",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Only one may hold it",
+              "note": "mutual exclusion",
+              "color": "red"
+            },
+            {
+              "label": "Hold one, wait for another",
+              "note": "hold and wait",
+              "color": "red"
+            },
+            {
+              "label": "Nobody can take it away",
+              "note": "no preemption",
+              "color": "red"
+            },
+            {
+              "label": "The waiting goes in a circle",
+              "note": "circular wait",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "All four together make a deadlock."
+        }
+      ]
+    },
+    {
+      "title": "Break the circle",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Here A takes m then n, and B takes n then m. Get them stuck."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "lock m",
+                  "lock n",
+                  "atomic_add total, 1",
+                  "unlock n",
+                  "unlock m"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "lock n",
+                  "lock m",
+                  "atomic_add total, 1",
+                  "unlock m",
+                  "unlock n"
+                ]
+              }
+            ],
+            "shared": {
+              "total": 0
+            },
+            "locks": [
+              "m",
+              "n"
+            ],
+            "expect": "total == 2"
+          }
+        }
+      ]
+    },
+    {
+      "title": "One order for everyone",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If all threads take m before n, a circle is impossible."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "For two bank accounts: always lock the one with the smaller number first, whichever way the money goes."
+        }
+      ]
+    },
+    {
+      "title": "Other ways out",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Take all at once",
+              "note": "`std::scoped_lock(a, b)` does it safely",
+              "color": "green"
+            },
+            {
+              "label": "Try, and step back",
+              "note": "`try_lock`: if it fails, let go of everything",
+              "color": "green"
+            },
+            {
+              "label": "Use only one lock",
+              "note": "Often the best answer",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Livelock",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two people meet in a corridor. Both step aside, to the same side. Again and again."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "A",
+                "icon": "person",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "holds m"
+              },
+              {
+                "id": "b",
+                "label": "B",
+                "icon": "person",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "holds n"
+              },
+              {
+                "id": "x",
+                "label": "Progress",
+                "color": "grey",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "none"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "A wants n, B wants m. Both fail, and both politely let go.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "n?"
+                  },
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": "m?",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "a": "lets go",
+                  "b": "lets go"
+                }
+              },
+              {
+                "note": "At the same moment, both try again.",
+                "set": {
+                  "a": "holds m",
+                  "b": "holds n"
+                }
+              },
+              {
+                "note": "And fail again. Both are busy, nothing gets done.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "n?"
+                  },
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": "m?",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "a": "lets go",
+                  "b": "lets go"
+                },
+                "mark": [
+                  "x"
+                ]
+              },
+              {
+                "note": "The cure: wait for a random time before the next try.",
+                "set": {
+                  "a": "holds m",
+                  "b": "waits 3 ms",
+                  "x": "A goes on"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Three words",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "What you see"
+          ],
+          "rows": [
+            [
+              "Deadlock",
+              "Nobody moves. CPU use is zero"
+            ],
+            [
+              "Livelock",
+              "Everybody moves. Nothing is done"
+            ],
+            [
+              "Starvation",
+              "Others get on, one never does"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.transfer",
+            "type": "choice",
+            "prompt": "`transfer(from, to)` locks `from`, then `to`. Two threads move money between the same two accounts, in opposite directions. What can happen?",
+            "options": [
+              "The money is counted twice",
+              "A deadlock",
+              "A livelock"
+            ],
+            "answer": "B",
+            "explain": "One holds the first account, the other the second, and each wants the other’s. Lock in the order of account numbers instead."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A deadlock needs four things at once. Take one away, and it can’t happen.",
+    "The usual cure: everyone takes the locks in the **same order**.",
+    "In a **livelock** everyone is busy and nobody gets anywhere."
+  ]
+}

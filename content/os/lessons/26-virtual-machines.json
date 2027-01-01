@@ -1,0 +1,133 @@
+{
+  "id": "os.vms",
+  "title": "Virtual machines",
+  "minutes": 3,
+  "needs": [
+    "os.containers"
+  ],
+  "cards": [
+    {
+      "title": "A whole computer, pretended",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A **hypervisor** runs several kernels on one machine."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Each **guest** kernel believes it has a computer to itself. It is the three lies again, told to a kernel."
+        }
+      ]
+    },
+    {
+      "title": "Where the line is drawn",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Containers",
+            "md": "App, files, app, files, all on **one shared kernel**."
+          },
+          "right": {
+            "title": "Virtual machines",
+            "md": "App, files and **a kernel each**, on a hypervisor."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why it is a thicker wall",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A container can knock on about 400 different system calls."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A virtual machine sees only a few pretend devices. There is much less to attack."
+        }
+      ]
+    },
+    {
+      "title": "What you pay",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "Container",
+            "VM"
+          ],
+          "rows": [
+            [
+              "Starts in",
+              "milliseconds",
+              "seconds, or less"
+            ],
+            [
+              "Extra memory",
+              "almost none",
+              "a whole kernel"
+            ],
+            [
+              "Can run",
+              "the same kernel",
+              "any system"
+            ]
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Newer designs mix the two. **Firecracker**, which Amazon built for Lambda, boots a stripped-down VM in a fraction of a second. The machine behind these lessons is one of those."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.vm-or-container",
+            "type": "multi",
+            "prompt": "Which of these need a virtual machine rather than a container?",
+            "options": [
+              "Running Windows on a Linux server",
+              "Running ten copies of your own web app",
+              "Running programs uploaded by strangers",
+              "Testing a new kernel"
+            ],
+            "answers": [
+              "A",
+              "C",
+              "D"
+            ],
+            "explain": "Another system or another kernel needs a VM. For strangers’ code, the thicker wall is worth its price."
+          }
+        }
+      ]
+    },
+    {
+      "title": "The open question",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A kernel expects full control of the chip. How can one run on top of another?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That needs the chip’s help. Time to meet the chip."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **hypervisor** does to kernels what a kernel does to programs.",
+    "Containers share a kernel. Virtual machines each bring their own.",
+    "The wall is thicker because a guest sees only pretend hardware."
+  ]
+}

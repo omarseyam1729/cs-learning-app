@@ -1,0 +1,151 @@
+{
+  "id": "net.links",
+  "title": "Mobile, home and satellite links",
+  "minutes": 4,
+  "needs": [
+    "net.wifi"
+  ],
+  "cards": [
+    {
+      "title": "4G and 5G",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The land is divided into **cells**, each with a base station. As you drive, you are handed on from one to the next, and keep your IP address."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Wi-Fi is a free conversation. Here the base station gives each phone its slots. It can do that because nobody else may use the frequencies."
+        }
+      ]
+    },
+    {
+      "title": "The card in your phone",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The SIM holds a secret key. It proves who you are, and lets your phone check the network."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The delay is typically some tens of milliseconds. A sleeping radio needs longer to wake up."
+        }
+      ]
+    },
+    {
+      "title": "The line to your home",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Kind",
+            "Over",
+            "Shared?"
+          ],
+          "rows": [
+            [
+              "DSL",
+              "telephone wire",
+              "yours alone"
+            ],
+            [
+              "Cable",
+              "TV cable",
+              "with the street"
+            ],
+            [
+              "Fibre (PON)",
+              "glass",
+              "one fibre, split between dozens of homes"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "That is why cable can be slower in the evening. DSL gets slower with the distance to the street cabinet."
+        }
+      ]
+    },
+    {
+      "title": "One fibre, many homes",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Everyone receives everything, encrypted for each home."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "In the other direction, each home sends only in its own time slot. Otherwise the light would mix."
+        }
+      ]
+    },
+    {
+      "title": "Satellites",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A request goes up and down, and the reply as well: four times the height."
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "35,786 km: fixed in the sky",
+              "value": 477,
+              "display": "at least 477 ms",
+              "color": "red"
+            },
+            {
+              "label": "550 km: Starlink",
+              "value": 7.3,
+              "display": "at least 7 ms",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "In practice the low ones need some tens of milliseconds."
+        }
+      ]
+    },
+    {
+      "title": "Why not only low ones, then?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A high satellite stands still over one place, and one covers a third of the earth."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A low one is gone in minutes. So you need thousands, and a dish that follows them."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.geo-handshake",
+            "type": "number",
+            "prompt": "Over a high satellite, each round trip takes 477 ms. A new secure connection needs 3 round trips before data arrives. How many seconds?",
+            "answer": 1.43,
+            "explain": "3 × 0.477 s = 1.43 s. More bandwidth doesn’t help. Fewer round trips do, which is one reason for QUIC.",
+            "unit": "s",
+            "tolerance": 0.05
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "In a mobile network, the **base station** decides who sends when.",
+    "Cable and fibre to the home are shared with your neighbours.",
+    "For satellites, the height decides the delay: half a second, or some milliseconds."
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "id": "os.x86-arm",
+  "title": "x86 and ARM",
+  "minutes": 3,
+  "needs": [
+    "os.chip-gifts"
+  ],
+  "cards": [
+    {
+      "title": "Two families",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "x86-64",
+            "md": "Intel and AMD. Born in 1978 and extended ever since."
+          },
+          "right": {
+            "title": "ARM64",
+            "md": "Designed by Arm, built by Apple, Qualcomm, Amazon and others. A fresh start in 2011."
+          }
+        }
+      ]
+    },
+    {
+      "title": "How they differ",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "",
+            "x86-64",
+            "ARM64"
+          ],
+          "rows": [
+            [
+              "Instructions",
+              "1 to 15 bytes",
+              "always 4 bytes"
+            ],
+            [
+              "Maths on memory",
+              "in one step",
+              "load, compute, store"
+            ],
+            [
+              "Registers",
+              "16",
+              "31"
+            ],
+            [
+              "Memory order",
+              "strict",
+              "relaxed"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The same function",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`*a += b; return *a;`"
+        },
+        {
+          "type": "code",
+          "code": [
+            "mov (%rdi),%eax",
+            "add %esi,%eax",
+            "mov %eax,(%rdi)",
+            "ret"
+          ],
+          "caption": "x86-64: 7 bytes"
+        },
+        {
+          "type": "code",
+          "code": [
+            "mov x2, x0",
+            "ldr w0, [x0]",
+            "add w0, w1, w0",
+            "str w0, [x2]",
+            "ret"
+          ],
+          "caption": "ARM64: 20 bytes"
+        }
+      ]
+    },
+    {
+      "title": "More alike than they say",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The everyday code looks much the same."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The deep differences are in four corners: crossing modes, page tables, memory order, and booting. Each gets a lesson."
+        }
+      ]
+    },
+    {
+      "title": "Who knows the hardware?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "On a PC, the devices describe themselves. One Ubuntu image boots on nearly any PC."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "On a phone, the kernel must be told what exists. Each model needs its own description."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.arm-bytes",
+            "type": "number",
+            "prompt": "An ARM64 function has 12 instructions. How many bytes of code is that?",
+            "answer": 48,
+            "explain": "Every ARM64 instruction is 4 bytes, so 12 × 4 = 48. On x86 you couldn’t tell without looking.",
+            "unit": "bytes"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**x86-64** is made by Intel and AMD: most PCs and servers. **ARM64** runs phones, Macs and part of the cloud.",
+    "x86 instructions are 1 to 15 bytes long. ARM’s are always 4.",
+    "The two differ most where the kernel works: crossing modes, page tables, memory order, booting."
+  ]
+}

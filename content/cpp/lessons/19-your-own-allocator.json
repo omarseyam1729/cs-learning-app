@@ -1,0 +1,280 @@
+{
+  "id": "cpp.allocators",
+  "title": "Write your own allocator",
+  "minutes": 5,
+  "needs": [
+    "cpp.stack-heap"
+  ],
+  "cards": [
+    {
+      "title": "Why would you?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`malloc` must handle every size, from every thread, freed in any order."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If you know more about your program, you can do with much less."
+        }
+      ]
+    },
+    {
+      "title": "An arena",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "char* p = block;",
+              "void* alloc(size_t n) {",
+              "  void* r = p;",
+              "  p += n;",
+              "  return r;",
+              "}",
+              "void reset() { p = block; }"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "arena",
+                "vars": {
+                  "p": "offset 0"
+                },
+                "heap": {
+                  "b": "block: empty"
+                },
+                "note": "One large block, and a pointer to the first free byte."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "p": "offset 16"
+                },
+                "heap": {
+                  "b": "A A _ _ _ _"
+                },
+                "note": "alloc(16): hand out the start, move on by 16."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "p": "offset 40"
+                },
+                "heap": {
+                  "b": "A A B B B _"
+                },
+                "note": "alloc(24)."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "p": "offset 48"
+                },
+                "heap": {
+                  "b": "A A B B B C"
+                },
+                "note": "alloc(8)."
+              },
+              {
+                "line": 7,
+                "vars": {
+                  "p": "offset 0"
+                },
+                "heap": {
+                  "b": "block: empty"
+                },
+                "note": "Everything is free again. One assignment."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Where arenas fit",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Everything that lives equally long: one web request, one frame of a game, one file being compiled."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "You never free single things. You throw the whole arena away."
+        }
+      ]
+    },
+    {
+      "title": "A pool",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "All blocks have the same size. Free ones form a list, **inside** the free blocks themselves."
+        },
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "void* take() {",
+              "  Block* b = head;",
+              "  head = b->next;",
+              "  return b;",
+              "}",
+              "void give(void* p) {",
+              "  Block* b = (Block*)p;",
+              "  b->next = head;",
+              "  head = b;",
+              "}"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "pool",
+                "vars": {
+                  "head": "->1"
+                },
+                "heap": {
+                  "1": "next: 2",
+                  "2": "next: 3",
+                  "3": "next: none"
+                }
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "head": "->2"
+                },
+                "heap": {
+                  "1": "in use"
+                },
+                "note": "Take the first. The next one becomes the head."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "head": "->3"
+                },
+                "heap": {
+                  "2": "in use"
+                }
+              },
+              {
+                "line": 9,
+                "vars": {
+                  "head": "->1"
+                },
+                "heap": {
+                  "1": "next: 3"
+                },
+                "note": "Block 1 comes back, to the front."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Measured",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Get and give back 32 bytes, a million times, on an M4 Pro:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "malloc and free",
+              "value": 15.3,
+              "display": "15.3 ns",
+              "color": "red"
+            },
+            {
+              "label": "Pool",
+              "value": 1.0,
+              "display": "1.0 ns",
+              "color": "green"
+            },
+            {
+              "label": "Arena",
+              "value": 0.7,
+              "display": "0.7 ns",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What you give up",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Arena",
+              "note": "no single frees, and destructors don’t run by themselves",
+              "color": "red"
+            },
+            {
+              "label": "Pool",
+              "note": "one size only",
+              "color": "red"
+            },
+            {
+              "label": "Both",
+              "note": "not safe for threads, unless each has its own",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In the standard library",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "using namespace std::pmr;",
+            "monotonic_buffer_resource a;",
+            "vector<int> v(&a);"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "An arena, ready-made. Any `pmr` container can use it."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.arena-fit",
+            "type": "choice",
+            "prompt": "Which job suits an arena?",
+            "options": [
+              "Chat messages that users delete one by one",
+              "All the nodes of a syntax tree, thrown away after compiling",
+              "A cache whose entries expire at different times"
+            ],
+            "answer": "B",
+            "explain": "The nodes are made one after the other and die together. In the other two, single things must be freed at different times."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An **arena** hands out memory by moving a pointer, and frees everything at once.",
+    "A **pool** holds blocks of one size in a list, and reuses each of them.",
+    "Both are about 15 times faster than `malloc`, because they can do less."
+  ]
+}

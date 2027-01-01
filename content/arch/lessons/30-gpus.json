@@ -1,0 +1,205 @@
+{
+  "id": "arch.gpu",
+  "title": "How a GPU differs",
+  "minutes": 4,
+  "needs": [
+    "arch.data-parallel"
+  ],
+  "cards": [
+    {
+      "title": "Two ways to spend transistors",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "CPU",
+            "md": "A few large cores. Most of the area is cache, prediction and reordering."
+          },
+          "right": {
+            "title": "GPU",
+            "md": "Thousands of simple arithmetic units. Little cache, no guessing."
+          }
+        }
+      ]
+    },
+    {
+      "title": "One bus or a sports car",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The car gets one person there quickly. The bus carries fifty at once."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**Latency** is the car’s strength, **throughput** the bus’s."
+        }
+      ]
+    },
+    {
+      "title": "Threads in step",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A GPU runs threads in groups of 32 or so. All of a group execute the same instruction at the same time."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It is SIMD, but you write it as if each thread were alone."
+        }
+      ]
+    },
+    {
+      "title": "When they disagree",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An `if` that half of the group takes:"
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "g",
+                "label": "32 threads",
+                "icon": "queue",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "if (x > 0)"
+              },
+              {
+                "id": "a",
+                "label": "then",
+                "icon": "code",
+                "color": "green",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "idle"
+              },
+              {
+                "id": "b",
+                "label": "else",
+                "icon": "code",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "idle"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "20 threads go one way, 12 the other.",
+                "mark": [
+                  "g"
+                ]
+              },
+              {
+                "note": "First the 20 run their branch. The 12 wait.",
+                "move": [
+                  {
+                    "from": "g",
+                    "to": "a",
+                    "label": "20"
+                  }
+                ],
+                "set": {
+                  "a": "20 run, 12 wait"
+                },
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "Then the 12 run theirs, and the 20 wait.",
+                "move": [
+                  {
+                    "from": "g",
+                    "to": "b",
+                    "label": "12",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "b": "12 run, 20 wait",
+                  "a": "idle"
+                },
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "The group needed the time of both branches together."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Waiting for memory",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A CPU hides slow memory with caches. A GPU simply has enough other threads to run in the meantime."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is why it needs thousands of them to be fast."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.gpu-fit",
+            "type": "multi",
+            "prompt": "Which jobs suit a GPU?",
+            "options": [
+              "Multiplying large matrices",
+              "Compiling a program",
+              "Colouring every pixel of a picture",
+              "Following a linked list"
+            ],
+            "answers": [
+              "A",
+              "C"
+            ],
+            "explain": "The same small step on lots of independent data. Compiling is full of decisions, and a linked list must be followed one step at a time."
+          }
+        }
+      ]
+    },
+    {
+      "title": "It lives across the road",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Most GPUs have memory of their own. Data must be copied there and back."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "For small jobs, the trip costs more than the work. Phones and Macs share one memory and avoid the copy."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A CPU makes one thread fast. A GPU makes thousands of them finish together.",
+    "Groups of threads run the same instruction in step, each on its own data.",
+    "A GPU hides slow memory by switching to other threads."
+  ]
+}

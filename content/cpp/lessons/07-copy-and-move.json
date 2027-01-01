@@ -1,0 +1,250 @@
+{
+  "id": "cpp.copy-move",
+  "title": "Copy and move",
+  "minutes": 5,
+  "needs": [
+    "cpp.raii"
+  ],
+  "cards": [
+    {
+      "title": "Two kinds of copy",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A `Buffer` holds a pointer to memory on the heap. What does “copy” mean?"
+        },
+        {
+          "type": "compare",
+          "wait": true,
+          "left": {
+            "title": "Shallow",
+            "md": "Copy the pointer. Now two objects point to the same memory."
+          },
+          "right": {
+            "title": "Deep",
+            "md": "Allocate new memory and copy the contents."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why shallow goes wrong",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "Buffer a;      // new in constructor",
+              "{",
+              "  Buffer b = a; // copies the pointer",
+              "}              // ~b: delete",
+              "a.use();",
+              "               // ~a: delete"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "vars": {
+                  "a.data": "->h"
+                },
+                "heap": {
+                  "h": "5, 7, 9"
+                }
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "b.data": "->h"
+                },
+                "note": "Both point to the same memory."
+              },
+              {
+                "line": 4,
+                "unset": [
+                  "b.data"
+                ],
+                "free": [
+                  "h"
+                ],
+                "note": "b is destroyed, and frees it."
+              },
+              {
+                "line": 5,
+                "note": "a points to something that is gone."
+              },
+              {
+                "line": 6,
+                "note": "And now it is freed a second time. A crash, if you are lucky."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "A move",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Often the original isn’t needed any more. Then why copy?"
+        },
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "Buffer a = make();",
+              "Buffer b = std::move(a);",
+              "// a is empty now"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "vars": {
+                  "a.data": "->h"
+                },
+                "heap": {
+                  "h": "a million ints"
+                }
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "b.data": "->h"
+                },
+                "note": "b takes over the pointer…"
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "a.data": "null"
+                },
+                "note": "…and a gets null, so it won’t free anything."
+              },
+              {
+                "line": 3,
+                "note": "Nothing on the heap was touched."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What it saves",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A vector of one million ints, on an M4 Pro:"
+        },
+        {
+          "type": "bars",
+          "log": true,
+          "rows": [
+            {
+              "label": "Copy",
+              "value": 142708,
+              "display": "143,000 ns",
+              "color": "red"
+            },
+            {
+              "label": "Move",
+              "value": 1.9,
+              "display": "2 ns",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A move copies three pointers, whatever the size."
+        }
+      ]
+    },
+    {
+      "title": "std::move doesn’t move",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It is only a cast. It marks the object as “may be emptied”."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The **move constructor** does the work. If a class has none, you get a copy, and no warning."
+        }
+      ]
+    },
+    {
+      "title": "And when you return?",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "Buffer make() {",
+            "  Buffer b;",
+            "  return b;      // no copy, no move",
+            "}"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The compiler builds `b` right where the caller wants it. Writing `return std::move(b)` prevents that, and is slower."
+        }
+      ]
+    },
+    {
+      "title": "Zero, three, five",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Rule of three",
+              "note": "If you write a destructor, you need the copy constructor and copy assignment too",
+              "color": "purple"
+            },
+            {
+              "label": "Rule of five",
+              "note": "and the two moves",
+              "color": "purple"
+            },
+            {
+              "label": "Rule of zero",
+              "note": "Better: own things through vector, string, unique_ptr, and write none of the five",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.after-move",
+            "type": "choice",
+            "prompt": "`std::string b = std::move(a);` What may you do with `a` now?",
+            "options": [
+              "Nothing, it is destroyed",
+              "Read its old text",
+              "Assign something new to it, or let it be destroyed"
+            ],
+            "answer": "C",
+            "explain": "It is still a valid string, but what it contains is not specified. Give it a new value before you read it again."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **copy** duplicates what an object owns. A **move** takes it over and leaves the old one empty.",
+    "`std::move` moves nothing. It only says: you may take from this one.",
+    "**Rule of zero**: let members such as vector and string do the work, and write none of it."
+  ]
+}

@@ -1,0 +1,303 @@
+{
+  "id": "threads.data-parallelism",
+  "title": "Splitting the data",
+  "minutes": 5,
+  "needs": [
+    "threads.futures"
+  ],
+  "cards": [
+    {
+      "title": "Map and reduce",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Map",
+              "note": "Do something to each element. All independent: the perfect case",
+              "color": "blue"
+            },
+            {
+              "label": "Reduce",
+              "note": "Combine everything into one value: a sum, a maximum, a count",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Surprisingly many programs are made of just these two."
+        }
+      ]
+    },
+    {
+      "title": "A parallel sum",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "d",
+                "label": "8 numbers",
+                "icon": "table",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "3 1 4 1 5 9 2 6"
+              },
+              {
+                "id": "a",
+                "label": "Thread A",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "0"
+              },
+              {
+                "id": "b",
+                "label": "Thread B",
+                "color": "red",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "0"
+              },
+              {
+                "id": "s",
+                "label": "Sum",
+                "color": "amber",
+                "at": [
+                  1,
+                  2
+                ],
+                "text": "?"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Cut the data in two. Each thread gets one piece.",
+                "move": [
+                  {
+                    "from": "d",
+                    "to": "a",
+                    "label": "3 1 4 1"
+                  },
+                  {
+                    "from": "d",
+                    "to": "b",
+                    "label": "5 9 2 6"
+                  }
+                ]
+              },
+              {
+                "note": "Each adds up in a variable of its own. No lock, no fighting.",
+                "set": {
+                  "a": "9",
+                  "b": "22"
+                }
+              },
+              {
+                "note": "Only at the end are the two sums combined.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "s",
+                    "label": "9",
+                    "color": "green"
+                  },
+                  {
+                    "from": "b",
+                    "to": "s",
+                    "label": "22",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "s": "31"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why not one shared sum?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "8 million additions in total, on an M4 Pro with 8 threads:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "One atomic for all",
+              "value": 315,
+              "display": "315 ms",
+              "color": "red"
+            },
+            {
+              "label": "One mutex for all",
+              "value": 103,
+              "display": "103 ms",
+              "color": "amber"
+            },
+            {
+              "label": "One variable per thread",
+              "value": 0.7,
+              "display": "0.7 ms",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "It must not matter how you group",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "(a + b) + c must equal a + (b + c). True for whole numbers, for max, for “and”."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**Not** quite for floating point. A parallel sum may differ in the last digits, and from run to run."
+        }
+      ]
+    },
+    {
+      "title": "Prefix sums",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "in   3  1  4  1  5  9  2  6",
+            "out  3  4  8  9 14 23 25 31"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Each output needs the one before. Can that be split at all?"
+        }
+      ]
+    },
+    {
+      "title": "Yes, in two rounds",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "First half",
+                "color": "green",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "3 1 4 1"
+              },
+              {
+                "id": "b",
+                "label": "Second half",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "5 9 2 6"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Round 1: each thread works on its own half, as if it were alone.",
+                "set": {
+                  "a": "3 4 8 9",
+                  "b": "5 14 16 22"
+                }
+              },
+              {
+                "note": "The first half is right. The second is missing what came before: 9.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "9",
+                    "color": "green"
+                  }
+                ],
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "Round 2: add 9 to everything in the second half.",
+                "set": {
+                  "b": "14 23 25 31"
+                },
+                "mark": [
+                  "b"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "Twice the work, but split over all cores. From three cores on, it can pay."
+        }
+      ]
+    },
+    {
+      "title": "Pipelines",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Another way to split: by **step** instead of by data. One thread reads, one decodes, one draws."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Between them are queues. The slowest step sets the speed, just as in a CPU."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.reduce-fit",
+            "type": "choice",
+            "prompt": "Which of these can’t be split up and combined like a sum?",
+            "options": [
+              "The largest value",
+              "Subtracting one after the other: ((a − b) − c) − d",
+              "Counting the words in a text"
+            ],
+            "answer": "B",
+            "explain": "(a − b) − (c − d) is something else. You could add up b, c and d in parallel though, and subtract once."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Map** does the same to each element. **Reduce** combines them into one.",
+    "Each thread should add into its own variable. Combine at the end.",
+    "A **prefix sum** looks sequential, but can be done in parallel too."
+  ]
+}

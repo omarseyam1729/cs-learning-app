@@ -4,7 +4,7 @@ Changes made on purpose while turning the two PDFs into lessons.
 
 ## All the Way Down (operating systems)
 
-Levels 0 to 6 of the guide became 14 short lessons. The text is shortened throughout; details moved behind "Go deeper" or were left out.
+Levels 0 to 20 of the guide became 38 short lessons. The text is shortened throughout; details moved behind "Go deeper" or were left out.
 
 | Where | In the guide | In the app |
 |---|---|---|

@@ -1,0 +1,259 @@
+{
+  "id": "net.vlans",
+  "title": "VLANs",
+  "minutes": 4,
+  "needs": [
+    "net.arp"
+  ],
+  "cards": [
+    {
+      "title": "Guests and the cash register",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Both are plugged into the same switch. They shouldn’t see each other."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Buy a second switch? Or split the one you have."
+        }
+      ]
+    },
+    {
+      "title": "One switch, several networks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each port belongs to a VLAN. Frames stay inside it, also the broadcasts."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It behaves as if you had cut the switch in pieces with a saw."
+        }
+      ]
+    },
+    {
+      "title": "Two switches, one cable",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A is in VLAN 10, and calls to everyone."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "A",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "VLAN 10"
+              },
+              {
+                "id": "b",
+                "label": "B",
+                "icon": "laptop",
+                "color": "red",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "VLAN 20"
+              },
+              {
+                "id": "s",
+                "label": "Switch 1",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "t",
+                "label": "Switch 2",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "c",
+                "label": "C",
+                "icon": "laptop",
+                "at": [
+                  3,
+                  0
+                ],
+                "text": "VLAN 10"
+              },
+              {
+                "id": "d",
+                "label": "D",
+                "icon": "laptop",
+                "color": "red",
+                "at": [
+                  3,
+                  1
+                ],
+                "text": "VLAN 20"
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "s"
+              ],
+              [
+                "b",
+                "s"
+              ],
+              [
+                "s",
+                "t"
+              ],
+              [
+                "t",
+                "c"
+              ],
+              [
+                "t",
+                "d"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Switch 1 knows: this port belongs to VLAN 10.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "s",
+                    "label": "all!"
+                  }
+                ]
+              },
+              {
+                "note": "B is in VLAN 20, and gets nothing. The cable to switch 2 carries both.",
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "So a tag goes along: this is for VLAN 10.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "t",
+                    "label": "10: all!",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "Switch 2 takes the tag off, and delivers to C only.",
+                "move": [
+                  {
+                    "from": "t",
+                    "to": "c",
+                    "label": "all!",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "A, B, C and D never see a tag. They don’t know that VLANs exist."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two kinds of port",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Access port",
+              "note": "for one device, one VLAN, no tags",
+              "color": "amber"
+            },
+            {
+              "label": "Trunk port",
+              "note": "between switches, many VLANs, with tags",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The tag has 12 bits for the number: 4,094 usable VLANs."
+        }
+      ]
+    },
+    {
+      "title": "The tagged frame",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "To, from",
+              "note": "12 bytes",
+              "color": "amber"
+            },
+            {
+              "label": "`8100`, and the tag",
+              "note": "4 bytes: priority and VLAN number",
+              "color": "red"
+            },
+            {
+              "label": "Type, payload, check",
+              "note": "as before",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The three priority bits let a phone call overtake a backup."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.vlan-ping",
+            "type": "choice",
+            "prompt": "Two PCs on the same switch, with the addresses 10.0.0.5/24 and 10.0.0.6/24, are in different VLANs. Can they ping each other?",
+            "options": [
+              "Yes, they are in the same IP range",
+              "No, the ARP question never arrives",
+              "Only in one direction"
+            ],
+            "answer": "B",
+            "explain": "Each thinks the other is a neighbour, and asks with a broadcast. But that stays within its VLAN. VLANs should have different IP ranges, and a router in between."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **VLAN** makes several separate networks out of one switch.",
+    "Between switches, a 4-byte **tag** says which VLAN a frame belongs to.",
+    "To get from one VLAN to another, you need a router."
+  ]
+}

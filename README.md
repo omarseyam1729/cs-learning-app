@@ -2,15 +2,13 @@
 
 An offline Android app for learning computer science. Lessons are small cards, one idea at a time, with questions to guess at and simulations you can play, pause, rewind and change. Lessons and questions are JSON, so new material doesn't need new code.
 
-| Module | Lessons ready | Planned |
-|---|---|---|
-| Operating systems | 14 | 20 |
-| Networking | | 26 |
-| Computer architecture | | 28 |
-| Threads and parallelism | | 21 |
-| Low-level C++ | | 19 |
-
-The app shows the whole table of contents, including what the planned lessons will cover.
+| Module | Lessons |
+|---|---|
+| Operating systems | 38 |
+| Networking | 23, up to the host's network stack |
+| Computer architecture | 34 |
+| Threads and parallelism | 21 |
+| Low-level C++ | 19 |
 
 ## Run it
 
@@ -33,7 +31,7 @@ dart run tool/validate_content.dart
 Reference images are in `test/images/`. After a deliberate change to a drawing, run `flutter test --update-goldens` and look at the difference before committing. To see every card:
 
 ```sh
-flutter test --update-goldens --dart-define=PREVIEW=true test/layout_light_test.dart
+flutter test --update-goldens --dart-define=PREVIEW=true test/layout/net_test.dart
 open build/preview
 ```
 

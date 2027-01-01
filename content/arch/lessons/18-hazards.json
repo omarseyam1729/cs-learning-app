@@ -1,0 +1,159 @@
+{
+  "id": "arch.hazards",
+  "title": "Hazards",
+  "minutes": 5,
+  "needs": [
+    "arch.pipeline"
+  ],
+  "cards": [
+    {
+      "title": "Three things in the way",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Structural hazard",
+              "note": "Two instructions need the same piece of hardware",
+              "color": "red"
+            },
+            {
+              "label": "Data hazard",
+              "note": "One needs a result that isn’t ready",
+              "color": "amber"
+            },
+            {
+              "label": "Control hazard",
+              "note": "We don’t know yet which instruction comes next",
+              "color": "purple"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A data hazard",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "add r1, r2, r3",
+            "sub r4, r1, r5"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "`sub` needs r1. But `add` writes it only in its last stage, WB."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If sub simply carried on, it would read the old value."
+        }
+      ]
+    },
+    {
+      "title": "Just wait",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The simple cure is a **stall**: hold sub back until r1 is there. Here without forwarding."
+        },
+        {
+          "type": "sim",
+          "sim": "pipeline",
+          "config": {
+            "program": [
+              "add r1, r2, r3",
+              "sub r4, r1, r5",
+              "and r6, r7, r8"
+            ],
+            "forwarding": false
+          }
+        }
+      ]
+    },
+    {
+      "title": "Forwarding",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The sum exists at the end of EX. Why wait until it is written?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**Forwarding** adds a wire from the end of EX back to its start. The next instruction gets the value just in time."
+        }
+      ]
+    },
+    {
+      "title": "With and without",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Play it, then switch forwarding off and compare the total."
+        },
+        {
+          "type": "sim",
+          "sim": "pipeline",
+          "config": {
+            "program": [
+              "add r1, r2, r3",
+              "sub r4, r1, r5",
+              "or r6, r4, r1"
+            ],
+            "controls": [
+              "forwarding"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The one it can’t fix",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A load has its value only after MEM. That is one cycle too late."
+        },
+        {
+          "type": "sim",
+          "sim": "pipeline",
+          "config": {
+            "program": [
+              "lw r1, 0(r2)",
+              "add r3, r1, r4",
+              "sub r5, r3, r6"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.reorder",
+            "type": "choice",
+            "prompt": "`lw r1`, then `add r3, r1, r4`, then `or r7, r8, r9`. How can a compiler avoid the stall?",
+            "options": [
+              "Put the `or` between the other two",
+              "Use a different register for r1",
+              "Repeat the load"
+            ],
+            "answer": "A",
+            "explain": "The `or` doesn’t depend on either, so it can fill the waiting cycle. Compilers do this all the time."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **hazard** is a reason why the next instruction can’t go ahead: hardware, data, or control.",
+    "**Forwarding** hands a result straight to the next instruction, without waiting for the register.",
+    "A load followed at once by its use still costs one **stall**."
+  ]
+}

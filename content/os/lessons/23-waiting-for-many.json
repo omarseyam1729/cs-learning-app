@@ -1,0 +1,251 @@
+{
+  "id": "os.waiting",
+  "title": "Waiting for many things",
+  "minutes": 3,
+  "needs": [
+    "os.devices"
+  ],
+  "cards": [
+    {
+      "title": "One thread per connection",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A server has 10,000 open connections. The simple way is 10,000 threads, each asleep in `read`."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It works. But each thread needs a stack, and each message needs a switch."
+        }
+      ]
+    },
+    {
+      "title": "One question about all of them",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The alternative: “wake me when **any** of these can be read.”"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "On Linux this call is **epoll**. On a Mac it is **kqueue**."
+        }
+      ]
+    },
+    {
+      "title": "An event loop at work",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One thread, three connections."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Conn 1",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Conn 2",
+                "icon": "phone",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "c",
+                "label": "Conn 3",
+                "icon": "laptop",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "e",
+                "label": "epoll",
+                "icon": "queue",
+                "color": "purple",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "ready: none"
+              },
+              {
+                "id": "t",
+                "label": "One thread",
+                "icon": "gear",
+                "color": "green",
+                "at": [
+                  1,
+                  2
+                ],
+                "text": "asleep"
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "e"
+              ],
+              [
+                "b",
+                "e"
+              ],
+              [
+                "c",
+                "e"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Nothing to do. The thread sleeps in epoll_wait.",
+                "mark": [
+                  "t"
+                ]
+              },
+              {
+                "note": "Data arrives on connection 2.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "e",
+                    "label": "data"
+                  }
+                ],
+                "set": {
+                  "e": "ready: 2"
+                }
+              },
+              {
+                "note": "The thread wakes up and learns which one it is.",
+                "move": [
+                  {
+                    "from": "e",
+                    "to": "t",
+                    "label": "2",
+                    "color": "purple"
+                  }
+                ],
+                "set": {
+                  "t": "serves 2",
+                  "e": "ready: none"
+                }
+              },
+              {
+                "note": "Meanwhile 1 and 3 have data too. They wait their turn.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "e",
+                    "label": "data"
+                  },
+                  {
+                    "from": "c",
+                    "to": "e",
+                    "label": "data"
+                  }
+                ],
+                "set": {
+                  "e": "ready: 1, 3"
+                }
+              },
+              {
+                "note": "Next time round the loop, it gets both at once.",
+                "move": [
+                  {
+                    "from": "e",
+                    "to": "t",
+                    "label": "1, 3",
+                    "color": "purple"
+                  }
+                ],
+                "set": {
+                  "t": "serves 1, then 3",
+                  "e": "ready: none"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Three styles",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Blocking",
+              "note": "One thread for each connection, asleep in read",
+              "color": "blue"
+            },
+            {
+              "label": "Readiness: epoll, kqueue",
+              "note": "“Tell me when I can read.” Then you read",
+              "color": "blue"
+            },
+            {
+              "label": "Completion: io_uring, IOCP",
+              "note": "“Read it for me, and tell me when it’s done”",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "This is “async”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Node’s event loop, nginx, Redis and Python’s asyncio are all loops around this one call."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "When people say async, this is the system call underneath."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.slow-callback",
+            "type": "choice",
+            "prompt": "In a Node server, one request runs a calculation for 2 seconds. What happens to the other 9,999 connections?",
+            "options": [
+              "Nothing, they have their own threads",
+              "They all wait 2 seconds",
+              "epoll moves them to another core"
+            ],
+            "answer": "B",
+            "explain": "There is one thread in the loop. While it computes, nobody asks epoll. Long work belongs on another thread."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A blocked thread costs no CPU, but ten thousand of them cost memory and switches.",
+    "**epoll** asks one question about many connections: which of these is ready?",
+    "An event loop, as in Node, nginx or Redis, is a loop around that one call."
+  ]
+}

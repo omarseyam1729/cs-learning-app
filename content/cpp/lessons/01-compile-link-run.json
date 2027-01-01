@@ -1,0 +1,319 @@
+{
+  "id": "cpp.build",
+  "title": "Compile, link, run",
+  "minutes": 5,
+  "needs": [],
+  "cards": [
+    {
+      "title": "Four steps, one command",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`clang++ main.cpp add.cpp` looks like one step. It is four."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Preprocessor",
+              "note": "pastes in every `#include`",
+              "color": "purple"
+            },
+            {
+              "label": "Compiler",
+              "note": "turns C++ into assembly",
+              "color": "purple"
+            },
+            {
+              "label": "Assembler",
+              "note": "turns assembly into machine code: main.o",
+              "color": "purple"
+            },
+            {
+              "label": "Linker",
+              "note": "joins all .o files and libraries",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A two-file program",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "h",
+                "label": "add.h",
+                "icon": "file",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "int add(int, int);"
+              },
+              {
+                "id": "m",
+                "label": "main.cpp",
+                "icon": "file",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "add(2, 3)"
+              },
+              {
+                "id": "a",
+                "label": "add.cpp",
+                "icon": "file",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "return a + b;"
+              },
+              {
+                "id": "mo",
+                "label": "main.o",
+                "icon": "code",
+                "color": "purple",
+                "at": [
+                  0,
+                  1
+                ],
+                "hidden": true
+              },
+              {
+                "id": "ao",
+                "label": "add.o",
+                "icon": "code",
+                "color": "purple",
+                "at": [
+                  2,
+                  1
+                ],
+                "hidden": true
+              },
+              {
+                "id": "p",
+                "label": "program",
+                "icon": "gear",
+                "color": "green",
+                "at": [
+                  1,
+                  2
+                ],
+                "hidden": true
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "The header is pasted into main.cpp. Now it knows that add exists.",
+                "move": [
+                  {
+                    "from": "h",
+                    "to": "m",
+                    "label": "paste",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "main.cpp is compiled alone. Where add is, nobody knows yet.",
+                "move": [
+                  {
+                    "from": "m",
+                    "to": "mo"
+                  }
+                ],
+                "show": [
+                  "mo"
+                ],
+                "set": {
+                  "mo": [
+                    "has: main",
+                    "needs: add"
+                  ]
+                }
+              },
+              {
+                "note": "add.cpp is compiled, also alone.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "ao"
+                  }
+                ],
+                "show": [
+                  "ao"
+                ],
+                "set": {
+                  "ao": "has: add"
+                }
+              },
+              {
+                "note": "The linker matches what is needed with what is there.",
+                "move": [
+                  {
+                    "from": "mo",
+                    "to": "p"
+                  },
+                  {
+                    "from": "ao",
+                    "to": "p"
+                  }
+                ],
+                "show": [
+                  "p"
+                ],
+                "set": {
+                  "p": "main calls add"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Small file, long text",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "main.cpp has 3 lines. After the preprocessor it has **792**: all of `<cstdio>` was pasted in."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With `<iostream>` it is tens of thousands. That is why C++ compiles slowly."
+        }
+      ]
+    },
+    {
+      "title": "Declare often, define once",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Declaration",
+            "md": [
+              "`int add(int, int);`",
+              "",
+              "A promise. May appear in every file."
+            ]
+          },
+          "right": {
+            "title": "Definition",
+            "md": [
+              "`int add(int a, int b) { … }`",
+              "",
+              "The thing itself. Exactly once in the whole program."
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This is the **one-definition rule**."
+        }
+      ]
+    },
+    {
+      "title": "Two messages from the linker",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "Undefined symbols:",
+            "  \"add(int, int)\"",
+            "      referenced from: _main"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Declared and used, but never defined. Did you forget a file?"
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "output": true,
+          "code": [
+            "duplicate symbol 'add(int, int)'"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Defined twice. Is the body in a header?"
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.linker-error",
+            "type": "choice",
+            "prompt": "“Undefined symbol: area(Circle)”. Your code compiles without errors. Where is the problem?",
+            "options": [
+              "A missing #include",
+              "No object file contains a definition of `area(Circle)`",
+              "A syntax error in area"
+            ],
+            "answer": "B",
+            "explain": "The compiler was satisfied with the declaration. The linker then looked for the definition and found none. A missing #include would have failed earlier, in the compiler."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Inside the program",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Text",
+              "note": "machine code. Read only",
+              "color": "blue"
+            },
+            {
+              "label": "Read-only data",
+              "note": "“%d\\n” and other constants",
+              "color": "blue"
+            },
+            {
+              "label": "Data and BSS",
+              "note": "global variables. BSS is for those that start at zero, and takes no space in the file",
+              "color": "amber"
+            },
+            {
+              "label": "Headers",
+              "note": "where it all goes, and which libraries are needed",
+              "color": "grey"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "`nm`, `size` and `objdump` show you these."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Each .cpp file is compiled alone into an object file. The **linker** joins them.",
+    "A header only **declares**: “this exists somewhere”. The definition must exist exactly once.",
+    "An executable holds code, constants, global variables and a list of libraries."
+  ]
+}

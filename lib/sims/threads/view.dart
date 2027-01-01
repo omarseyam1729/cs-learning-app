@@ -55,33 +55,25 @@ class _ThreadLabViewState extends State<ThreadLabView> {
     controls: _controls,
   );
 
-  /// True once any ordering has been played to its end.
-  bool get _seenEnd {
-    final s = c.state;
-    return _ended = _ended || s.finished || widget.model.deadlocked(s);
-  }
-
-  bool _ended = false;
-
   /// Every ordering is worth asking for only once you have seen one ending.
-  Widget _controls(BuildContext context) => !_seenEnd
-      ? const SizedBox.shrink()
-      : _found == null
-      ? Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: _explore,
-            icon: const Icon(Icons.account_tree_outlined, size: 18),
-            label: const Text('Try every ordering'),
-          ),
-        )
-      : _endings(context, _found!);
+  /// Nobody can move then, so the button takes the place of the others.
+  Widget _explorer() => Align(
+    alignment: Alignment.centerLeft,
+    child: FilledButton.icon(
+      onPressed: _explore,
+      icon: const Icon(Icons.account_tree_outlined, size: 18),
+      label: const Text('Try every ordering'),
+    ),
+  );
+
+  Widget _controls(BuildContext context) => _found == null ? const SizedBox.shrink() : _endings(context, _found!);
 
   /// Whose instruction runs next.
   Widget _choices(BuildContext context) {
     final p = Palette.of(context);
     final m = widget.model;
     final s = c.state;
+    if (_found == null && (s.finished || m.deadlocked(s))) return _explorer();
     void act(LabAction a) {
       c.pause();
       c.act(a);

@@ -1,0 +1,269 @@
+{
+  "id": "cpp.pointers",
+  "title": "Pointers and references",
+  "minutes": 5,
+  "needs": [
+    "cpp.stack-heap"
+  ],
+  "cards": [
+    {
+      "title": "An address in a variable",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "int x = 5;",
+              "int* p = &x;",
+              "*p = 6;",
+              "int y = *p;",
+              "int& r = x;",
+              "r = 7;"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "vars": {
+                  "x": "5"
+                }
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "p": "->main.x"
+                },
+                "note": "& takes the address of x."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "x": "6"
+                },
+                "note": "* follows it. x itself changes."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "y": "6"
+                }
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "r": "->main.x"
+                },
+                "note": "A reference is a second name for x."
+              },
+              {
+                "line": 6,
+                "vars": {
+                  "x": "7"
+                },
+                "note": "No star needed. y is a copy, and stays 6."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Pointer or reference?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Pointer",
+            "md": "May be null. Can point to something else later. You write `*p`."
+          },
+          "right": {
+            "title": "Reference",
+            "md": "Always refers to something. Never changes its target. Written like the thing itself."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Walking through an array",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "int a[3] = {10, 20, 30};",
+              "int* p = a;",
+              "p = p + 1;",
+              "int x = *p;",
+              "int y = p[1];",
+              "long n = p - a;"
+            ],
+            "right": "The array a",
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "heap": {
+                  "a0": "10",
+                  "a1": "20",
+                  "a2": "30"
+                },
+                "note": "Three ints, side by side."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "p": "->a0"
+                },
+                "note": "The name of an array becomes a pointer to its first element."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "p": "->a1"
+                },
+                "note": "Plus one element: the address grows by 4."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "x": "20"
+                }
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "y": "30"
+                },
+                "note": "p[1] means *(p + 1)."
+              },
+              {
+                "line": 6,
+                "vars": {
+                  "n": "1"
+                },
+                "note": "A difference of pointers counts elements."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.pointer-step",
+            "type": "number",
+            "prompt": "A `double*` holds the address 1000. What address is `p + 3`?",
+            "answer": 1024,
+            "explain": "A double has 8 bytes, so 1000 + 3 × 8 = 1024."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Dangling",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "int* f() {",
+              "  int x = 5;",
+              "  return &x;",
+              "}",
+              "int main() {",
+              "  int* p = f();",
+              "  int y = *p;",
+              "}"
+            ],
+            "steps": [
+              {
+                "line": 5,
+                "call": "main"
+              },
+              {
+                "line": 1,
+                "call": "f"
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "x": "5"
+                }
+              },
+              {
+                "line": 3,
+                "note": "The address of x is returned…"
+              },
+              {
+                "line": 6,
+                "ret": true,
+                "vars": {
+                  "p": "->f.x"
+                },
+                "note": "…but x is gone, together with its frame."
+              },
+              {
+                "line": 7,
+                "vars": {
+                  "y": "??"
+                },
+                "note": "This may give 5, or anything else. Undefined behaviour."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Three ways to dangle",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Return the address of a local",
+              "note": "clang warns about the simple cases",
+              "color": "red"
+            },
+            {
+              "label": "Use after delete",
+              "note": "the heap block may belong to someone else by now",
+              "color": "red"
+            },
+            {
+              "label": "Keep a pointer into a vector",
+              "note": "and then push_back, which may move everything",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Never used to be free",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The habit that prevents most of this: decide who **owns** each thing."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Owners are smart pointers and containers. Plain pointers and references only **look**."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A pointer is a number: the address of something. `*p` goes there.",
+    "`p + 1` moves by one **element**, not by one byte.",
+    "A **dangling** pointer still holds the address of something that is gone."
+  ]
+}

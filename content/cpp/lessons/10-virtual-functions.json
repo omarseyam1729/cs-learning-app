@@ -1,0 +1,268 @@
+{
+  "id": "cpp.virtual",
+  "title": "Virtual functions",
+  "minutes": 5,
+  "needs": [
+    "cpp.pointers"
+  ],
+  "cards": [
+    {
+      "title": "Which area()?",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "struct Shape {",
+            "  virtual int area() const = 0;",
+            "};",
+            "int f(const Shape& s) {",
+            "  return s.area();",
+            "}"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "`f` is compiled once. But it must call the right function for a square, a circle, and for shapes that don’t exist yet."
+        }
+      ]
+    },
+    {
+      "title": "The vtable",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "o",
+                "label": "A Square",
+                "icon": "box",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": [
+                  "vptr",
+                  "side = 3"
+                ]
+              },
+              {
+                "id": "v",
+                "label": "vtable of Square",
+                "icon": "table",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": [
+                  "destructor",
+                  "area"
+                ]
+              },
+              {
+                "id": "f",
+                "label": "Square::area",
+                "icon": "code",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "side * side"
+              },
+              {
+                "id": "c",
+                "label": "s.area()",
+                "icon": "person",
+                "color": "purple",
+                "at": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "o",
+                "v"
+              ],
+              [
+                "v",
+                "f"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The object starts with a hidden pointer, the vptr.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "o",
+                    "label": "vptr?",
+                    "color": "purple"
+                  }
+                ]
+              },
+              {
+                "note": "It leads to a table, one for the whole class.",
+                "move": [
+                  {
+                    "from": "o",
+                    "to": "v"
+                  }
+                ],
+                "mark": [
+                  "v"
+                ]
+              },
+              {
+                "note": "The second entry is the address of area for squares.",
+                "move": [
+                  {
+                    "from": "v",
+                    "to": "f",
+                    "label": "jump",
+                    "color": "amber"
+                  }
+                ],
+                "mark": [
+                  "f"
+                ]
+              },
+              {
+                "note": "Two reads and a jump. A Circle would lead to another table.",
+                "move": [
+                  {
+                    "from": "f",
+                    "to": "c",
+                    "label": "9",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What it takes",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "struct",
+            "Size"
+          ],
+          "rows": [
+            [
+              "`{ int x; }`",
+              "4 bytes"
+            ],
+            [
+              "the same with a virtual function",
+              "16 bytes"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "8 for the hidden pointer, 4 for x, and 4 of padding."
+        }
+      ]
+    },
+    {
+      "title": "What a call costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Per call, 10,000 shapes on an M4 Pro:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "No virtual",
+              "value": 0.7,
+              "display": "0.7 ns",
+              "color": "green"
+            },
+            {
+              "label": "Virtual, all the same class",
+              "value": 1.7,
+              "display": "1.7 ns",
+              "color": "blue"
+            },
+            {
+              "label": "Virtual, three classes mixed",
+              "value": 6.8,
+              "display": "6.8 ns",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Why does mixing hurt?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The CPU guesses where the jump goes. With one class, it is always right."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Sorting the same mixed shapes by class brought it down from 6.8 to 1.8 ns. Nothing else changed."
+        }
+      ]
+    },
+    {
+      "title": "Don’t forget the destructor",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "struct Shape {",
+            "  virtual ~Shape() = default;",
+            "  virtual int area() const = 0;",
+            "};"
+          ],
+          "highlight": [
+            2
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Without it, `delete shape` through a `Shape*` is undefined. Usually only half of the object is cleaned up."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.virtual-when",
+            "type": "choice",
+            "prompt": "When does the cost of virtual calls matter?",
+            "options": [
+              "Always. Avoid them",
+              "In tight loops with very small functions",
+              "Only on old CPUs"
+            ],
+            "answer": "B",
+            "explain": "A nanosecond disappears next to a function that does real work. In a loop over millions of tiny objects, it dominates."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An object with virtual functions carries a hidden pointer to its class’s **vtable**.",
+    "A virtual call loads that pointer, then the function’s address, then jumps.",
+    "The jump itself is cheap. What costs is a wrong guess, and that nothing can be inlined."
+  ]
+}

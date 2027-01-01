@@ -1,0 +1,153 @@
+{
+  "id": "threads.concurrency",
+  "title": "Concurrent or parallel?",
+  "minutes": 4,
+  "needs": [],
+  "cards": [
+    {
+      "title": "One cook, two dishes",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One cook prepares soup and salad. While the soup simmers, they cut tomatoes."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Two dishes are under way, but there is only one pair of hands. That is **concurrent**."
+        }
+      ]
+    },
+    {
+      "title": "Two cooks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Now there are two. Both cut at the same moment."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is **parallel**."
+        }
+      ]
+    },
+    {
+      "title": "On one core",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two threads, one core. Is there ever a moment when both run?"
+        },
+        {
+          "type": "sim",
+          "sim": "scheduler",
+          "config": {
+            "cores": 1,
+            "sliceMs": 3,
+            "tasks": [
+              {
+                "name": "A"
+              },
+              {
+                "name": "B"
+              }
+            ],
+            "show": [
+              "states",
+              "history"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "On two cores",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The same two threads."
+        },
+        {
+          "type": "sim",
+          "sim": "scheduler",
+          "config": {
+            "cores": 2,
+            "sliceMs": 3,
+            "tasks": [
+              {
+                "name": "A"
+              },
+              {
+                "name": "B"
+              }
+            ],
+            "show": [
+              "states",
+              "history"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two reasons for threads",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "To wait without stopping",
+              "note": "One thread waits for the network, another keeps the screen alive. Helps even on one core.",
+              "color": "amber"
+            },
+            {
+              "label": "To go faster",
+              "note": "Split a calculation over cores. Needs several cores.",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What a thread costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Starting one and waiting for it to end took **12 μs** on an Apple M4 Pro."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Each one also needs a stack and a record in the kernel. A few hundred are fine. A million are not."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.helps",
+            "type": "choice",
+            "prompt": "A program spends its time on one long calculation where every step needs the result before it. Do threads make it faster?",
+            "options": [
+              "Yes, one per core",
+              "No",
+              "Only with a fast disk"
+            ],
+            "answer": "B",
+            "explain": "There is nothing to overlap. Steps that depend on each other must happen one after the other."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Concurrent**: several things are under way. **Parallel**: several things happen at the same instant.",
+    "One core can be concurrent. Only several cores can be parallel.",
+    "Threads help when there is waiting to overlap, or work to split over cores."
+  ]
+}

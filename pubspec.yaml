@@ -25,9 +25,13 @@ flutter:
     - content/os/lessons/
     - content/os/questions/
     - content/net/
+    - content/net/lessons/
     - content/arch/
+    - content/arch/lessons/
     - content/threads/
+    - content/threads/lessons/
     - content/cpp/
+    - content/cpp/lessons/
   fonts:
     - family: Atkinson
       fonts:

@@ -1,0 +1,266 @@
+{
+  "id": "cpp.vector",
+  "title": "Inside std::vector",
+  "minutes": 5,
+  "needs": [
+    "cpp.copy-move"
+  ],
+  "cards": [
+    {
+      "title": "24 bytes",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "However many elements it holds, a vector itself is small:"
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Begin",
+              "note": "where the elements start",
+              "color": "blue"
+            },
+            {
+              "label": "End",
+              "note": "how many are in use: the **size**",
+              "color": "blue"
+            },
+            {
+              "label": "End of storage",
+              "note": "how many would fit: the **capacity**",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Watch it grow",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "std::vector<int> v;",
+              "v.push_back(1);",
+              "v.push_back(2);",
+              "v.push_back(3);",
+              "v.push_back(4);",
+              "v.push_back(5);"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "vars": {
+                  "v": "null",
+                  "size": "0",
+                  "capacity": "0"
+                }
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "v": "->a",
+                  "size": "1",
+                  "capacity": "1"
+                },
+                "heap": {
+                  "a": "1"
+                }
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "v": "->b",
+                  "size": "2",
+                  "capacity": "2"
+                },
+                "heap": {
+                  "b": "1 2"
+                },
+                "free": [
+                  "a"
+                ],
+                "note": "Full. Twice the space, move, free the old block."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "v": "->c",
+                  "size": "3",
+                  "capacity": "4"
+                },
+                "heap": {
+                  "c": "1 2 3 _"
+                },
+                "free": [
+                  "b"
+                ],
+                "drop": [
+                  "a"
+                ],
+                "note": "Full again."
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "size": "4"
+                },
+                "heap": {
+                  "c": "1 2 3 4"
+                },
+                "note": "This time there is room. Quick."
+              },
+              {
+                "line": 6,
+                "vars": {
+                  "v": "->d",
+                  "size": "5",
+                  "capacity": "8"
+                },
+                "heap": {
+                  "d": "1 2 3 4 5 _ _ _"
+                },
+                "free": [
+                  "c"
+                ],
+                "drop": [
+                  "b"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why double?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Up to 1,000 elements, a vector grows 11 times: 1, 2, 4, 8, … 1024."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If it grew by one each time, it would copy about 500,000 elements. Doubling copies about 1,000. On average, each `push_back` costs a fixed small amount."
+        }
+      ]
+    },
+    {
+      "title": "The trap",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "std::vector<int> v{1, 2, 3};",
+              "int* first = &v[0];",
+              "v.push_back(4);",
+              "int x = *first;"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "main",
+                "vars": {
+                  "v": "->a"
+                },
+                "heap": {
+                  "a": "1 2 3"
+                }
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "first": "->a"
+                },
+                "note": "A pointer straight to the first element."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "v": "->b"
+                },
+                "heap": {
+                  "b": "1 2 3 4 _ _"
+                },
+                "free": [
+                  "a"
+                ],
+                "note": "The vector was full, so it moved."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "x": "??"
+                },
+                "note": "first still points to the old place. Undefined behaviour."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.vector-loop",
+            "type": "line",
+            "prompt": "Which line makes this loop dangerous?",
+            "code": [
+              "for (auto it = v.begin();",
+              "     it != v.end(); ++it) {",
+              "  if (*it < 0)",
+              "    v.push_back(0);",
+              "}"
+            ],
+            "answers": [
+              4
+            ],
+            "explain": "If push_back moves the elements, `it` points into freed memory, and the next `++it` goes on from there."
+          }
+        }
+      ]
+    },
+    {
+      "title": "reserve",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If you know how many are coming, say so: `v.reserve(1000);`"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "One allocation, nothing moves, and pointers stay valid up to that size."
+        }
+      ]
+    },
+    {
+      "title": "The default choice",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "In doubt, use a vector. Elements lie side by side, so the cache loves it."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Even inserting in the middle beats a linked list up to surprisingly large sizes: moving memory is quick, finding the place in a list is not."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A vector is three pointers on the stack and one block on the heap.",
+    "When it is full, it allocates twice the space and moves everything there.",
+    "After that, old pointers, references and iterators point to freed memory."
+  ]
+}

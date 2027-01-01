@@ -1,0 +1,162 @@
+{
+  "id": "arch.ordering",
+  "title": "Memory ordering",
+  "minutes": 4,
+  "needs": [
+    "arch.coherence"
+  ],
+  "cards": [
+    {
+      "title": "Writes are slow",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "To write, a core must own the cache line. That can take a hundred cycles."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So it puts the write into a **store buffer** and carries on. The write lands later."
+        }
+      ]
+    },
+    {
+      "title": "A strange result",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each thread writes, then reads the other’s variable. Can both read 0?"
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "shared": {
+              "X": 0,
+              "Y": 0
+            },
+            "memory": "tso",
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "store X, 1",
+                  "load r1, Y"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "store Y, 1",
+                  "load r1, X"
+                ]
+              }
+            ],
+            "expect": "A.r1 == 1 || B.r1 == 1",
+            "show": [
+              "A.r1",
+              "B.r1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "With a fence",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Now each waits until its write is visible. Try every ordering."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "shared": {
+              "X": 0,
+              "Y": 0
+            },
+            "memory": "tso",
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "store X, 1",
+                  "fence",
+                  "load r1, Y"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "store Y, 1",
+                  "fence",
+                  "load r1, X"
+                ]
+              }
+            ],
+            "expect": "A.r1 == 1 || B.r1 == 1",
+            "show": [
+              "A.r1",
+              "B.r1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two sets of rules",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "x86: strict",
+            "md": "Only a write followed by a read can appear swapped."
+          },
+          "right": {
+            "title": "ARM: relaxed",
+            "md": "Nearly anything may be swapped, unless you ask."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why would ARM do that?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Fewer promises leave the chip more freedom: it can combine writes and skip waiting."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The price is paid by whoever writes locks and lock-free code."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.fence-cost",
+            "type": "choice",
+            "prompt": "Why not put a fence after every write, to be safe?",
+            "options": [
+              "It would change the results of correct programs",
+              "Each fence can cost dozens of cycles",
+              "Fences work only in the kernel"
+            ],
+            "answer": "B",
+            "explain": "Every fence makes the core wait for its store buffer to drain. Use them, or the atomics that include them, only where another thread is looking."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **store buffer** lets a core go on while a write is still on its way.",
+    "So another core may see your writes late, or on ARM in a different order.",
+    "A **fence** makes the core wait until earlier writes are visible."
+  ]
+}

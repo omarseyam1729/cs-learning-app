@@ -1,0 +1,239 @@
+{
+  "id": "net.delay",
+  "title": "Latency and bandwidth",
+  "minutes": 6,
+  "needs": [
+    "net.packets"
+  ],
+  "cards": [
+    {
+      "title": "A truck full of hard disks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It carries more data per hour than any cable. But your first byte arrives tomorrow."
+        },
+        {
+          "type": "layers",
+          "wait": true,
+          "rows": [
+            {
+              "label": "Bandwidth",
+              "note": "how much per second",
+              "color": "blue"
+            },
+            {
+              "label": "Latency",
+              "note": "how long until it is there",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "They are different things."
+        }
+      ]
+    },
+    {
+      "title": "Words you will meet",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Word",
+            "Question"
+          ],
+          "rows": [
+            [
+              "Bandwidth",
+              "How much could the link carry?"
+            ],
+            [
+              "Throughput",
+              "How much did I really get?"
+            ],
+            [
+              "RTT",
+              "How long there and back?"
+            ],
+            [
+              "Jitter",
+              "How much does the delay vary?"
+            ],
+            [
+              "Loss",
+              "How many packets never arrive?"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Links are rated in **bits**, files in **bytes**. 100 Mb/s is 12.5 MB per second."
+        }
+      ]
+    },
+    {
+      "title": "Four delays at each hop",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Processing",
+              "note": "read the header, decide where to: microseconds",
+              "color": "grey"
+            },
+            {
+              "label": "Queueing",
+              "note": "wait behind others: zero, or a lot",
+              "color": "red"
+            },
+            {
+              "label": "Transmission",
+              "note": "push all bits onto the link: size ÷ rate",
+              "color": "amber"
+            },
+            {
+              "label": "Propagation",
+              "note": "one bit travels the length: distance ÷ speed",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Where did 67 ms go?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "1,500 bytes from Srinagar to Melbourne, over 13,700 km of glass:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Propagation",
+              "value": 67.13,
+              "display": "67.1 ms",
+              "color": "blue"
+            },
+            {
+              "label": "Transmission",
+              "value": 0.161,
+              "display": "0.16 ms",
+              "color": "amber"
+            },
+            {
+              "label": "Processing",
+              "value": 0.1,
+              "display": "0.10 ms",
+              "color": "grey"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Calculated for a plausible route. Light in glass covers about 204,000 km per second."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.faster-plan",
+            "type": "choice",
+            "prompt": "Your video call to Australia lags. You change from 100 Mb/s to 10 Gb/s. What happens to the delay?",
+            "options": [
+              "It drops to a hundredth",
+              "It stays nearly the same",
+              "It halves"
+            ],
+            "answer": "B",
+            "explain": "Almost all of it is light travelling through glass. More bandwidth shortens only the transmission, which was 0.16 ms."
+          }
+        }
+      ]
+    },
+    {
+      "title": "The queue",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "How long does a packet wait on a busy link? In a simple model with random arrivals:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Link 50% busy",
+              "value": 1,
+              "display": "1 packet-time",
+              "color": "green"
+            },
+            {
+              "label": "90% busy",
+              "value": 9,
+              "display": "9",
+              "color": "amber"
+            },
+            {
+              "label": "99% busy",
+              "value": 99,
+              "display": "99",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Near 100%, the wait explodes. When the memory is full, packets are dropped."
+        }
+      ]
+    },
+    {
+      "title": "What is under way",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Bandwidth × round trip = how much data is “in flight” at any time."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "100 Mb/s × 0.135 s is about **1.7 MB**. If you stop after each 64 KB and wait for an answer, you get only 3.9 Mb/s out of your 100."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This number is called the **bandwidth-delay product**. TCP will need it."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.bdp",
+            "type": "number",
+            "prompt": "A path has 50 Mb/s and a round trip of 80 ms. How many kilobytes must be in flight to fill it? (1 KB = 1,000 bytes)",
+            "answer": 500,
+            "explain": "50,000,000 bits/s × 0.08 s = 4,000,000 bits = 500,000 bytes.",
+            "unit": "KB"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Bandwidth** is how many bits per second. **Latency** is how long one bit takes.",
+    "Four delays at each hop: processing, queueing, transmission, propagation.",
+    "Over long distances, the speed of light dominates, and no faster plan helps."
+  ]
+}

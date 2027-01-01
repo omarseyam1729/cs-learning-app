@@ -1,0 +1,255 @@
+{
+  "id": "arch.buses",
+  "title": "Buses",
+  "minutes": 4,
+  "needs": [
+    "arch.io"
+  ],
+  "cards": [
+    {
+      "title": "Shared wires",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Connecting every part to every other takes too many wires. So they share one set: a **bus**."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Address lines",
+              "note": "where",
+              "color": "blue"
+            },
+            {
+              "label": "Data lines",
+              "note": "what",
+              "color": "green"
+            },
+            {
+              "label": "Control lines",
+              "note": "read or write, and when",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "One at a time",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If two talk at once, the voltages mix and nobody understands anything."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So whoever wants the bus must ask first. Deciding who gets it is called **arbitration**."
+        }
+      ]
+    },
+    {
+      "title": "Three ways to decide",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Daisy chain",
+              "note": "The permission passes from one to the next. Whoever is closest wins.",
+              "color": "amber"
+            },
+            {
+              "label": "Fixed priority",
+              "note": "Each has a rank. The low ranks may starve.",
+              "color": "amber"
+            },
+            {
+              "label": "Round robin",
+              "note": "Everyone gets a turn. Fair.",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Daisy chain",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "B and C both want the bus."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Arbiter",
+                "icon": "gear",
+                "color": "amber",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "x",
+                "label": "A",
+                "icon": "chip",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "no"
+              },
+              {
+                "id": "b",
+                "label": "B",
+                "icon": "disk",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "wants it"
+              },
+              {
+                "id": "c",
+                "label": "C",
+                "icon": "globe",
+                "at": [
+                  3,
+                  0
+                ],
+                "text": "wants it"
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "x"
+              ],
+              [
+                "x",
+                "b"
+              ],
+              [
+                "b",
+                "c"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The arbiter sends out the permission.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "x",
+                    "label": "go"
+                  }
+                ]
+              },
+              {
+                "note": "A doesn’t need it and passes it on.",
+                "move": [
+                  {
+                    "from": "x",
+                    "to": "b",
+                    "label": "go"
+                  }
+                ]
+              },
+              {
+                "note": "B wants it, keeps it, and uses the bus. C must wait.",
+                "set": {
+                  "b": "has the bus"
+                },
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "If B asks often, C may never get a turn.",
+                "set": {
+                  "c": "still waiting"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Faster by not sharing",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "At high speed, many parallel wires no longer stay in step."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So modern links send bits one after the other over a few very fast wires, and every device gets its own."
+        }
+      ]
+    },
+    {
+      "title": "PCIe",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The link for graphics cards and SSDs. Each **lane** is a pair of wires in each direction."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Version",
+            "One lane",
+            "16 lanes"
+          ],
+          "rows": [
+            [
+              "3.0",
+              "about 1 GB/s",
+              "16 GB/s"
+            ],
+            [
+              "4.0",
+              "about 2 GB/s",
+              "32 GB/s"
+            ],
+            [
+              "5.0",
+              "about 4 GB/s",
+              "63 GB/s"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.pcie",
+            "type": "number",
+            "prompt": "An SSD uses 4 lanes of PCIe 4.0, about 2 GB/s each. What is the most it can deliver, in GB/s?",
+            "answer": 8,
+            "explain": "4 × 2 = 8 GB/s. Real drives of this kind reach about 7.",
+            "unit": "GB/s"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **bus** is a set of shared wires: address, data and control.",
+    "Only one may talk at a time. **Arbitration** decides who.",
+    "Modern links such as **PCIe** are not shared: each device has its own lanes."
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "id": "threads.contention",
+  "title": "Contention and false sharing",
+  "minutes": 4,
+  "needs": [
+    "threads.mutex",
+    "threads.atomics"
+  ],
+  "cards": [
+    {
+      "title": "More threads, slower program",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "8 million increments under one mutex, on an M4 Pro:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "1 thread",
+              "value": 32,
+              "display": "32 ms",
+              "color": "green"
+            },
+            {
+              "label": "2 threads",
+              "value": 51,
+              "display": "51 ms",
+              "color": "amber"
+            },
+            {
+              "label": "4 threads",
+              "value": 196,
+              "display": "196 ms",
+              "color": "red"
+            },
+            {
+              "label": "8 threads",
+              "value": 103,
+              "display": "103 ms",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What everyone fights over",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The lock itself lives on a cache line. To take it, a core must own that line."
+        },
+        {
+          "type": "sim",
+          "sim": "coherence",
+          "config": {
+            "cores": 2,
+            "line": [
+              "lock"
+            ],
+            "script": [
+              "0w lock",
+              "1w lock",
+              "0w lock",
+              "1w lock"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "An atomic doesn’t fix that",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The same with an atomic counter:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "1 thread",
+              "value": 13,
+              "display": "13 ms",
+              "color": "green"
+            },
+            {
+              "label": "2 threads",
+              "value": 24,
+              "display": "24 ms",
+              "color": "amber"
+            },
+            {
+              "label": "4 threads",
+              "value": 58,
+              "display": "58 ms",
+              "color": "amber"
+            },
+            {
+              "label": "8 threads",
+              "value": 315,
+              "display": "315 ms",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "No lock, but still one line that travels from core to core."
+        }
+      ]
+    },
+    {
+      "title": "Share less",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "A copy per thread",
+              "note": "Count alone, add up at the end: 0.7 ms with 8 threads",
+              "color": "green"
+            },
+            {
+              "label": "Split the lock",
+              "note": "One per part of the table",
+              "color": "green"
+            },
+            {
+              "label": "Hold it for less",
+              "note": "Prepare outside, change inside",
+              "color": "green"
+            },
+            {
+              "label": "Do it in batches",
+              "note": "Take ten jobs at once, not one",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Contention you can’t see",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "struct Stats {",
+            "  atomic<long> reads;   // thread A",
+            "  atomic<long> writes;  // thread B",
+            "};"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Two threads, two variables. But they are neighbours on one cache line: **false sharing**."
+        }
+      ]
+    },
+    {
+      "title": "Move them apart",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "struct Stats {",
+            "  alignas(128) atomic<long> reads;",
+            "  alignas(128) atomic<long> writes;",
+            "};"
+          ],
+          "highlight": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Same line",
+              "value": 5.7,
+              "display": "5.7 ns per add",
+              "color": "red"
+            },
+            {
+              "label": "Own lines",
+              "value": 1.6,
+              "display": "1.6 ns per add",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "64 is enough on most chips. Apple’s lines have 128 bytes."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.find-contention",
+            "type": "choice",
+            "prompt": "Your program uses 10 threads, but the CPU is only 15% busy. What is the likely reason?",
+            "options": [
+              "False sharing",
+              "The threads wait for a lock or for I/O",
+              "The cache is too small"
+            ],
+            "answer": "B",
+            "explain": "Waiting threads use no CPU. False sharing looks different: the cores are 100% busy, and still little gets done."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A lock without a queue costs nanoseconds. A lock that everyone wants costs you the whole speedup.",
+    "Share less: count per thread, split the lock, hold it for less time.",
+    "Data of different threads should not lie on the same cache line."
+  ]
+}

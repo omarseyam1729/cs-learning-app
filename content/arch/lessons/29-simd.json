@@ -1,0 +1,267 @@
+{
+  "id": "arch.data-parallel",
+  "title": "SIMD: one instruction, many numbers",
+  "minutes": 4,
+  "needs": [
+    "arch.pipeline"
+  ],
+  "cards": [
+    {
+      "title": "Four classes",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "Name",
+            "Orders",
+            "Data",
+            "Example"
+          ],
+          "rows": [
+            [
+              "SISD",
+              "one",
+              "one",
+              "a simple core"
+            ],
+            [
+              "SIMD",
+              "one",
+              "many",
+              "vector units, GPUs"
+            ],
+            [
+              "MISD",
+              "many",
+              "one",
+              "very rare"
+            ],
+            [
+              "MIMD",
+              "many",
+              "many",
+              "several cores"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "How many streams of instructions, and how many of data? Michael Flynn, 1966."
+        }
+      ]
+    },
+    {
+      "title": "Wide registers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Ordinary registers hold one number. A **vector register** holds several side by side."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Instruction set",
+            "Width",
+            "32-bit floats"
+          ],
+          "rows": [
+            [
+              "NEON (ARM)",
+              "128 bits",
+              "4"
+            ],
+            [
+              "AVX2 (x86)",
+              "256 bits",
+              "8"
+            ],
+            [
+              "AVX-512 (x86)",
+              "512 bits",
+              "16"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Four additions at once",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "a",
+                "icon": "box",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": [
+                  "1",
+                  "2",
+                  "3",
+                  "4"
+                ]
+              },
+              {
+                "id": "p",
+                "label": "+",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": [
+                  "–",
+                  "–",
+                  "–",
+                  "–"
+                ]
+              },
+              {
+                "id": "b",
+                "label": "b",
+                "icon": "box",
+                "color": "purple",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": [
+                  "10",
+                  "20",
+                  "30",
+                  "40"
+                ]
+              },
+              {
+                "id": "c",
+                "label": "c",
+                "icon": "box",
+                "color": "green",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "–"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Load four numbers of each array with one instruction each.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "p"
+                  },
+                  {
+                    "from": "b",
+                    "to": "p",
+                    "color": "purple"
+                  }
+                ],
+                "set": {
+                  "p": [
+                    "1 + 10",
+                    "2 + 20",
+                    "3 + 30",
+                    "4 + 40"
+                  ]
+                }
+              },
+              {
+                "note": "One add instruction computes all four sums.",
+                "set": {
+                  "p": [
+                    "11",
+                    "22",
+                    "33",
+                    "44"
+                  ]
+                },
+                "mark": [
+                  "p"
+                ]
+              },
+              {
+                "note": "One store writes them back. Then on to the next four.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "c",
+                    "label": "4 sums",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "c": "11 22 33 44"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Where it shines",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Images, sound, video, text search, machine learning: the same small step on lots of numbers."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It doesn’t help when each element needs a different path."
+        }
+      ]
+    },
+    {
+      "title": "The compiler may do it for you",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "for (int i = 0; i < n; i++)",
+            "  c[i] = a[i] + b[i];"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "With optimisation on, this becomes SIMD code without your doing anything."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.vectorise",
+            "type": "choice",
+            "prompt": "Which loop can the compiler not turn into SIMD easily?",
+            "options": [
+              "`c[i] = a[i] * 2`",
+              "`a[i] = a[i-1] + b[i]`",
+              "`if (a[i] < 0) a[i] = 0`"
+            ],
+            "answer": "B",
+            "explain": "Each element needs the one before it, so four can’t be done at once. The `if` can be turned into a comparison and a selection."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**SIMD** registers hold several numbers, and one instruction works on all of them.",
+    "Flynn sorted computers by how many streams of instructions and data they have.",
+    "Compilers can use SIMD by themselves, if the loop is simple enough."
+  ]
+}

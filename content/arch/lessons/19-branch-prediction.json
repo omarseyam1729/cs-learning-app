@@ -1,0 +1,147 @@
+{
+  "id": "arch.branches",
+  "title": "Branch prediction",
+  "minutes": 5,
+  "needs": [
+    "arch.hazards"
+  ],
+  "cards": [
+    {
+      "title": "The next instruction is unknown",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "About one instruction in six is a branch. Which way it goes is known only in EX."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "By then, two more instructions should already have been fetched. But which two?"
+        }
+      ]
+    },
+    {
+      "title": "Guess, and be ready to be wrong",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "This branch is guessed wrong. Watch what happens to the two after it."
+        },
+        {
+          "type": "sim",
+          "sim": "pipeline",
+          "config": {
+            "program": [
+              "add r1, r2, r3",
+              {
+                "code": "beq r1, r4, end",
+                "mispredicted": true
+              },
+              "sub r5, r6, r7",
+              "or r8, r9, r10",
+              "and r11, r12, r13"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Remember the last time",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The simplest predictor keeps **one bit** for each branch: what did it do last time?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A loop that runs four times is then wrong twice each time: at the end, and again at the next start."
+        }
+      ]
+    },
+    {
+      "title": "Two bits are better",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The branch of a loop: taken three times, then not. Compare 1 bit with 2."
+        },
+        {
+          "type": "sim",
+          "sim": "predictor",
+          "config": {
+            "pattern": "TTTNTTTNTTTN",
+            "start": 3,
+            "bits": 2,
+            "controls": [
+              "bits"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What modern chips do",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "They look at the history of many branches together, and find patterns in it."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "They are right well over 95% of the time. They have to be: hundreds of instructions may be waiting behind a guess."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.sorted",
+            "type": "choice",
+            "prompt": "A loop adds up all numbers of at least 128 from a list of random values from 0 to 255. First you sort the list. The loop runs…",
+            "options": [
+              "At the same speed",
+              "About twice as slow",
+              "Several times faster"
+            ],
+            "answer": "C",
+            "explain": "On an Apple M4 Pro it took 2.2 ns per element unsorted and 0.23 ns sorted. After sorting, the `if` goes one way for a long time, and every guess is right."
+          }
+        }
+      ]
+    },
+    {
+      "title": "What you can do",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Nothing, most of the time. In a hot loop with an unpredictable `if`:"
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Sort or group the data",
+              "note": "so the branch becomes predictable",
+              "color": "green"
+            },
+            {
+              "label": "Avoid the branch",
+              "note": "`sum += (x >= 128) * x`",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The CPU must guess which way a branch goes, or stand still at every `if`.",
+    "A two-bit predictor needs to be wrong twice before it changes its mind.",
+    "A wrong guess throws away everything fetched since. On a modern chip that is 10 to 20 cycles."
+  ]
+}

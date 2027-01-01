@@ -1,0 +1,264 @@
+{
+  "id": "arch.control",
+  "title": "The control unit",
+  "minutes": 4,
+  "needs": [
+    "arch.datapath"
+  ],
+  "cards": [
+    {
+      "title": "Who sets the switches?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The datapath is a road with many points. For each instruction, someone has to set them."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is the **control unit**. It reads the opcode and sends out control signals."
+        }
+      ]
+    },
+    {
+      "title": "The signals",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Signal",
+            "add",
+            "load",
+            "store"
+          ],
+          "rows": [
+            [
+              "Write a register?",
+              "yes",
+              "yes",
+              "no"
+            ],
+            [
+              "Read memory?",
+              "no",
+              "yes",
+              "no"
+            ],
+            [
+              "Write memory?",
+              "no",
+              "no",
+              "yes"
+            ],
+            [
+              "ALU’s second input",
+              "register",
+              "number",
+              "number"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Way one: hardwired",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Signals are made by gates directly from the opcode."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Good",
+              "note": "as fast as gates can be",
+              "color": "green"
+            },
+            {
+              "label": "Bad",
+              "note": "a change means a new chip",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Way two: microprogrammed",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each instruction starts a tiny program in a small memory inside the CPU."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "ir",
+                "label": "Opcode",
+                "icon": "code",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "load"
+              },
+              {
+                "id": "cs",
+                "label": "Control store",
+                "icon": "table",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": [
+                  "row 40",
+                  "row 41",
+                  "row 42"
+                ]
+              },
+              {
+                "id": "dp",
+                "label": "Datapath",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "–"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "The opcode says where its microprogram begins.",
+                "move": [
+                  {
+                    "from": "ir",
+                    "to": "cs",
+                    "label": "row 40"
+                  }
+                ]
+              },
+              {
+                "note": "Row 40 is a list of switch settings: work out the address.",
+                "move": [
+                  {
+                    "from": "cs",
+                    "to": "dp",
+                    "label": "signals",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "dp": "address"
+                }
+              },
+              {
+                "note": "Next row: read memory.",
+                "move": [
+                  {
+                    "from": "cs",
+                    "to": "dp",
+                    "label": "signals",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "dp": "read memory"
+                }
+              },
+              {
+                "note": "Last row: write the register, and fetch the next instruction.",
+                "move": [
+                  {
+                    "from": "cs",
+                    "to": "dp",
+                    "label": "signals",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "dp": "write register"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Compared",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "Hardwired",
+            "Microprogrammed"
+          ],
+          "rows": [
+            [
+              "Speed",
+              "fast",
+              "slower"
+            ],
+            [
+              "Changing it",
+              "new chip",
+              "new contents"
+            ],
+            [
+              "Suits",
+              "RISC",
+              "CISC"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Today: both",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Modern x86 chips handle common instructions with gates. Rare, complicated ones run from **microcode**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is how Intel and AMD can repair some faults in chips already sold: your computer loads a microcode update at start-up."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.microcode",
+            "type": "choice",
+            "prompt": "A bug is found in a rarely used instruction of a chip already in millions of PCs. What makes a fix by download possible?",
+            "options": [
+              "The instruction is hardwired",
+              "The instruction runs from microcode",
+              "The compiler can be updated"
+            ],
+            "answer": "B",
+            "explain": "Gates can’t be changed after manufacture. The microprogram can be replaced each time the computer starts."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The **control unit** reads the opcode and sets the switches of the datapath.",
+    "**Hardwired** control is made of gates: fast, but hard to change.",
+    "**Microprogrammed** control looks the switches up in a small memory: flexible, but slower."
+  ]
+}

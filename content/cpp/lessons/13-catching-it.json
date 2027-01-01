@@ -1,0 +1,253 @@
+{
+  "id": "cpp.sanitizers",
+  "title": "Catching it",
+  "minutes": 4,
+  "needs": [
+    "cpp.ub"
+  ],
+  "cards": [
+    {
+      "title": "The compiler sees a lot",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "int f(std::vector<int>& v) {",
+            "  int sum;",
+            "  for (int i = 0; i < v.size(); i++)",
+            "    sum += v[i];",
+            "  return sum;",
+            "}"
+          ]
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "output": true,
+          "code": [
+            "warning: variable 'sum' is",
+            "  uninitialized when used here",
+            "warning: comparison of integers of",
+            "  different signs"
+          ],
+          "caption": "clang++ -Wall -Wextra"
+        }
+      ]
+    },
+    {
+      "title": "UBSan",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`-fsanitize=undefined` puts a check before each risky operation:"
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "ub.cpp:3: runtime error:",
+            "  signed integer overflow:",
+            "  2147483647 + 1 cannot be",
+            "  represented in type 'int'",
+            "ub.cpp:3: runtime error:",
+            "  index 4 out of bounds for",
+            "  type 'int[4]' "
+          ],
+          "caption": "Real output, lines wrapped"
+        }
+      ]
+    },
+    {
+      "title": "AddressSanitizer",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`-fsanitize=address` finds use after free, overflows and double frees:"
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "ERROR: AddressSanitizer:",
+            "  heap-use-after-free",
+            "READ of size 4 at 0x602000000010",
+            "  #0 main use.cpp:5",
+            "freed by thread T0 here:",
+            "  #1 main use.cpp:4"
+          ],
+          "caption": "Shortened, typical report"
+        }
+      ]
+    },
+    {
+      "title": "How it does it",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "For every 8 bytes of memory it keeps one byte of notes: may this be touched?"
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "*p",
+                "icon": "code",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Notes",
+                "icon": "table",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "ok ok ok"
+              },
+              {
+                "id": "m",
+                "label": "Heap",
+                "icon": "memory",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "your int"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Before every access, a look at the notes.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "s",
+                    "label": "may I?"
+                  }
+                ]
+              },
+              {
+                "note": "All fine.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "m",
+                    "label": "yes",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "delete doesn’t hand the memory back at once. It marks it as poisoned.",
+                "set": {
+                  "s": "ok XX ok",
+                  "m": "freed"
+                },
+                "mark": [
+                  "s"
+                ]
+              },
+              {
+                "note": "The next access stops the program, with a report.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "s",
+                    "label": "may I?",
+                    "color": "red",
+                    "lost": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What they cost",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Tool",
+            "Slower by about",
+            "Finds"
+          ],
+          "rows": [
+            [
+              "UBSan",
+              "1.2×",
+              "overflow, bad casts, bounds"
+            ],
+            [
+              "AddressSanitizer",
+              "2×",
+              "bad memory access, leaks on Linux"
+            ],
+            [
+              "ThreadSanitizer",
+              "5 to 15×",
+              "data races"
+            ],
+            [
+              "Valgrind",
+              "20×",
+              "much of this, without recompiling"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A good habit",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "clang++ -g -O1 -Wall -Wextra \\",
+            "  -fsanitize=address,undefined \\",
+            "  test.cpp && ./a.out"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Address and thread sanitizer can’t be combined. Use two builds."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.sanitizer-limit",
+            "type": "choice",
+            "prompt": "ASan and UBSan are silent on all your tests. Is the program free of undefined behaviour?",
+            "options": [
+              "Yes",
+              "No. Only the paths that ran were checked",
+              "Only if you used -O2"
+            ],
+            "answer": "B",
+            "explain": "Code that no test reaches is not checked. That is why people combine them with **fuzzing**, which invents inputs until something breaks."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Turn on warnings: `-Wall -Wextra`. They are free.",
+    "**AddressSanitizer** finds bad memory access, **UBSan** other undefined behaviour.",
+    "They see only what runs. So run your tests with them."
+  ]
+}

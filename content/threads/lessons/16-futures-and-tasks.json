@@ -1,0 +1,375 @@
+{
+  "id": "threads.futures",
+  "title": "Futures and tasks",
+  "minutes": 4,
+  "needs": [
+    "threads.pools"
+  ],
+  "cards": [
+    {
+      "title": "A cloakroom ticket",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You hand in your coat and get a ticket. Later you exchange the ticket for the coat."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A **future** is the ticket. You get it at once, the value comes later."
+        }
+      ]
+    },
+    {
+      "title": "In code",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "auto f = std::async(download, url);",
+            "draw_screen();        // meanwhile",
+            "auto text = f.get();  // may wait"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "No mutex, no condition variable. They are inside."
+        }
+      ]
+    },
+    {
+      "title": "Two ends",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The one who will deliver holds the **promise**, the one who waits the **future**."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "m",
+                "label": "main",
+                "icon": "person"
+              },
+              {
+                "id": "w",
+                "label": "worker",
+                "icon": "gear",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "main starts the work and gets a future at once.",
+                "move": [
+                  {
+                    "from": "m",
+                    "to": "w",
+                    "label": "start"
+                  }
+                ]
+              },
+              {
+                "note": "Both carry on.",
+                "move": [
+                  {
+                    "from": "m",
+                    "to": "m",
+                    "label": "draws"
+                  },
+                  {
+                    "from": "w",
+                    "to": "w",
+                    "label": "loads"
+                  }
+                ]
+              },
+              {
+                "note": "main asks for the value. It isn’t there, so main sleeps.",
+                "move": [
+                  {
+                    "from": "m",
+                    "to": "m",
+                    "label": "get()"
+                  }
+                ]
+              },
+              {
+                "note": "The worker keeps its promise. main wakes up.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "m",
+                    "label": "value",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "If the worker had thrown an exception, get() would throw it here."
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fork and join",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Add up 8 numbers."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "r",
+                "label": "all 8",
+                "icon": "code",
+                "at": [
+                  1.5,
+                  0
+                ],
+                "text": "?"
+              },
+              {
+                "id": "a",
+                "label": "first 4",
+                "color": "green",
+                "at": [
+                  0.75,
+                  1
+                ],
+                "text": "?",
+                "hidden": true
+              },
+              {
+                "id": "b",
+                "label": "last 4",
+                "color": "red",
+                "at": [
+                  2.25,
+                  1
+                ],
+                "text": "?",
+                "hidden": true
+              },
+              {
+                "id": "a1",
+                "label": "3 1",
+                "color": "green",
+                "at": [
+                  0,
+                  2
+                ],
+                "hidden": true
+              },
+              {
+                "id": "a2",
+                "label": "4 1",
+                "color": "green",
+                "at": [
+                  1,
+                  2
+                ],
+                "hidden": true
+              },
+              {
+                "id": "b1",
+                "label": "5 9",
+                "color": "red",
+                "at": [
+                  2,
+                  2
+                ],
+                "hidden": true
+              },
+              {
+                "id": "b2",
+                "label": "2 6",
+                "color": "red",
+                "at": [
+                  3,
+                  2
+                ],
+                "hidden": true
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Fork: one half goes to another thread.",
+                "show": [
+                  "a",
+                  "b"
+                ],
+                "link": [
+                  [
+                    "r",
+                    "a"
+                  ],
+                  [
+                    "r",
+                    "b"
+                  ]
+                ]
+              },
+              {
+                "note": "Each half splits again.",
+                "show": [
+                  "a1",
+                  "a2",
+                  "b1",
+                  "b2"
+                ],
+                "link": [
+                  [
+                    "a",
+                    "a1"
+                  ],
+                  [
+                    "a",
+                    "a2"
+                  ],
+                  [
+                    "b",
+                    "b1"
+                  ],
+                  [
+                    "b",
+                    "b2"
+                  ]
+                ]
+              },
+              {
+                "note": "The smallest parts are simply added.",
+                "set": {
+                  "a1": "= 4",
+                  "a2": "= 5",
+                  "b1": "= 14",
+                  "b2": "= 8"
+                }
+              },
+              {
+                "note": "Join: wait for both halves, then combine.",
+                "move": [
+                  {
+                    "from": "a1",
+                    "to": "a",
+                    "label": "4",
+                    "color": "green"
+                  },
+                  {
+                    "from": "a2",
+                    "to": "a",
+                    "label": "5",
+                    "color": "green"
+                  },
+                  {
+                    "from": "b1",
+                    "to": "b",
+                    "label": "14",
+                    "color": "red"
+                  },
+                  {
+                    "from": "b2",
+                    "to": "b",
+                    "label": "8",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "a": "9",
+                  "b": "22"
+                }
+              },
+              {
+                "note": "31. With enough cores, this took 3 steps instead of 7.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "9",
+                    "color": "green"
+                  },
+                  {
+                    "from": "b",
+                    "to": "r",
+                    "label": "22",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "r": "31"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Where to stop",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Forking costs something. Splitting down to two numbers would be slower than adding them all up."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Below a few thousand elements, just do it in one go. This limit is called the **grain size**."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.future-order",
+            "type": "choice",
+            "prompt": "`auto f = async(a); auto g = async(b); x = f.get(); y = g.get();` a takes 3 s, b takes 2 s. Two cores are free. How long in all?",
+            "options": [
+              "2 s",
+              "3 s",
+              "5 s"
+            ],
+            "answer": "B",
+            "explain": "Both run at the same time. After 3 s, f is ready, and g has been ready for a second."
+          }
+        }
+      ]
+    },
+    {
+      "title": "The trap",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "x = async(launch::async, a).get();",
+            "y = async(launch::async, b).get();"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This takes 5 seconds. Each line starts a job and waits for it at once. Start everything first, then wait."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **future** stands for a value that isn’t there yet. Asking for it waits until it is.",
+    "**Fork and join**: split the work, do the parts side by side, put the results together.",
+    "Stop splitting when the parts get small."
+  ]
+}

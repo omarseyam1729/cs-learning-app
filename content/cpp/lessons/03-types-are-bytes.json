@@ -1,0 +1,217 @@
+{
+  "id": "cpp.types",
+  "title": "Types are bytes",
+  "minutes": 5,
+  "needs": [
+    "cpp.build"
+  ],
+  "cards": [
+    {
+      "title": "How big?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Type",
+            "Bytes"
+          ],
+          "rows": [
+            [
+              "`char`, `bool`",
+              "1"
+            ],
+            [
+              "`short`",
+              "2"
+            ],
+            [
+              "`int`, `float`",
+              "4"
+            ],
+            [
+              "`long`, `double`, any pointer",
+              "8"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "On 64-bit macOS and Linux. On Windows, `long` has 4."
+        }
+      ]
+    },
+    {
+      "title": "The same four bytes",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`3f 80 00 00`: what is it?"
+        },
+        {
+          "type": "table",
+          "wait": true,
+          "head": [
+            "Read as",
+            "Value"
+          ],
+          "rows": [
+            [
+              "int",
+              "1,065,353,216"
+            ],
+            [
+              "float",
+              "1.0"
+            ],
+            [
+              "four chars",
+              "not much"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The bytes don’t know. Only the **type** in your source code does."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.struct-size",
+            "type": "number",
+            "prompt": "`struct S { char a; double b; char c; int d; };` How many bytes does it take?",
+            "answer": 24,
+            "explain": "1 + 8 + 1 + 4 = 14 bytes of data, and 10 bytes of padding. The next card shows where.",
+            "unit": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Where the gaps are",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Member",
+            "Starts at",
+            "Then"
+          ],
+          "rows": [
+            [
+              "`char a`",
+              "0",
+              "7 bytes empty"
+            ],
+            [
+              "`double b`",
+              "8",
+              ""
+            ],
+            [
+              "`char c`",
+              "16",
+              "3 bytes empty"
+            ],
+            [
+              "`int d`",
+              "20",
+              ""
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A double must start at a multiple of 8, an int at a multiple of 4."
+        }
+      ]
+    },
+    {
+      "title": "Sorted by size",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "struct T {",
+            "  double b;",
+            "  int d;",
+            "  char a, c;",
+            "};"
+          ]
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "As written",
+              "value": 24,
+              "display": "24 bytes",
+              "color": "red"
+            },
+            {
+              "label": "Large members first",
+              "value": 16,
+              "display": "16 bytes",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "With a million of them, that is 8 MB less to load through the cache."
+        }
+      ]
+    },
+    {
+      "title": "Why align at all?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The CPU reads whole cache lines. A value that lies across two of them needs two reads."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "And an **atomic** write across two lines isn’t atomic any more."
+        }
+      ]
+    },
+    {
+      "title": "Looking at raw bytes",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "int x = 1000;",
+            "auto* p = reinterpret_cast<",
+            "            unsigned char*>(&x);",
+            "// p[0] … p[3]:  e8 03 00 00"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The lowest byte comes first: little endian. Reading through `char*` is always allowed."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "Reading an int through a `float*` is **not** allowed: it is undefined behaviour (“strict aliasing”). The compiler assumes that an `int*` and a `float*` never point to the same place, and optimises accordingly.",
+            "",
+            "The right way to look at a float’s bits is `std::bit_cast<unsigned>(f)` in C++20, or `std::memcpy` before that. Both compile to a single instruction."
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A type says how many bytes, and how to read them.",
+    "Values are **aligned**: an 8-byte double starts at a multiple of 8.",
+    "So structs get **padding**. Put the large members first to save space."
+  ]
+}

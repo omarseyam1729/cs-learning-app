@@ -1,0 +1,245 @@
+{
+  "id": "arch.storage",
+  "title": "Disks and SSDs",
+  "minutes": 4,
+  "needs": [
+    "arch.io"
+  ],
+  "cards": [
+    {
+      "title": "A hard disk",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Spinning plates, and an arm with a magnetic head that floats just above."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Seek",
+              "note": "Move the arm to the right track: 5 to 10 ms",
+              "color": "amber"
+            },
+            {
+              "label": "Rotate",
+              "note": "Wait for the spot to come round",
+              "color": "amber"
+            },
+            {
+              "label": "Transfer",
+              "note": "Read it: the quick part",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.rotation",
+            "type": "number",
+            "prompt": "A disk turns 7,200 times a minute. On average you wait half a turn. How many milliseconds is that?",
+            "answer": 4.2,
+            "explain": "7,200 per minute is 120 per second, so one turn takes 8.3 ms. Half of that is about 4.2 ms.",
+            "unit": "ms",
+            "tolerance": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "title": "So order matters",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "About 100 random reads per second, or 200 MB per second in a row."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With 4 KB reads, that is **500 times** more data in order than at random."
+        }
+      ]
+    },
+    {
+      "title": "An SSD",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Charges trapped in flash cells. No arm, nothing spins. A random read takes about 0.1 ms."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "And it can work on many reads at once."
+        }
+      ]
+    },
+    {
+      "title": "The catch: no overwriting",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You can write a page of some KB, but only erase a block of many pages."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "o",
+                "label": "Block 1",
+                "icon": "box",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": [
+                  "A  B",
+                  "C  D"
+                ]
+              },
+              {
+                "id": "s",
+                "label": "SSD controller",
+                "icon": "chip",
+                "color": "red",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "n",
+                "label": "Block 2",
+                "icon": "box",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": [
+                  "–  –",
+                  "–  –"
+                ]
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "You want to change A. The cell can’t be overwritten.",
+                "mark": [
+                  "o"
+                ]
+              },
+              {
+                "note": "The new A is written to an empty page. The old one is marked as dead.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "n",
+                    "label": "new A"
+                  }
+                ],
+                "set": {
+                  "o": [
+                    "x  B",
+                    "C  D"
+                  ],
+                  "n": [
+                    "A2  –",
+                    "–  –"
+                  ]
+                }
+              },
+              {
+                "note": "Later, the living pages are moved out of the old block.",
+                "move": [
+                  {
+                    "from": "o",
+                    "to": "n",
+                    "label": "B, C, D",
+                    "color": "blue"
+                  }
+                ],
+                "set": {
+                  "n": [
+                    "A2  B",
+                    "C  D"
+                  ]
+                }
+              },
+              {
+                "note": "Now the whole block can be erased and used again.",
+                "set": {
+                  "o": [
+                    "–  –",
+                    "–  –"
+                  ]
+                },
+                "mark": [
+                  "o"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Wearing out",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A cell survives some thousands of erasures."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**Wear levelling** spreads the writes, so that no block dies early. Your file moves around inside the drive without your noticing."
+        }
+      ]
+    },
+    {
+      "title": "The numbers",
+      "blocks": [
+        {
+          "type": "bars",
+          "log": true,
+          "rows": [
+            {
+              "label": "Hard disk, random read",
+              "value": 10000,
+              "display": "about 10 ms",
+              "color": "red"
+            },
+            {
+              "label": "SSD",
+              "value": 100,
+              "display": "about 0.1 ms",
+              "color": "amber"
+            },
+            {
+              "label": "RAM",
+              "value": 0.1,
+              "display": "about 0.0001 ms",
+              "color": "green"
+            }
+          ],
+          "caption": "Each step is a factor of 100 to 1,000."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A hard disk has to move an arm and wait for the platter. That takes milliseconds.",
+    "An SSD has no moving parts, but it can only erase large blocks.",
+    "Each block wears out, so the SSD spreads writes over all of them."
+  ]
+}

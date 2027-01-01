@@ -1,0 +1,347 @@
+{
+  "id": "arch.adder",
+  "title": "From gates to an adder",
+  "minutes": 4,
+  "needs": [
+    "arch.gates"
+  ],
+  "cards": [
+    {
+      "title": "Adding two bits",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "0 + 0 = 00",
+            "0 + 1 = 01",
+            "1 + 0 = 01",
+            "1 + 1 = 10"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Look at the right digit: it is XOR. Look at the left one: it is AND."
+        }
+      ]
+    },
+    {
+      "title": "The half adder",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two gates, and the circuit can add."
+        },
+        {
+          "type": "sim",
+          "sim": "logic",
+          "config": {
+            "inputs": [
+              "A",
+              "B"
+            ],
+            "gates": [
+              {
+                "id": "s",
+                "op": "xor",
+                "in": [
+                  "A",
+                  "B"
+                ]
+              },
+              {
+                "id": "c",
+                "op": "and",
+                "in": [
+                  "A",
+                  "B"
+                ]
+              }
+            ],
+            "outputs": {
+              "Sum": "s",
+              "Carry": "c"
+            },
+            "on": [
+              "A",
+              "B"
+            ],
+            "table": true
+          }
+        }
+      ]
+    },
+    {
+      "title": "It needs a third input",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "When you add by hand, a carry comes in from the right. So each column adds **three** bits."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Two half adders and an OR gate do it. That is a **full adder**."
+        }
+      ]
+    },
+    {
+      "title": "The full adder",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "logic",
+          "config": {
+            "inputs": [
+              "A",
+              "B",
+              "C"
+            ],
+            "gates": [
+              {
+                "id": "x",
+                "op": "xor",
+                "in": [
+                  "A",
+                  "B"
+                ],
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "a",
+                "op": "and",
+                "in": [
+                  "A",
+                  "B"
+                ],
+                "at": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": "s",
+                "op": "xor",
+                "in": [
+                  "x",
+                  "C"
+                ],
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "op": "and",
+                "in": [
+                  "x",
+                  "C"
+                ],
+                "at": [
+                  2,
+                  1
+                ]
+              },
+              {
+                "id": "o",
+                "op": "or",
+                "in": [
+                  "b",
+                  "a"
+                ]
+              }
+            ],
+            "outputs": {
+              "Sum": "s",
+              "Carry": "o"
+            },
+            "on": [
+              "A",
+              "C"
+            ],
+            "table": true
+          }
+        }
+      ]
+    },
+    {
+      "title": "Chain them",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Four full adders add two 4-bit numbers. Each passes its carry to the next."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a3",
+                "label": "8s",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "1 + 0"
+              },
+              {
+                "id": "a2",
+                "label": "4s",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "1 + 0"
+              },
+              {
+                "id": "a1",
+                "label": "2s",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "1 + 0"
+              },
+              {
+                "id": "a0",
+                "label": "1s",
+                "at": [
+                  3,
+                  0
+                ],
+                "text": "1 + 1"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "15 + 1. The rightmost column gives 0, carry 1.",
+                "move": [
+                  {
+                    "from": "a0",
+                    "to": "a1",
+                    "label": "1",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "a0": [
+                    "1 + 1",
+                    "= 0"
+                  ]
+                },
+                "mark": [
+                  "a0"
+                ]
+              },
+              {
+                "note": "The next column had to wait for that carry.",
+                "move": [
+                  {
+                    "from": "a1",
+                    "to": "a2",
+                    "label": "1",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "a1": [
+                    "1 + 0 + 1",
+                    "= 0"
+                  ]
+                },
+                "mark": [
+                  "a1"
+                ]
+              },
+              {
+                "note": "And the next one.",
+                "move": [
+                  {
+                    "from": "a2",
+                    "to": "a3",
+                    "label": "1",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "a2": [
+                    "1 + 0 + 1",
+                    "= 0"
+                  ]
+                },
+                "mark": [
+                  "a2"
+                ]
+              },
+              {
+                "note": "Only now is the last one right. The carry has rippled through.",
+                "set": {
+                  "a3": [
+                    "1 + 0 + 1",
+                    "= 0"
+                  ]
+                },
+                "mark": [
+                  "a3"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Don’t wait for the carry",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "With 64 bits, rippling takes 64 times as long."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**Carry lookahead** uses extra gates to work out several carries at once, directly from the inputs."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "For each column there are two easy questions:",
+            "",
+            "- Does it **generate** a carry by itself? (A AND B)",
+            "- Would it **pass one on**? (A XOR B)",
+            "",
+            "The carry into column 2 is then g1 OR (p1 AND g0) OR (p1 AND p0 AND c0). It looks long, but it is only two gates deep. Real adders do this in groups, so the delay grows with the logarithm of the width."
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.ripple",
+            "type": "number",
+            "prompt": "One full adder takes 2 gate delays to pass on its carry. How many delays before the last carry of a 32-bit ripple adder is right?",
+            "answer": 64,
+            "explain": "32 adders in a row, 2 delays each. This is why wide adders use lookahead.",
+            "unit": "gate delays"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "XOR gives the sum of two bits, AND gives the carry. Together they are a **half adder**.",
+    "A **full adder** also takes a carry in. Chain 64 of them to add 64-bit numbers.",
+    "The carry has to ripple through the chain. **Carry lookahead** works it out in parallel."
+  ]
+}

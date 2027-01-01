@@ -1,0 +1,168 @@
+{
+  "id": "threads.speedup",
+  "title": "How much faster?",
+  "minutes": 4,
+  "needs": [
+    "threads.concurrency"
+  ],
+  "cards": [
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.amdahl",
+            "type": "choice",
+            "prompt": "90% of a program can run in parallel. How much faster can it get, with endless cores?",
+            "options": [
+              "About 2 times",
+              "10 times",
+              "90 times"
+            ],
+            "answer": "B",
+            "explain": "The other 10% still takes as long as ever. So the total can never fall below a tenth."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Amdahl’s law",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Find out how many cores it takes to get half of the limit."
+        },
+        {
+          "type": "sim",
+          "sim": "speedup",
+          "config": {
+            "law": "amdahl",
+            "parallel": 90,
+            "cores": 8
+          }
+        }
+      ]
+    },
+    {
+      "title": "What holds it back",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Reading the input, putting the results together, waiting for a lock: all of that happens one at a time."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "At 64 cores, even 1% of it costs you more than a third of the speed."
+        }
+      ]
+    },
+    {
+      "title": "Gustafson’s answer",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "With a faster computer, you don’t do the same thing in less time. You do more."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A weather model on 64 cores doesn’t finish 64 times sooner. It uses a finer grid."
+        }
+      ]
+    },
+    {
+      "title": "The same slider, bigger work",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Here the parallel part grows with the cores."
+        },
+        {
+          "type": "sim",
+          "sim": "speedup",
+          "config": {
+            "law": "gustafson",
+            "parallel": 90,
+            "cores": 8
+          }
+        }
+      ]
+    },
+    {
+      "title": "A real one",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Adding up 200 million numbers on an M4 Pro with 10 fast cores:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "1 thread",
+              "value": 131,
+              "display": "131 ms",
+              "color": "red"
+            },
+            {
+              "label": "2 threads",
+              "value": 67,
+              "display": "67 ms · 1.9×",
+              "color": "amber"
+            },
+            {
+              "label": "4 threads",
+              "value": 36,
+              "display": "36 ms · 3.7×",
+              "color": "blue"
+            },
+            {
+              "label": "8 threads",
+              "value": 18,
+              "display": "18 ms · 7.1×",
+              "color": "green"
+            },
+            {
+              "label": "10 threads",
+              "value": 15,
+              "display": "15 ms · 8.7×",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Measure honestly",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Start from the best single thread",
+              "note": "Not from your parallel code with one thread",
+              "color": "blue"
+            },
+            {
+              "label": "Run it several times",
+              "note": "Other programs and a warm phone disturb",
+              "color": "blue"
+            },
+            {
+              "label": "Vary the size",
+              "note": "Small jobs may get slower with threads",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Amdahl**: the part that can’t be split limits the speedup, however many cores you add.",
+    "**Gustafson**: with more cores, people solve bigger problems, and then the limit matters less.",
+    "Measure with one thread first, and compare against the best single-threaded version."
+  ]
+}

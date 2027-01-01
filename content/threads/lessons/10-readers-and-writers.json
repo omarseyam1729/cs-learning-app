@@ -1,0 +1,255 @@
+{
+  "id": "threads.readers-writers",
+  "title": "Readers and writers",
+  "minutes": 4,
+  "needs": [
+    "threads.rwlocks"
+  ],
+  "cards": [
+    {
+      "title": "The puzzle",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A timetable that many people read, and a few change."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Any number of readers at once. A writer only alone. Now: a reader is inside, a writer waits, and another reader arrives. Who goes first?"
+        }
+      ]
+    },
+    {
+      "title": "Solution 1: readers first",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If anybody is reading, let other readers in."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Good",
+              "note": "most reading at the same time",
+              "color": "green"
+            },
+            {
+              "label": "Bad",
+              "note": "writers may wait for ever",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Solution 2: writers first",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "As soon as a writer waits, new readers have to queue behind it."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Good",
+              "note": "changes appear quickly",
+              "color": "green"
+            },
+            {
+              "label": "Bad",
+              "note": "with many writers, readers may starve",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Or strictly in turn",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Everyone joins one queue. Readers that stand next to each other go in together."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nobody starves. This is what most libraries do, more or less."
+        }
+      ]
+    },
+    {
+      "title": "Solution 3: don’t wait at all",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The writer never touches what others are reading."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "r",
+                "label": "Readers",
+                "icon": "person",
+                "color": "green",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "read v1"
+              },
+              {
+                "id": "p",
+                "label": "Pointer",
+                "icon": "key",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "to v1"
+              },
+              {
+                "id": "w",
+                "label": "Writer",
+                "icon": "person",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "v1",
+                "label": "Version 1",
+                "icon": "file",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "bus 9:00"
+              },
+              {
+                "id": "v2",
+                "label": "Version 2",
+                "icon": "file",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "bus 9:00",
+                "hidden": true
+              }
+            ],
+            "links": [
+              [
+                "p",
+                "v1"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The writer makes a copy and changes that.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "v2",
+                    "label": "copy",
+                    "color": "red"
+                  }
+                ],
+                "show": [
+                  "v2"
+                ],
+                "set": {
+                  "v2": "bus 9:15"
+                }
+              },
+              {
+                "note": "In one atomic step, the pointer moves to the new version.",
+                "unlink": [
+                  [
+                    "p",
+                    "v1"
+                  ]
+                ],
+                "link": [
+                  [
+                    "p",
+                    "v2"
+                  ]
+                ],
+                "set": {
+                  "p": "to v2"
+                },
+                "mark": [
+                  "p"
+                ]
+              },
+              {
+                "note": "New readers see version 2. Old readers finish with version 1.",
+                "set": {
+                  "r": "some v1, some v2"
+                }
+              },
+              {
+                "note": "When the last old reader is gone, version 1 is thrown away.",
+                "hide": [
+                  "v1"
+                ],
+                "set": {
+                  "r": "read v2"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "It is everywhere",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The Linux kernel calls it **RCU**: read, copy, update. Databases call theirs **MVCC**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The hard part is knowing when the last old reader has left."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.rcu-price",
+            "type": "choice",
+            "prompt": "What do readers give up with the copying solution?",
+            "options": [
+              "Nothing at all",
+              "They may see data that is slightly out of date",
+              "They must wait for the writer"
+            ],
+            "answer": "B",
+            "explain": "A reader that started before the switch goes on with the old version. For a timetable, that is fine."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Readers may share, writers must be alone. The hard part is who waits when both want in.",
+    "Favour readers, and writers may starve. Favour writers, and readers may.",
+    "A third way: readers never wait, because writers make a **new copy**."
+  ]
+}

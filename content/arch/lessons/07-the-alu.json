@@ -1,0 +1,195 @@
+{
+  "id": "arch.alu",
+  "title": "The ALU",
+  "minutes": 4,
+  "needs": [
+    "arch.adder",
+    "arch.signed"
+  ],
+  "cards": [
+    {
+      "title": "One box, many operations",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The **arithmetic logic unit** takes two numbers and an instruction: add, subtract, AND, OR."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It computes them all at the same time, and a **multiplexer** picks the one you asked for."
+        }
+      ]
+    },
+    {
+      "title": "A selector made of gates",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A multiplexer lets the third input choose between the first two."
+        },
+        {
+          "type": "sim",
+          "sim": "logic",
+          "config": {
+            "inputs": [
+              "A",
+              "B",
+              "pick"
+            ],
+            "gates": [
+              {
+                "id": "m",
+                "op": "mux",
+                "in": [
+                  "A",
+                  "B",
+                  "pick"
+                ]
+              }
+            ],
+            "outputs": {
+              "out": "m"
+            },
+            "on": [
+              "A"
+            ],
+            "table": true
+          }
+        }
+      ]
+    },
+    {
+      "title": "Subtraction for free",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "a − b is the same as a + (−b). And −b is: flip the bits, add one."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So a row of XOR gates flips b, and the “add one” goes in as the first carry. The adder does the rest."
+        }
+      ]
+    },
+    {
+      "title": "A one-bit ALU",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Turn on “sub”. It flips B on its way in."
+        },
+        {
+          "type": "sim",
+          "sim": "logic",
+          "config": {
+            "inputs": [
+              "A",
+              "B",
+              "sub"
+            ],
+            "gates": [
+              {
+                "id": "x",
+                "op": "xor",
+                "in": [
+                  "B",
+                  "sub"
+                ]
+              },
+              {
+                "id": "s",
+                "op": "xor",
+                "in": [
+                  "A",
+                  "x"
+                ]
+              }
+            ],
+            "outputs": {
+              "result": "s"
+            },
+            "on": [
+              "A",
+              "B"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Flags",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Next to the result, the ALU reports four bits."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Zero",
+              "note": "the result is 0",
+              "color": "red"
+            },
+            {
+              "label": "Negative",
+              "note": "the top bit is 1",
+              "color": "red"
+            },
+            {
+              "label": "Carry",
+              "note": "unsigned didn’t fit",
+              "color": "red"
+            },
+            {
+              "label": "Overflow",
+              "note": "signed didn’t fit",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How comparing works",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`if (a == b)`: the CPU subtracts, throws the result away, and looks at the zero flag."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A branch instruction then reads the flag."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.less-than",
+            "type": "choice",
+            "prompt": "The CPU works out a − b for two unsigned numbers. Which flag says that a is smaller than b?",
+            "options": [
+              "Zero",
+              "Carry (or borrow)",
+              "None, it needs another instruction"
+            ],
+            "answer": "B",
+            "explain": "If a is smaller, the subtraction has to borrow. x86 sets the carry flag for that, ARM clears it. Either way it is that flag."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The **ALU** does all the arithmetic and logic. A few control bits choose the operation.",
+    "To subtract, it flips the second number and adds one. No second circuit is needed.",
+    "It also reports **flags**: zero, negative, carry, overflow."
+  ]
+}

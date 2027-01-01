@@ -1,0 +1,185 @@
+{
+  "id": "os.chip-gifts",
+  "title": "Five gifts from the chip",
+  "minutes": 4,
+  "needs": [
+    "os.kernel"
+  ],
+  "cards": [
+    {
+      "title": "The CPU must help",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You can’t build an operating system on a processor that only computes."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It needs five extra things. Every serious processor has all five."
+        }
+      ]
+    },
+    {
+      "title": "The five",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Modes",
+              "note": "Code that may do everything, and code that may not",
+              "color": "red"
+            },
+            {
+              "label": "Traps",
+              "note": "One forced way in, landing where the kernel chose",
+              "color": "red"
+            },
+            {
+              "label": "A timer",
+              "note": "Gets the CPU back from a program that won’t give it",
+              "color": "red"
+            },
+            {
+              "label": "The MMU",
+              "note": "Translates and checks every memory access",
+              "color": "red"
+            },
+            {
+              "label": "Atomic instructions",
+              "note": "Locks that work between cores",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.no-timer-chip",
+            "type": "choice",
+            "prompt": "Take one gift away: the chip has no timer. What breaks?",
+            "options": [
+              "System calls",
+              "Keeping processes apart",
+              "Sharing the CPU with a program that never stops"
+            ],
+            "answer": "C",
+            "explain": "Without the timer there is no sharing, only politeness. The kernel gets control back only when the program asks for something."
+          }
+        }
+      ]
+    },
+    {
+      "title": "What a core does",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A core has a few dozen **registers**, tiny slots for the numbers it is working on."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Program counter",
+              "note": "address of the next instruction",
+              "color": "red"
+            },
+            {
+              "label": "Stack pointer",
+              "note": "top of the stack",
+              "color": "red"
+            },
+            {
+              "label": "Status",
+              "note": "includes the current mode",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Fetch the instruction, do it, move on. That is all it ever does."
+        }
+      ]
+    },
+    {
+      "title": "Two sets of registers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Programs use the general ones freely."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The **system registers** work only in kernel mode. They hold the address of the page table, and where to jump on a trap."
+        }
+      ]
+    },
+    {
+      "title": "The ladder of power",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Who",
+            "x86",
+            "ARM"
+          ],
+          "rows": [
+            [
+              "Your programs",
+              "Ring 3",
+              "EL0"
+            ],
+            [
+              "The kernel",
+              "Ring 0",
+              "EL1"
+            ],
+            [
+              "The hypervisor",
+              "VMX root",
+              "EL2"
+            ],
+            [
+              "Firmware",
+              "SMM",
+              "EL3"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Same roles, different names. x86 counts downwards, ARM upwards."
+        }
+      ]
+    },
+    {
+      "title": "“hi” in registers",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "depth",
+          "md": [
+            "Which call, three arguments, and where to return: five registers.",
+            "",
+            "The whole request fits. Nothing has to be written to memory to ask."
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An operating system needs five things from the CPU: modes, traps, a timer, the MMU, atomic instructions.",
+    "A program can use the general registers. Only the kernel can touch the **system registers**.",
+    "x86 calls its modes rings. ARM calls them exception levels."
+  ]
+}

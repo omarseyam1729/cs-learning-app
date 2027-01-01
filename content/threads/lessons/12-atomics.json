@@ -1,0 +1,183 @@
+{
+  "id": "threads.atomics",
+  "title": "Atomics",
+  "minutes": 5,
+  "needs": [
+    "threads.races"
+  ],
+  "cards": [
+    {
+      "title": "One step that can’t be split",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The three steps of `counter++` can also be a single instruction."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The core keeps the cache line to itself until it is done. Nobody can slip in."
+        }
+      ]
+    },
+    {
+      "title": "The race is gone",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Try every ordering."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "atomic_add counter, 1"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "atomic_add counter, 1"
+                ]
+              }
+            ],
+            "shared": {
+              "counter": 7
+            },
+            "expect": "counter == 9"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Compare and swap",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "If x is still *old*, make it *new*. Tell me whether it worked."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "All in one step. It is called **CAS**, and it is the most important instruction in this whole module."
+        }
+      ]
+    },
+    {
+      "title": "Any change you like",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "There is no atomic “multiply by 3”. But with CAS you can make one:"
+        },
+        {
+          "type": "code",
+          "code": [
+            "int old = x.load();",
+            "while (!x.compare_exchange_weak(",
+            "           old, old * 3)) {",
+            "  // old now holds the newer value",
+            "}"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Read, compute, try. If someone was faster, do it again."
+        }
+      ]
+    },
+    {
+      "title": "A lock from nothing but CAS",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "0 is free, 1 is taken. This is a **spinlock**."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "again:",
+                  "cas r1, busy, 0, 1",
+                  "beq r1, 0, again",
+                  "atomic_add done, 1",
+                  "store busy, 0"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "again:",
+                  "cas r1, busy, 0, 1",
+                  "beq r1, 0, again",
+                  "atomic_add done, 1",
+                  "store busy, 0"
+                ]
+              }
+            ],
+            "shared": {
+              "busy": 0,
+              "done": 0
+            },
+            "expect": "done == 2"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Spin or sleep?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Spinlock",
+            "md": "Keeps trying and burns CPU. Good if the lock is held for some nanoseconds."
+          },
+          "right": {
+            "title": "Mutex",
+            "md": "Tries briefly, then sleeps. Good in every other case."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If the holder loses its core, all spinners wait for nothing. In an ordinary program, use a mutex."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.two-atomics",
+            "type": "choice",
+            "prompt": "`a` and `b` are both atomic. A thread runs `a++; b++;`. Can another thread ever see a and b different?",
+            "options": [
+              "No, both are atomic",
+              "Yes, between the two",
+              "Only on ARM"
+            ],
+            "answer": "B",
+            "explain": "Each increment is one step, but the pair is two. To keep them in agreement you need a lock, or one atomic that holds both."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An **atomic** operation happens all at once. Nobody can see it half done.",
+    "**Compare and swap**: change x to new, but only if it is still old.",
+    "With a loop around it, compare-and-swap can build every other atomic operation."
+  ]
+}

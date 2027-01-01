@@ -1,0 +1,266 @@
+{
+  "id": "os.devices",
+  "title": "Talking to devices",
+  "minutes": 4,
+  "needs": [
+    "os.kernel"
+  ],
+  "cards": [
+    {
+      "title": "Magic addresses",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Not every physical address is RAM. Some are wired to devices."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Writing there doesn’t store anything. It tells the device what to do. This is **memory-mapped I/O**."
+        }
+      ],
+      "more": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "00100000-bfffffff  System RAM",
+            "  01000000-0233a327  Kernel code",
+            "fec00000-fec003ff  IOAPIC 0",
+            "4000080000-…       a disk"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Part of the address map of the machine behind these lessons. The disk’s controls are far above any RAM."
+        }
+      ]
+    },
+    {
+      "title": "The driver",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A **driver** is the code that knows what each of those addresses does, for one model of device."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "There are very many devices. That is why drivers make up most of the kernel."
+        }
+      ]
+    },
+    {
+      "title": "Reading from a disk",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Notice how little the CPU has to do."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "c",
+                "label": "CPU",
+                "icon": "chip",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "runs the driver"
+              },
+              {
+                "id": "d",
+                "label": "Drive",
+                "icon": "disk",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "idle"
+              },
+              {
+                "id": "m",
+                "label": "RAM",
+                "icon": "memory",
+                "color": "green",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "page cache"
+              }
+            ],
+            "links": [
+              [
+                "c",
+                "m"
+              ],
+              [
+                "d",
+                "m"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The driver says which blocks it wants, and where in RAM to put them.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "d",
+                    "label": "fetch blocks"
+                  }
+                ]
+              },
+              {
+                "note": "The CPU goes off to run another program.",
+                "set": {
+                  "c": "runs someone else",
+                  "d": "searching"
+                }
+              },
+              {
+                "note": "The drive writes the data into RAM by itself. This is DMA.",
+                "move": [
+                  {
+                    "from": "d",
+                    "to": "m",
+                    "label": "data",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "d": "copying"
+                }
+              },
+              {
+                "note": "Done. The drive rings the doorbell.",
+                "move": [
+                  {
+                    "from": "d",
+                    "to": "c",
+                    "label": "interrupt",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "c": "pauses",
+                  "d": "idle"
+                }
+              },
+              {
+                "note": "The kernel wakes the program that was waiting.",
+                "set": {
+                  "c": "runs the kernel"
+                },
+                "mark": [
+                  "c"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "DMA: let the device carry it",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Copying a gigabyte word by word would chain the CPU to the job."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With DMA, a 1 GB read caused only 1,952 interrupts. Each one announced about half a megabyte, already in place."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "DMA is also a hole in every wall so far, because a device doesn’t go through page tables. Modern machines add an **IOMMU**: a page table for devices. It stops a malicious gadget in a Thunderbolt port from reading what it likes."
+        }
+      ]
+    },
+    {
+      "title": "The doorbell",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An interrupt makes the CPU finish its current instruction, enter the kernel, and run that device’s **handler**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Whoever was running never knows."
+        }
+      ]
+    },
+    {
+      "title": "Two halves",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A handler holds up whatever it interrupted, so it must be quick."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Top half",
+              "note": "Say “got it”, make a note, leave",
+              "color": "blue"
+            },
+            {
+              "label": "Bottom half",
+              "note": "Do the real work a moment later",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.packet-cpu",
+            "type": "choice",
+            "prompt": "A packet arrives for your Node server. Whose CPU time is spent working out where it belongs?",
+            "options": [
+              "Node’s",
+              "That of a special network process",
+              "That of whoever happened to be running"
+            ],
+            "answer": "C",
+            "explain": "The interrupt borrows some core. The packet is walked up through IP and TCP and put in Node’s queue. Only then is Node woken."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Too many doorbells",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A fast network card could ring millions of times a second."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So Linux answers the first ring, turns the bell off, and keeps checking by hand until the queue is empty."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Devices answer at special memory addresses. A write there is a command.",
+    "With **DMA** the device copies data to RAM by itself, while the CPU does something else.",
+    "An **interrupt** is a doorbell: the CPU pauses what it runs and the kernel takes a look."
+  ]
+}

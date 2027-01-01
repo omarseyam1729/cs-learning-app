@@ -1,0 +1,267 @@
+{
+  "id": "threads.condvar",
+  "title": "Condition variables",
+  "minutes": 5,
+  "needs": [
+    "threads.mutex"
+  ],
+  "cards": [
+    {
+      "title": "Waiting for a fact",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A thread needs an item from a queue. The queue is empty."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It could look again and again, but that burns CPU. It wants to sleep until someone adds an item."
+        }
+      ]
+    },
+    {
+      "title": "wait and signal",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "wait(c, m)",
+              "note": "Let go of m, sleep, take m again",
+              "color": "amber"
+            },
+            {
+              "label": "signal(c)",
+              "note": "Wake one sleeper",
+              "color": "amber"
+            },
+            {
+              "label": "broadcast(c)",
+              "note": "Wake them all",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "In C++: `wait`, `notify_one`, `notify_all`."
+        }
+      ]
+    },
+    {
+      "title": "The pattern",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "lock(m);",
+            "while (queue.empty())",
+            "  wait(c, m);",
+            "item = queue.pop();",
+            "unlock(m);"
+          ],
+          "highlight": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Why `while`, and not `if`?"
+        }
+      ]
+    },
+    {
+      "title": "With “if”: can items reach −1?",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "lock m",
+                  "load r1, items",
+                  "bne r1, 0, go",
+                  "wait c, m",
+                  "go:",
+                  "atomic_add items, -1",
+                  "unlock m"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "lock m",
+                  "load r1, items",
+                  "bne r1, 0, go",
+                  "wait c, m",
+                  "go:",
+                  "atomic_add items, -1",
+                  "unlock m"
+                ]
+              },
+              {
+                "name": "P",
+                "code": [
+                  "lock m",
+                  "atomic_add items, 1",
+                  "broadcast c",
+                  "unlock m"
+                ]
+              }
+            ],
+            "shared": {
+              "items": 0
+            },
+            "locks": [
+              "m"
+            ],
+            "expect": "items == 0"
+          }
+        }
+      ]
+    },
+    {
+      "title": "What went wrong",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If one taker stays asleep, that is fine: there was only one item."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "But −1? Both were asleep, and both woke up. The first took the item. The second carried on without looking."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "Waking up means “look again”, not “it is true”."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "There is a second reason for the loop. The standard allows **spurious wake-ups**: a thread may return from wait though nobody signalled. It is rare, and it makes fast implementations possible."
+        }
+      ]
+    },
+    {
+      "title": "The lost wake-up",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Suppose the sleeper checks without holding the lock."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "Waiter",
+                "icon": "person"
+              },
+              {
+                "id": "s",
+                "label": "Signaller",
+                "icon": "person",
+                "color": "red"
+              }
+            ],
+            "steps": [
+              {
+                "note": "The waiter looks: the queue is empty.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "w",
+                    "label": "empty?"
+                  }
+                ]
+              },
+              {
+                "note": "Right now the other one adds an item and signals.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "s",
+                    "label": "add item",
+                    "color": "red"
+                  },
+                  {
+                    "from": "s",
+                    "to": "w",
+                    "label": "signal",
+                    "color": "red",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "Nobody was asleep yet, so the signal is gone."
+              },
+              {
+                "note": "Now the waiter goes to sleep. Possibly for ever.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "w",
+                    "label": "sleeps"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "That is why wait takes the mutex",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The check happens under the lock. And “let go and fall asleep” is **one** step."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "There is no gap left for a signal to fall into."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.signal-or-broadcast",
+            "type": "choice",
+            "prompt": "A thread adds five items to a queue at once. Ten threads are asleep. What should it call?",
+            "options": [
+              "signal once",
+              "broadcast",
+              "Nothing, they wake by themselves"
+            ],
+            "answer": "B",
+            "explain": "One signal wakes one thread, and four items would lie around. After a broadcast all ten look again, five find something and five go back to sleep."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **condition variable** lets a thread sleep until something may have become true.",
+    "`wait` lets go of the mutex while asleep, and takes it back before it returns.",
+    "Always check the condition in a **loop**: when you wake up, it may be false again."
+  ]
+}

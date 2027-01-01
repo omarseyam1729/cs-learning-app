@@ -1,0 +1,266 @@
+{
+  "id": "arch.state",
+  "title": "Circuits that remember",
+  "minutes": 4,
+  "needs": [
+    "arch.adder"
+  ],
+  "cards": [
+    {
+      "title": "Gates forget",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Change the inputs of an adder and its answer changes at once. It can’t remember anything."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A computer needs to keep results. So how do you build memory from gates?"
+        }
+      ]
+    },
+    {
+      "title": "Two gates that hold each other",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Press S and release it. Then R. What happens when both are 0?"
+        },
+        {
+          "type": "sim",
+          "sim": "logic",
+          "config": {
+            "inputs": [
+              "R",
+              "S"
+            ],
+            "gates": [
+              {
+                "id": "q",
+                "op": "nor",
+                "in": [
+                  "R",
+                  "n"
+                ],
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "n",
+                "op": "nor",
+                "in": [
+                  "q",
+                  "S"
+                ],
+                "at": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "outputs": {
+              "Q": "q",
+              "not Q": "n"
+            },
+            "on": [
+              "n"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "It remembers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "With S and R at 0, the circuit keeps whatever it was last told. Each gate holds the other in place."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This is an **SR latch**: set and reset. One bit of memory."
+        }
+      ]
+    },
+    {
+      "title": "The flip-flop",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Set D, then raise the clock (clk). Change D again: does Q follow?"
+        },
+        {
+          "type": "sim",
+          "sim": "logic",
+          "config": {
+            "inputs": [
+              "D",
+              "clk"
+            ],
+            "gates": [
+              {
+                "id": "q",
+                "op": "dff",
+                "in": [
+                  "D",
+                  "clk"
+                ]
+              }
+            ],
+            "outputs": {
+              "Q": "q"
+            },
+            "on": [
+              "D"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Only at the tick",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A **flip-flop** copies D to Q at the moment the clock goes from 0 to 1. At all other times it ignores D."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "64 of them side by side make a **register**."
+        }
+      ]
+    },
+    {
+      "title": "Why a clock?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Signals need time to travel through gates. Until they settle, the answers are nonsense."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "r1",
+                "label": "Register",
+                "icon": "box",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "a, b"
+              },
+              {
+                "id": "l",
+                "label": "Adder",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "settled"
+              },
+              {
+                "id": "r2",
+                "label": "Register",
+                "icon": "box",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "old"
+              }
+            ],
+            "links": [
+              [
+                "r1",
+                "l"
+              ],
+              [
+                "l",
+                "r2"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Tick. New numbers leave the first register.",
+                "move": [
+                  {
+                    "from": "r1",
+                    "to": "l",
+                    "label": "a, b"
+                  }
+                ],
+                "set": {
+                  "l": "nonsense"
+                }
+              },
+              {
+                "note": "The carry ripples. The output is still wrong.",
+                "mark": [
+                  "l"
+                ]
+              },
+              {
+                "note": "Now it has settled.",
+                "set": {
+                  "l": "a + b"
+                }
+              },
+              {
+                "note": "Tick. The second register takes the finished answer.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "r2",
+                    "label": "a + b",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "r2": "a + b"
+                },
+                "mark": [
+                  "r2"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.clock-limit",
+            "type": "choice",
+            "prompt": "The slowest path between two registers takes 0.25 ns to settle. How fast may the clock be?",
+            "options": [
+              "250 MHz",
+              "1 GHz",
+              "4 GHz"
+            ],
+            "answer": "C",
+            "explain": "One cycle must last at least 0.25 ns, and 1 / 0.25 ns is 4 billion per second. To go faster, shorten the path."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Feed a gate’s output back into its input, and the circuit remembers. That is a **latch**.",
+    "A **flip-flop** takes in a new bit only at the moment the clock rises.",
+    "The **clock** must be slow enough for the longest path of gates to settle."
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "id": "net.shannon",
+  "title": "How fast can a channel go?",
+  "minutes": 4,
+  "needs": [
+    "net.physical"
+  ],
+  "cards": [
+    {
+      "title": "Two meanings of bandwidth",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "In hertz",
+            "md": "How wide a range of frequencies: a 20 MHz Wi-Fi channel."
+          },
+          "right": {
+            "title": "In bits per second",
+            "md": "How much data: a 100 Mb/s link."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The two are linked by physics."
+        }
+      ]
+    },
+    {
+      "title": "The limit",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "In 1948, Claude Shannon found out how much a noisy channel can carry, whatever you invent:"
+        },
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "C = B × log2(1 + S/N)"
+        },
+        {
+          "type": "text",
+          "md": "B is the width in hertz, S/N how much stronger the signal is than the noise."
+        }
+      ]
+    },
+    {
+      "title": "What that means for Wi-Fi",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "20 MHz, far away",
+              "value": 69,
+              "display": "69 Mb/s",
+              "color": "red"
+            },
+            {
+              "label": "20 MHz, close",
+              "value": 232,
+              "display": "232 Mb/s",
+              "color": "amber"
+            },
+            {
+              "label": "160 MHz, close",
+              "value": 1860,
+              "display": "1,860 Mb/s",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The theoretical limits for one antenna."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Eight times the width gives eight times the speed. Twice the power adds only about 1 bit per second per hertz."
+        }
+      ]
+    },
+    {
+      "title": "Decibels",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Engineers give signal strength on a scale that multiplies:"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Decibels",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "3 dB",
+              "2"
+            ],
+            [
+              "10 dB",
+              "10"
+            ],
+            [
+              "20 dB",
+              "100"
+            ],
+            [
+              "30 dB",
+              "1,000"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A fibre that loses 0.2 dB per km loses 16 dB over 80 km. 1/40 of the light arrives."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.shannon",
+            "type": "number",
+            "prompt": "A channel is 1 MHz wide and the signal is 30 dB above the noise. About how many Mb/s can it carry?",
+            "answer": 10,
+            "explain": "30 dB is a factor of 1,000. log2(1001) is almost 10. So 1 MHz × 10 = 10 Mb/s.",
+            "unit": "Mb/s",
+            "tolerance": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "title": "Repair instead of resend",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Write 9 bits in a square. Add one bit to each row and column, so that the number of ones is even."
+        },
+        {
+          "type": "code",
+          "code": [
+            "1 0 1 | 0",
+            "0 0 1 | 0   row 2 is odd",
+            "1 1 0 | 0",
+            "------+",
+            "0 0 0",
+            "  column 2 is odd"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Where they cross is the wrong bit. Flip it back. This is **forward error correction**."
+        }
+      ]
+    },
+    {
+      "title": "At high speed, errors are normal",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A 400 Gb/s link expects damaged symbols all the time."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It sends 30 spare symbols with every 514, and can repair any 15. What is still broken then is thrown away one layer up."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Shannon’s limit**: capacity = width × log2(1 + signal ÷ noise). No trick beats it.",
+    "More width helps in proportion. More power helps only a little.",
+    "**Error correction** adds spare symbols, so the receiver can repair damage without asking."
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "id": "net.physical",
+  "title": "Bits become signals",
+  "minutes": 5,
+  "needs": [
+    "net.osi"
+  ],
+  "cards": [
+    {
+      "title": "The wire knows no ones",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A cable carries a voltage that wobbles. It arrives weak, smeared and full of noise."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The **physical layer** is the set of rules that lets the other end get back exactly your bits."
+        }
+      ]
+    },
+    {
+      "title": "The simplest idea",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "High is 1, low is 0. What does the receiver see here?"
+        },
+        {
+          "type": "code",
+          "code": [
+            "   1     1     0     0     0     0",
+            "____________",
+            "            |_______________________"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A long flat line. Four zeros, or five? Its clock is never exactly the same as the sender’s."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It can only correct its clock when the level **changes**."
+        }
+      ]
+    },
+    {
+      "title": "Manchester",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Change in the middle of every bit. Down is 0, up is 1."
+        },
+        {
+          "type": "code",
+          "code": [
+            "   1     1     0     0     0",
+            "    __    _____    __    __",
+            "___|  |__|     |__|  |__|  |__"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The clock is never lost. But it needs up to two changes per bit, so twice the symbol rate. Old 10 Mb/s Ethernet did this."
+        }
+      ]
+    },
+    {
+      "title": "Cheaper tricks",
+      "blocks": [
+        {
+          "type": "table",
+          "oneByOne": true,
+          "head": [
+            "Code",
+            "Idea",
+            "Extra"
+          ],
+          "rows": [
+            [
+              "Manchester",
+              "a change in every bit",
+              "100%"
+            ],
+            [
+              "4B/5B",
+              "send 4 bits as 5, without long runs",
+              "25%"
+            ],
+            [
+              "64b/66b",
+              "2 marker bits, and scramble the rest",
+              "3%"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "More bits per symbol",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "With four levels instead of two, each symbol carries 2 bits."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**QAM** varies strength and phase of a radio wave, which gives a grid of points:"
+        },
+        {
+          "type": "table",
+          "wait": true,
+          "head": [
+            "Grid",
+            "Bits per symbol"
+          ],
+          "rows": [
+            [
+              "16-QAM",
+              "4"
+            ],
+            [
+              "256-QAM",
+              "8"
+            ],
+            [
+              "4096-QAM",
+              "12"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The denser the grid, the cleaner the signal must be."
+        }
+      ]
+    },
+    {
+      "title": "Why Wi-Fi gets slower first",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "When you walk away, the signal gets weaker. The radio changes to a sparser grid."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Fewer bits per symbol, but still readable. So you lose speed long before you lose the connection."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.qam",
+            "type": "number",
+            "prompt": "A link sends 5 million symbols per second with 16-QAM. How many Mb/s is that?",
+            "answer": 20,
+            "explain": "16 points are 4 bits per symbol: 5 million × 4 = 20 million bits per second.",
+            "unit": "Mb/s"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **symbol** is one state of the signal. Bit rate = symbols per second × bits per symbol.",
+    "The receiver sets its clock by the changes in the signal. So long runs without change are dangerous.",
+    "**Line codes** make sure that there are enough changes."
+  ]
+}

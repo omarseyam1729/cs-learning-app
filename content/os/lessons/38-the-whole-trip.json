@@ -1,0 +1,292 @@
+{
+  "id": "os.floor",
+  "title": "The whole trip",
+  "minutes": 4,
+  "needs": [
+    "os.tiny-kernel"
+  ],
+  "cards": [
+    {
+      "title": "One line, top to bottom",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "print('hi')"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "You know every step now. Play it once from the top."
+        }
+      ]
+    },
+    {
+      "title": "The trip",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Python",
+                "icon": "code",
+                "color": "green",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "print(\"hi\")"
+              },
+              {
+                "id": "c",
+                "label": "CPU",
+                "icon": "chip",
+                "color": "red",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "user mode"
+              },
+              {
+                "id": "k",
+                "label": "Kernel",
+                "icon": "gear",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "asleep"
+              },
+              {
+                "id": "t",
+                "label": "Terminal app",
+                "icon": "box",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "asleep"
+              },
+              {
+                "id": "g",
+                "label": "Graphics chip",
+                "icon": "chip",
+                "color": "red",
+                "at": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Screen",
+                "icon": "laptop",
+                "color": "grey",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "…"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Python puts the request in registers: write(1, \"hi\", 2).",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "c",
+                    "label": "syscall",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "The CPU raises the mode and jumps to the one allowed address.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "k",
+                    "label": "trap",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "c": "kernel mode",
+                  "k": "write"
+                }
+              },
+              {
+                "note": "The kernel looks up number 1: a terminal. It copies your text, under a lock.",
+                "mark": [
+                  "k"
+                ],
+                "set": {
+                  "k": "1 = terminal"
+                }
+              },
+              {
+                "note": "It wakes the terminal app. Your program already has its answer: 2 bytes written.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "t",
+                    "label": "wake"
+                  }
+                ],
+                "set": {
+                  "t": "ready",
+                  "c": "user mode"
+                }
+              },
+              {
+                "note": "The scheduler gives the terminal a core. It draws the letters.",
+                "move": [
+                  {
+                    "from": "t",
+                    "to": "g",
+                    "label": "draw",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "t": "running"
+                }
+              },
+              {
+                "note": "The graphics chip fetches the pixels by itself.",
+                "move": [
+                  {
+                    "from": "g",
+                    "to": "s",
+                    "label": "pixels",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "s": "hi"
+                },
+                "mark": [
+                  "s"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Trap and decide",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "System calls, page faults, copy on write, interrupts, virtual machines:"
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "Stop, look, fix or refuse, resume."
+        }
+      ]
+    },
+    {
+      "title": "Promise now, pay later",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Memory, fork and file writes all answer “done” before the work is done."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It is fast, because most promises are never collected."
+        }
+      ]
+    },
+    {
+      "title": "Keep a copy nearby",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The page cache, the name cache, the TLB."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "And then the hard part: knowing when the copy is wrong."
+        }
+      ]
+    },
+    {
+      "title": "Two more",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Cross less often",
+              "note": "Buffers, epoll, virtio. One trip for many things.",
+              "color": "blue"
+            },
+            {
+              "label": "One more table in between",
+              "note": "Descriptors, page tables, inodes, namespaces. The kernel can change what is behind them.",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.ideas",
+            "type": "multi",
+            "prompt": "Which of these are “promise now, pay later”?",
+            "options": [
+              "`malloc` of a large block",
+              "`fork`",
+              "`fsync`",
+              "`write` to a file"
+            ],
+            "answers": [
+              "A",
+              "B",
+              "D"
+            ],
+            "explain": "fsync is the opposite: it waits until the promise is kept."
+          }
+        }
+      ]
+    },
+    {
+      "title": "What we took on trust",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Why is spread-out data slower? How do cores agree on memory? What does a branch predictor learn?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The operating system can’t explain those. **Computer architecture** can. That is the next module down."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "`print('hi')` crosses a dozen mechanisms and has its answer within a few microseconds.",
+    "Five ideas return everywhere: trap and decide, pay later, keep a copy nearby, cross less often, one more table.",
+    "What is left to explain is the machine itself: that is computer architecture."
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "id": "threads.memory-order",
+  "title": "Memory order",
+  "minutes": 6,
+  "needs": [
+    "threads.atomics"
+  ],
+  "cards": [
+    {
+      "title": "Data first, then the flag",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two threads on ARM. What can B see?"
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "store data, 42",
+                  "store ready, 1"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "load r1, ready",
+                  "load r2, data"
+                ]
+              }
+            ],
+            "shared": {
+              "data": 0,
+              "ready": 0
+            },
+            "memory": "arm",
+            "expect": "B.r1 == 0 || B.r2 == 42",
+            "show": [
+              "B.r1",
+              "B.r2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two culprits",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "The compiler",
+              "note": "moves reads and writes around if one thread alone can’t notice",
+              "color": "red"
+            },
+            {
+              "label": "The CPU",
+              "note": "lets writes wait in a store buffer, and reads run ahead",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Release and acquire",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Release, when writing",
+              "note": "Everything I did before this must be visible first",
+              "color": "green"
+            },
+            {
+              "label": "Acquire, when reading",
+              "note": "Nothing I do after this may happen earlier",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Together: if B sees the flag, B sees everything A did before raising it."
+        }
+      ]
+    },
+    {
+      "title": "Repaired",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Only the two accesses to the flag have changed. Try every ordering."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "store data, 42",
+                  "store.rel ready, 1"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "load.acq r1, ready",
+                  "load r2, data"
+                ]
+              }
+            ],
+            "shared": {
+              "data": 0,
+              "ready": 0
+            },
+            "memory": "arm",
+            "expect": "B.r1 == 0 || B.r2 == 42",
+            "show": [
+              "B.r1",
+              "B.r2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Happens before",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The release **happens before** the acquire that reads its value. What came before the one is visible after the other."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Unlocking a mutex is a release, and locking it an acquire. That is why locks just work."
+        }
+      ]
+    },
+    {
+      "title": "Sequential consistency",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The strongest promise: all threads agree on **one** order of all such operations."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "You need it when two threads each write one variable and read the other. Release and acquire don’t cover that."
+        }
+      ]
+    },
+    {
+      "title": "The weakest",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "**Relaxed** promises only that the operation itself is atomic."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Fine for a counter of visitors that you read at the end. In one million tries on an M4 Pro, relaxed writes came out in a surprising order 1,594 times. With the default: 0."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.which-order",
+            "type": "choice",
+            "prompt": "Thread A fills a buffer, then sets `ready`. Thread B waits for `ready`, then reads the buffer. What is the weakest pair that works?",
+            "options": [
+              "relaxed and relaxed",
+              "release on the write, acquire on the read",
+              "sequentially consistent on both"
+            ],
+            "answer": "B",
+            "explain": "Release publishes the buffer together with the flag, and acquire receives it. Sequential consistency works too, but promises more than you need."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Compilers and cores reorder memory accesses. One thread can’t tell, but two can.",
+    "**Release** publishes everything before it. **Acquire** sees everything that was published.",
+    "**Sequentially consistent** is the default, and the one to use until you have a reason not to."
+  ]
+}

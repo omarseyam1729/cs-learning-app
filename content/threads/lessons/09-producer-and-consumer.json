@@ -1,0 +1,238 @@
+{
+  "id": "threads.producer-consumer",
+  "title": "Producer and consumer",
+  "minutes": 4,
+  "needs": [
+    "threads.condvar"
+  ],
+  "cards": [
+    {
+      "title": "A conveyor belt",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One thread reads pictures from disk. Three others shrink them. They work at different speeds."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Put a **queue** between them, and nobody has to keep step."
+        }
+      ]
+    },
+    {
+      "title": "Watch the belt",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The queue holds two at most."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Producer",
+                "icon": "person",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "makes 1"
+              },
+              {
+                "id": "q",
+                "label": "Queue",
+                "icon": "queue",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "–  –"
+              },
+              {
+                "id": "c",
+                "label": "Consumer",
+                "icon": "person",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "asleep"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "The producer adds the first item.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "q",
+                    "label": "1"
+                  }
+                ],
+                "set": {
+                  "q": "1  –",
+                  "p": "makes 2"
+                }
+              },
+              {
+                "note": "The consumer is woken and takes it.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "c",
+                    "label": "1",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "q": "–  –",
+                  "c": "works on 1"
+                }
+              },
+              {
+                "note": "It is slow. Meanwhile two more arrive.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "q",
+                    "label": "2, 3"
+                  }
+                ],
+                "set": {
+                  "q": "2  3",
+                  "p": "makes 4"
+                }
+              },
+              {
+                "note": "The queue is full. The producer has to wait.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "q",
+                    "label": "4",
+                    "lost": true
+                  }
+                ],
+                "set": {
+                  "p": "asleep"
+                }
+              },
+              {
+                "note": "The consumer takes the next one, and wakes the producer.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "c",
+                    "label": "2",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "q": "3  –",
+                  "c": "works on 2",
+                  "p": "awake"
+                }
+              },
+              {
+                "note": "The belt moves at the speed of the slower one.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "q",
+                    "label": "4"
+                  }
+                ],
+                "set": {
+                  "q": "3  4",
+                  "p": "makes 5"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Adding",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "lock(m);",
+            "while (q.size() == max)",
+            "  wait(not_full, m);",
+            "q.push(item);",
+            "signal(not_empty);",
+            "unlock(m);"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Taking",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "lock(m);",
+            "while (q.empty())",
+            "  wait(not_empty, m);",
+            "item = q.pop();",
+            "signal(not_full);",
+            "unlock(m);"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The mirror image. Each side wakes the other."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.pc-order",
+            "type": "order",
+            "prompt": "A consumer finds the queue empty. Put the events in order.",
+            "items": [
+              "It calls wait and lets go of the mutex",
+              "A producer locks the mutex and adds an item",
+              "The producer signals “not empty” and unlocks",
+              "The consumer has the mutex again and looks once more",
+              "It takes the item"
+            ],
+            "explain": "The second look matters: another consumer may have been quicker."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why a limit?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Without one, a fast producer fills the memory."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With one, it is slowed down. This is called **backpressure**, and every good pipeline has it."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **bounded queue** sits between those who make work and those who do it.",
+    "Producers wait while it is full, consumers while it is empty: two conditions, one mutex.",
+    "The limit matters. It slows producers down before memory runs out."
+  ]
+}

@@ -91,6 +91,15 @@ class Node {
     fail(key, v == null ? 'is missing' : 'should be text or a list of lines');
   }
 
+  /// One short line under an animation. Three lines of a phone are kept free.
+  String note(String key) {
+    final v = strOr(key) ?? '';
+    if (v.length > 135) {
+      issues.warnings.add(ContentError(at(key), 'has ${v.length} letters. About 130 fit under an animation'));
+    }
+    return v;
+  }
+
   String? textOr(String key) => raw(key) == null ? null : text(key);
 
   List<Object?> list(String key) => _typed<List<Object?>>(key, 'a list [ ]');

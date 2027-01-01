@@ -1,0 +1,392 @@
+{
+  "id": "arch.datapath",
+  "title": "The datapath",
+  "minutes": 5,
+  "needs": [
+    "arch.instructions",
+    "arch.alu"
+  ],
+  "cards": [
+    {
+      "title": "One loop, for ever",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Fetch",
+              "note": "Read the instruction at the program counter",
+              "color": "red"
+            },
+            {
+              "label": "Decode",
+              "note": "What is it, and which registers?",
+              "color": "red"
+            },
+            {
+              "label": "Execute",
+              "note": "Do it, and move the program counter on",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The parts",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Program counter",
+              "note": "where we are",
+              "color": "blue"
+            },
+            {
+              "label": "Instruction memory",
+              "note": "the program",
+              "color": "blue"
+            },
+            {
+              "label": "Registers",
+              "note": "two read, one written at a time",
+              "color": "blue"
+            },
+            {
+              "label": "ALU",
+              "note": "computes",
+              "color": "red"
+            },
+            {
+              "label": "Data memory",
+              "note": "load and store",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The wires between them are the **datapath**."
+        }
+      ]
+    },
+    {
+      "title": "An add, step by step",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "add r3, r1, r2"
+          ]
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "pc",
+                "label": "PC",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "100"
+              },
+              {
+                "id": "im",
+                "label": "Instructions",
+                "icon": "code",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "100: add"
+              },
+              {
+                "id": "rg",
+                "label": "Registers",
+                "icon": "box",
+                "color": "purple",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": [
+                  "r1=5 r2=7",
+                  "r3=0"
+                ]
+              },
+              {
+                "id": "al",
+                "label": "ALU",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "–"
+              },
+              {
+                "id": "dm",
+                "label": "Data memory",
+                "icon": "memory",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Fetch: the PC says which instruction.",
+                "move": [
+                  {
+                    "from": "pc",
+                    "to": "im",
+                    "label": "100"
+                  }
+                ]
+              },
+              {
+                "note": "Decode: read r1 and r2.",
+                "move": [
+                  {
+                    "from": "im",
+                    "to": "rg",
+                    "label": "r1, r2"
+                  }
+                ]
+              },
+              {
+                "note": "Execute: the two numbers go to the ALU.",
+                "move": [
+                  {
+                    "from": "rg",
+                    "to": "al",
+                    "label": "5, 7",
+                    "color": "purple"
+                  }
+                ],
+                "set": {
+                  "al": "5 + 7 = 12"
+                }
+              },
+              {
+                "note": "Write back: the result goes into r3. Data memory isn’t used.",
+                "move": [
+                  {
+                    "from": "al",
+                    "to": "rg",
+                    "label": "12",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "rg": [
+                    "r1=5 r2=7",
+                    "r3=12"
+                  ]
+                }
+              },
+              {
+                "note": "The PC moves on by 4 bytes.",
+                "set": {
+                  "pc": "104"
+                },
+                "mark": [
+                  "pc"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "A load takes a longer road",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "lw r3, 8(r1)"
+          ]
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "pc",
+                "label": "PC",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "104"
+              },
+              {
+                "id": "im",
+                "label": "Instructions",
+                "icon": "code",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "104: lw"
+              },
+              {
+                "id": "rg",
+                "label": "Registers",
+                "icon": "box",
+                "color": "purple",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": [
+                  "r1=200",
+                  "r3=12"
+                ]
+              },
+              {
+                "id": "al",
+                "label": "ALU",
+                "icon": "gear",
+                "color": "red",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "–"
+              },
+              {
+                "id": "dm",
+                "label": "Data memory",
+                "icon": "memory",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "208: 99"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Fetch.",
+                "move": [
+                  {
+                    "from": "pc",
+                    "to": "im",
+                    "label": "104"
+                  }
+                ]
+              },
+              {
+                "note": "Read r1. The 8 comes from the instruction itself.",
+                "move": [
+                  {
+                    "from": "im",
+                    "to": "rg",
+                    "label": "r1, 8"
+                  }
+                ]
+              },
+              {
+                "note": "The ALU works out the address.",
+                "move": [
+                  {
+                    "from": "rg",
+                    "to": "al",
+                    "label": "200, 8",
+                    "color": "purple"
+                  }
+                ],
+                "set": {
+                  "al": "200 + 8 = 208"
+                }
+              },
+              {
+                "note": "The address goes to data memory.",
+                "move": [
+                  {
+                    "from": "al",
+                    "to": "dm",
+                    "label": "208",
+                    "color": "red"
+                  }
+                ],
+                "mark": [
+                  "dm"
+                ]
+              },
+              {
+                "note": "What lies there goes into r3.",
+                "move": [
+                  {
+                    "from": "dm",
+                    "to": "rg",
+                    "label": "99"
+                  }
+                ],
+                "set": {
+                  "rg": [
+                    "r1=200",
+                    "r3=99"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.load-order",
+            "type": "order",
+            "prompt": "Put the steps of a load in order.",
+            "items": [
+              "Fetch the instruction",
+              "Read the base register",
+              "Compute the address in the ALU",
+              "Read data memory",
+              "Write the register"
+            ],
+            "explain": "A load uses every part of the datapath. That makes it the slowest simple instruction."
+          }
+        }
+      ]
+    },
+    {
+      "title": "One long cycle?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If each instruction must finish in one clock cycle, the clock has to wait for the slowest one."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "An `add` is done early, and then the hardware stands idle. The next lessons fix that."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The CPU repeats one loop: fetch, decode, execute.",
+    "The **datapath** is the road: program counter, instruction memory, registers, ALU, data memory.",
+    "Different instructions use different parts of the same road."
+  ]
+}

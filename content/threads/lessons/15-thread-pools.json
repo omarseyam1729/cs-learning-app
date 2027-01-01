@@ -1,0 +1,350 @@
+{
+  "id": "threads.pools",
+  "title": "Thread pools",
+  "minutes": 4,
+  "needs": [
+    "threads.producer-consumer"
+  ],
+  "cards": [
+    {
+      "title": "A thread for every job?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "10,000 jobs of 10 microseconds each, on an Apple M4 Pro:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "One after the other",
+              "value": 95,
+              "display": "95 ms",
+              "color": "amber"
+            },
+            {
+              "label": "A new thread for each",
+              "value": 85,
+              "display": "85 ms",
+              "color": "red"
+            },
+            {
+              "label": "A pool of 10 threads",
+              "value": 12,
+              "display": "12 ms",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Starting a thread takes as long as the whole job."
+        }
+      ]
+    },
+    {
+      "title": "The pool",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The threads stay. The jobs come and go."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "q",
+                "label": "Jobs",
+                "icon": "queue",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "1 2 3 4 5"
+              },
+              {
+                "id": "a",
+                "label": "Thread A",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "idle"
+              },
+              {
+                "id": "b",
+                "label": "Thread B",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "idle"
+              },
+              {
+                "id": "c",
+                "label": "Thread C",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "idle"
+              }
+            ],
+            "links": [],
+            "steps": [
+              {
+                "note": "Each thread takes the next job.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "a",
+                    "label": "1",
+                    "color": "amber"
+                  },
+                  {
+                    "from": "q",
+                    "to": "b",
+                    "label": "2",
+                    "color": "amber"
+                  },
+                  {
+                    "from": "q",
+                    "to": "c",
+                    "label": "3",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "q": "4 5",
+                  "a": "job 1",
+                  "b": "job 2",
+                  "c": "job 3"
+                }
+              },
+              {
+                "note": "B is done first, and takes another.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "b",
+                    "label": "4",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "q": "5",
+                  "b": "job 4"
+                }
+              },
+              {
+                "note": "Then A.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "a",
+                    "label": "5",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "q": "empty",
+                  "a": "job 5"
+                }
+              },
+              {
+                "note": "No more jobs. They sleep until something comes.",
+                "set": {
+                  "a": "asleep",
+                  "b": "asleep",
+                  "c": "asleep"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "It is producer and consumer",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A queue, a mutex, a condition variable: you have built this already."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The jobs are simply functions to call."
+        }
+      ]
+    },
+    {
+      "title": "How many threads?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Jobs that calculate",
+              "note": "as many as there are cores. More would only take turns.",
+              "color": "blue"
+            },
+            {
+              "label": "Jobs that wait",
+              "note": "more. Cores × (1 + waiting time ÷ computing time)",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "threads.q.pool-size",
+            "type": "number",
+            "prompt": "8 cores. Each job computes for 10 ms and waits 40 ms for a database. How many threads keep the cores busy?",
+            "answer": 40,
+            "explain": "8 × (1 + 40 ÷ 10) = 8 × 5 = 40.",
+            "unit": "threads"
+          }
+        }
+      ]
+    },
+    {
+      "title": "One queue gets crowded",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "With many cores and tiny jobs, everybody fights over the lock of the queue."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So give each thread a queue of its own."
+        }
+      ]
+    },
+    {
+      "title": "Work stealing",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Thread A",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "job 1"
+              },
+              {
+                "id": "qa",
+                "label": "A’s queue",
+                "icon": "queue",
+                "color": "amber",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "2 3 4"
+              },
+              {
+                "id": "b",
+                "label": "Thread B",
+                "color": "red",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "idle"
+              },
+              {
+                "id": "qb",
+                "label": "B’s queue",
+                "icon": "queue",
+                "color": "amber",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "empty"
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "qa"
+              ],
+              [
+                "b",
+                "qb"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "B has nothing left. It looks into A’s queue.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "qa",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "It steals from the far end, where A isn’t looking.",
+                "move": [
+                  {
+                    "from": "qa",
+                    "to": "b",
+                    "label": "4",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "qa": "2 3",
+                  "b": "job 4"
+                }
+              },
+              {
+                "note": "A goes on at the near end. They rarely meet.",
+                "move": [
+                  {
+                    "from": "qa",
+                    "to": "a",
+                    "label": "2",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "qa": "3",
+                  "a": "job 2"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "Rust’s Rayon, Java’s fork/join pool and Go’s scheduler all do this."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **pool** starts a few threads once and hands them one job after another.",
+    "For calculations: one thread per core. For jobs that mostly wait: more.",
+    "With **work stealing**, a thread without work takes some from a busy one."
+  ]
+}

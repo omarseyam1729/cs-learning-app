@@ -1,0 +1,181 @@
+{
+  "id": "cpp.ub",
+  "title": "What undefined really means",
+  "minutes": 5,
+  "needs": [
+    "cpp.pointers"
+  ],
+  "cards": [
+    {
+      "title": "Not “some random value”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Reading past the end of an array, following a null pointer, overflowing an int, two threads in a data race."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "In all of these, C++ promises **nothing**. It may work, crash, or do something absurd, today or after the next compiler update."
+        }
+      ]
+    },
+    {
+      "title": "Can x + 1 be smaller than x?",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "bool bigger(int x) {",
+            "  return x + 1 > x;",
+            "}"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "With x = 2,147,483,647, the largest int:"
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "output": true,
+          "code": [
+            "clang++ -O0    0  (false)",
+            "clang++ -O2    1  (true)"
+          ],
+          "caption": "The same source, run on an M4 Mac"
+        }
+      ]
+    },
+    {
+      "title": "The compiler’s reasoning",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Overflow of an `int` is undefined. So it never happens. So x + 1 is always larger."
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "code": [
+            "bigger:",
+            "  mov w0, #1   ; always true",
+            "  ret"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With `unsigned`, overflow is defined as wrapping round, and the comparison stays."
+        }
+      ]
+    },
+    {
+      "title": "The check that vanished",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "int deref(int* p) {",
+            "  int v = *p;",
+            "  if (p == nullptr) return -1;",
+            "  return v;",
+            "}"
+          ],
+          "highlight": [
+            3
+          ]
+        },
+        {
+          "type": "text",
+          "md": "What is left at `-O2`?"
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "code": [
+            "ldr w0, [x0]",
+            "ret"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "You have already used `*p`, so p can’t be null. The check goes. A bug like this once opened a hole in the Linux kernel."
+        }
+      ]
+    },
+    {
+      "title": "Why have it at all?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It lets the compiler skip checks that correct programs don’t need."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Java checks every array access. C++ trusts you. That is part of its speed, and of its danger."
+        }
+      ]
+    },
+    {
+      "title": "The usual suspects",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Undefined",
+            "Do this instead"
+          ],
+          "rows": [
+            [
+              "`a[i]` out of range",
+              "`a.at(i)`, or check i"
+            ],
+            [
+              "int overflow",
+              "a wider type, or check before"
+            ],
+            [
+              "reading before writing",
+              "`int x = 0;`"
+            ],
+            [
+              "use after delete",
+              "smart pointers"
+            ],
+            [
+              "data race",
+              "a mutex or an atomic"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "cpp.q.ub-works",
+            "type": "choice",
+            "prompt": "Your program reads one element past the end of an array. All tests pass. What does that tell you?",
+            "options": [
+              "That it is fine on this machine",
+              "Nothing. It may break with the next compiler or option",
+              "That the array was larger than you thought"
+            ],
+            "answer": "B",
+            "explain": "“It works” is one of the things that undefined behaviour may do. Until it doesn’t."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Undefined behaviour**: the language makes no promise at all, about the whole program.",
+    "The optimiser assumes that it never happens, and builds on that.",
+    "So a check that comes too late can vanish from your program."
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "id": "arch.instructions",
+  "title": "What an instruction is",
+  "minutes": 4,
+  "needs": [
+    "arch.state"
+  ],
+  "cards": [
+    {
+      "title": "Programs are numbers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your compiled program is a long row of numbers in memory. The CPU reads one and does what it says."
+        },
+        {
+          "type": "code",
+          "code": [
+            "add x5, x6, x7    what you read",
+            "0x007302B3        what the CPU reads"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cut the number up",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "This is RISC-V, a clean modern instruction set. All 32 bits have a job."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "0110011",
+              "note": "opcode: a register operation",
+              "color": "red"
+            },
+            {
+              "label": "00101",
+              "note": "put the result in x5",
+              "color": "blue"
+            },
+            {
+              "label": "000",
+              "note": "which operation: add",
+              "color": "red"
+            },
+            {
+              "label": "00110",
+              "note": "take x6",
+              "color": "blue"
+            },
+            {
+              "label": "00111",
+              "note": "take x7",
+              "color": "blue"
+            },
+            {
+              "label": "0000000",
+              "note": "more of the operation",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Opcode and operands",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The **opcode** says what to do. The **operands** say with what."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "5 bits for a register number means 32 registers. Every field is a design decision."
+        }
+      ]
+    },
+    {
+      "title": "A few kinds of instruction",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Arithmetic",
+              "note": "add, and, shift",
+              "color": "blue"
+            },
+            {
+              "label": "Memory",
+              "note": "load, store",
+              "color": "amber"
+            },
+            {
+              "label": "Control",
+              "note": "branch, jump, call",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Registers and memory",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Registers",
+            "md": "32 or so. Inside the core. No waiting."
+          },
+          "right": {
+            "title": "Memory",
+            "md": "Billions of bytes. Up to hundreds of cycles away."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So compilers fight to keep what matters in registers."
+        }
+      ]
+    },
+    {
+      "title": "Formats differ",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An `add` needs three registers. A branch needs two, and a distance to jump."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So there are a few **formats**: different ways to cut up the same 32 bits."
+        }
+      ]
+    },
+    {
+      "title": "The contract",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The **instruction set** lists every instruction and what it does. It doesn’t say how."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is why a program from 2010 runs on a chip from 2026 that works completely differently inside."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.reg-bits",
+            "type": "number",
+            "prompt": "A chip has 64 registers. How many bits does an instruction need to name one of them?",
+            "answer": 6,
+            "explain": "2^6 is 64. An instruction that names three registers spends 18 bits on that alone.",
+            "unit": "bits"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An instruction is a number. Some of its bits say what to do, the others say with what.",
+    "**Registers** sit inside the CPU and are its fastest memory. There are only a few dozen.",
+    "An **instruction set** is the contract between software and the chip."
+  ]
+}

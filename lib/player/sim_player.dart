@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -95,6 +97,7 @@ class SimPlayer<S, A> extends StatefulWidget {
     required this.painter,
     required this.note,
     this.hint = 'Press play, or go one step at a time.',
+    this.noteLines = 2,
     this.choices,
     this.controls,
   });
@@ -106,6 +109,9 @@ class SimPlayer<S, A> extends StatefulWidget {
 
   /// Shown until something has happened.
   final String hint;
+
+  /// Lines kept free for the note, so that the buttons don't jump.
+  final int noteLines;
 
   /// What the learner can do next, above the transport row.
   final WidgetBuilder? choices;
@@ -142,6 +148,7 @@ class _SimPlayerState<S, A> extends State<SimPlayer<S, A>> with SingleTickerProv
   void _changed() {
     final moved = c.moves != _moves;
     _moves = c.moves;
+    if (moved) _clock = 0;
     _t.value = moved && !MediaQuery.disableAnimationsOf(context) ? 0 : 1;
     if ((_t.value < 1 || c.playing) && !_ticker.isActive) {
       _last = Duration.zero;
@@ -153,22 +160,22 @@ class _SimPlayerState<S, A> extends State<SimPlayer<S, A>> with SingleTickerProv
   /// Time since the last step, in steps.
   double _clock = 0;
 
+  /// However slowly the steps follow each other, things move at least this
+  /// fast and then stand still to be read.
+  static const _slowest = 1.3;
+
   void _tick(Duration now) {
     final dt = (now - _last).inMicroseconds / 1e6;
     _last = now;
     final rate = c.playing ? c.stepsPerSecond * c.speed : 2.5;
-    if (_t.value < 1) {
-      // Arrive a little early so there is a moment to look.
-      _t.value = (_t.value + dt * rate * 1.25).clamp(0, 1);
-      _clock = _t.value / 1.25;
-    } else if (c.playing) {
-      _clock += dt * rate;
-      if (_clock >= 1) {
-        _clock = 0;
-        c.forward();
-      }
-    } else {
+    _clock += dt * rate;
+    // Arrive a little early so there is a moment to look.
+    if (_t.value < 1) _t.value = (_t.value + dt * max(rate * 1.25, _slowest)).clamp(0, 1);
+    if (_t.value < 1) return;
+    if (!c.playing) {
       _ticker.stop();
+    } else if (_clock >= 1) {
+      c.forward();
     }
   }
 
@@ -200,9 +207,10 @@ class _SimPlayerState<S, A> extends State<SimPlayer<S, A>> with SingleTickerProv
             ),
           ),
         ),
-        // Two lines are always reserved, so that the buttons don't jump.
         Container(
-          constraints: BoxConstraints(minHeight: MediaQuery.textScalerOf(context).scale(15) * 1.35 * 2 + 12),
+          constraints: BoxConstraints(
+            minHeight: MediaQuery.textScalerOf(context).scale(15) * 1.35 * widget.noteLines + 12,
+          ),
           padding: const EdgeInsets.symmetric(vertical: 6),
           alignment: Alignment.centerLeft,
           child: Text(

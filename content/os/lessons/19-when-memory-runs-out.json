@@ -1,0 +1,127 @@
+{
+  "id": "os.out-of-memory",
+  "title": "When memory runs out",
+  "minutes": 3,
+  "needs": [
+    "os.page-cache"
+  ],
+  "cards": [
+    {
+      "title": "More promised than there is",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The kernel promised more memory than it has. Usually nobody collects it all."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "What if they do?"
+        }
+      ]
+    },
+    {
+      "title": "Take back the easy things first",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "1. Drop cached file pages",
+              "note": "They can be read again.",
+              "color": "blue"
+            },
+            {
+              "label": "2. Write changed file pages out",
+              "note": "Then drop them.",
+              "color": "blue"
+            },
+            {
+              "label": "3. Swap",
+              "note": "Move untouched program memory to disk, or compress it.",
+              "color": "amber"
+            },
+            {
+              "label": "4. Kill a process",
+              "note": "The last resort.",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Swap",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Pages that nobody has touched lately are moved to disk. Touch one again, and it comes back with a slow fault."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Phones and Macs prefer to compress pages and keep them in RAM."
+        }
+      ]
+    },
+    {
+      "title": "The OOM killer",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "OOM means **out of memory**. The kernel picks one process and ends it, mostly by size."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It is the bill for promising memory it didn’t have."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.reclaim-order",
+            "type": "order",
+            "prompt": "Memory is short. Put the kernel’s steps in order.",
+            "items": [
+              "Drop clean pages of the page cache",
+              "Write changed file pages to disk, then drop them",
+              "Move untouched program memory to swap",
+              "Kill a process"
+            ],
+            "explain": "Each step hurts more than the one before."
+          }
+        }
+      ]
+    },
+    {
+      "title": "In a container",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A container with a memory limit has all of this in miniature. Only its own processes can be killed."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If yours died with exit code **137**, this is the first thing to check."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "137 is 128 + 9: killed by signal 9, SIGKILL. The kernel log names the process and its size."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The kernel takes memory back in order: clean cache, changed files, then untouched program memory.",
+    "**Swap** moves program memory to disk, or compresses it in place.",
+    "If all that fails, the **OOM killer** ends a process. In a container you see exit code 137."
+  ]
+}

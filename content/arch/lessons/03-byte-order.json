@@ -1,0 +1,127 @@
+{
+  "id": "arch.endian",
+  "title": "Which byte comes first?",
+  "minutes": 3,
+  "needs": [
+    "arch.integers"
+  ],
+  "cards": [
+    {
+      "title": "Four bytes, four addresses",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The number `0x12345678` needs four bytes. Memory has one address per byte."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Which byte goes at the lowest address?"
+        }
+      ]
+    },
+    {
+      "title": "Two answers",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Address",
+            "Little endian",
+            "Big endian"
+          ],
+          "rows": [
+            [
+              "100",
+              "78",
+              "12"
+            ],
+            [
+              "101",
+              "56",
+              "34"
+            ],
+            [
+              "102",
+              "34",
+              "56"
+            ],
+            [
+              "103",
+              "12",
+              "78"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**Little endian** starts with the small end, **big endian** with the big one."
+        }
+      ]
+    },
+    {
+      "title": "Who does what",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "x86, and ARM as used today",
+              "note": "little endian",
+              "color": "red"
+            },
+            {
+              "label": "IP, TCP, and most protocols",
+              "note": "big endian",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So a program must turn its numbers round before it sends them."
+        }
+      ]
+    },
+    {
+      "title": "When it bites",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "As long as you read four bytes the way you wrote them, you never notice."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It shows when bytes travel: in files, on the network, or when you look at raw memory."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "arch.q.endian",
+            "type": "choice",
+            "prompt": "On a little-endian machine, a debugger shows these bytes from address 200 on: `01 00 00 00`. Which 32-bit number is that?",
+            "options": [
+              "1",
+              "16,777,216",
+              "100"
+            ],
+            "answer": "A",
+            "explain": "The first byte is the small end, so this is 0x00000001. Read as big endian it would be 0x01000000, which is 16,777,216."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A number of four bytes can be stored with its small end or its big end first.",
+    "x86 and ARM normally store the small end first: **little endian**.",
+    "Network protocols send the big end first."
+  ]
+}

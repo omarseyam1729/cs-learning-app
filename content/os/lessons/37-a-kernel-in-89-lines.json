@@ -1,0 +1,165 @@
+{
+  "id": "os.tiny-kernel",
+  "title": "A kernel in 89 lines",
+  "minutes": 4,
+  "needs": [
+    "os.boot"
+  ],
+  "cards": [
+    {
+      "title": "The smallest real thing",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A kernel of 89 lines of C that boots on both x86 and ARM."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Program A",
+              "note": "adds 1, never stops",
+              "color": "green"
+            },
+            {
+              "label": "Program B",
+              "note": "adds 100, never stops",
+              "color": "green"
+            },
+            {
+              "label": "Program C",
+              "note": "reads the kernel’s memory",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "It has paging, a timer and system calls."
+        }
+      ]
+    },
+    {
+      "title": "What it prints",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "A: counter lives at 0x8000001040",
+            "A: counter = 0x1",
+            "  [kernel] timer: A -> B",
+            "B: counter lives at 0x8000001040",
+            "B: counter = 0x64",
+            "  [kernel] timer: B -> C",
+            "C: reading kernel memory",
+            "  [kernel] C touched 0x40080000.",
+            "  Killed.",
+            "A: counter = 0x2"
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.tiny-proof",
+            "type": "multi",
+            "prompt": "What does that output prove?",
+            "options": [
+              "A and B have separate address spaces",
+              "A program that never stops can be stopped",
+              "C’s crash doesn’t hurt the others",
+              "The kernel can read files"
+            ],
+            "answers": [
+              "A",
+              "B",
+              "C"
+            ],
+            "explain": "Same address, different counters. A was cut off by the timer. A carries on after C is killed. There are no files at all."
+          }
+        }
+      ]
+    },
+    {
+      "title": "The heart of it",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "struct frame *trap(f, cause) {",
+            "  t->frame = f;",
+            "  if (cause == SYSCALL) {",
+            "    puts_(SYS_A0(f));",
+            "    return f;      // same program",
+            "  }",
+            "  if (cause == TIMER)",
+            "    return schedule();  // next one",
+            "  t->alive = 0;    // a fault",
+            "  return schedule();",
+            "}"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Slightly shortened."
+        }
+      ]
+    },
+    {
+      "title": "One way in, one way out",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "In goes the frozen program. Out comes the one to resume."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If they differ, a context switch has happened. There is no more to it than that."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.tiny-no-timer",
+            "type": "choice",
+            "prompt": "You delete the two lines that start the timer. What does the run look like?",
+            "options": [
+              "The same, the kernel still schedules",
+              "A finishes completely, then B, then C",
+              "Nothing prints at all"
+            ],
+            "answer": "B",
+            "explain": "Nobody calls the scheduler until a program exits or crashes. The old Mac OS and Windows 3.1 worked that way."
+          }
+        }
+      ]
+    },
+    {
+      "title": "What it leaves out",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Files, drivers, more than one core, and freeing memory."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "And it trusts the pointer that a program passes to `write`. A program could ask it to print the kernel’s own secrets. Linux checks."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Everything enters the kernel through one function. It gets the frozen program and returns the one to resume.",
+    "If those two are different, a context switch has happened.",
+    "Preemption is one timer and a few lines."
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "id": "net.osi",
+  "title": "The OSI model: why layers?",
+  "minutes": 5,
+  "needs": [
+    "net.basics"
+  ],
+  "cards": [
+    {
+      "title": "A page doesn’t load",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A loose cable? Weak Wi-Fi? A wrong address? A blocked port? A bug in the server?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "These problems sit at different **depths**, and different people fix them. Layers give each depth a name."
+        }
+      ]
+    },
+    {
+      "title": "60 programs, or 16",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "10 applications, 6 kinds of link. Without layers, each application must handle each link."
+        },
+        {
+          "type": "compare",
+          "wait": true,
+          "left": {
+            "title": "Without",
+            "md": "10 × 6 = **60** combinations"
+          },
+          "right": {
+            "title": "With a shared middle",
+            "md": "10 + 6 = **16** pieces"
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Invent a new radio tomorrow, and every old app works on it."
+        }
+      ]
+    },
+    {
+      "title": "The hourglass",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "HTTP · DNS · email · SSH",
+              "note": "many on top",
+              "color": "purple"
+            },
+            {
+              "label": "TCP · UDP",
+              "color": "blue"
+            },
+            {
+              "label": "IP",
+              "note": "one in the middle",
+              "color": "red"
+            },
+            {
+              "label": "Ethernet · Wi-Fi · 5G",
+              "color": "amber"
+            },
+            {
+              "label": "copper · glass · radio",
+              "note": "many below",
+              "color": "grey"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The narrow waist is why everything fits together. It is also why replacing IPv4 has taken more than 25 years."
+        }
+      ]
+    },
+    {
+      "title": "Seven layers, bottom up",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "1 Physical",
+              "note": "bits become signals",
+              "color": "grey"
+            },
+            {
+              "label": "2 Data link",
+              "note": "across one link",
+              "color": "amber"
+            },
+            {
+              "label": "3 Network",
+              "note": "from host to host, across the world",
+              "color": "red"
+            },
+            {
+              "label": "4 Transport",
+              "note": "from program to program",
+              "color": "blue"
+            },
+            {
+              "label": "5 Session",
+              "note": "keep a conversation going",
+              "color": "green"
+            },
+            {
+              "label": "6 Presentation",
+              "note": "agree what the bytes mean",
+              "color": "green"
+            },
+            {
+              "label": "7 Application",
+              "note": "say something useful",
+              "color": "purple"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Like sending a letter",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Layer",
+            "In the letter"
+          ],
+          "rows": [
+            [
+              "7, 6, 5",
+              "what you write, the language, the ongoing correspondence"
+            ],
+            [
+              "4",
+              "a clerk numbers the pages and asks for missing ones"
+            ],
+            [
+              "3",
+              "the post office finds the way across the country"
+            ],
+            [
+              "2",
+              "each van does one leg"
+            ],
+            [
+              "1",
+              "the road"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Every layer has its own unit",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Layer",
+            "Unit",
+            "Address"
+          ],
+          "rows": [
+            [
+              "4 Transport",
+              "segment",
+              "port: 443"
+            ],
+            [
+              "3 Network",
+              "packet",
+              "IP: 192.0.2.10"
+            ],
+            [
+              "2 Data link",
+              "frame",
+              "MAC: 02:00:00:00:00:0a"
+            ],
+            [
+              "1 Physical",
+              "bits",
+              "none"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "When people say “frame”, they mean layer 2. When they say “packet”, usually layer 3."
+        }
+      ]
+    },
+    {
+      "title": "To remember the order",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "From 1 to 7: **P**lease **D**o **N**ot **T**hrow **S**ausage **P**izza **A**way."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "From 7 to 1: **A**ll **P**eople **S**eem **T**o **N**eed **D**ata **P**rocessing."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.osi-order",
+            "type": "order",
+            "prompt": "Put these jobs in order, from the lowest layer to the highest.",
+            "items": [
+              "Turn bits into light",
+              "Carry a frame to the next device",
+              "Find a way across the world",
+              "Hand the data to the right program",
+              "Ask for a web page"
+            ],
+            "explain": "Physical, data link, network, transport, application."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Each layer does one job for the layer above, using only the layer below.",
+    "Layers turn N × M combinations into N + M. In the middle sits **IP**.",
+    "From the bottom: physical, data link, network, transport, session, presentation, application."
+  ]
+}

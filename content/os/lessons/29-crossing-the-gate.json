@@ -1,0 +1,242 @@
+{
+  "id": "os.trap",
+  "title": "Crossing the gate, slowly",
+  "minutes": 4,
+  "needs": [
+    "os.x86-arm"
+  ],
+  "cards": [
+    {
+      "title": "One instruction",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "This is the heart of every `write`:"
+        },
+        {
+          "type": "compare",
+          "left": {
+            "title": "x86-64",
+            "md": [
+              "`mov $0x1, %eax`",
+              "",
+              "`syscall`"
+            ]
+          },
+          "right": {
+            "title": "ARM64",
+            "md": [
+              "`mov x8, #0x40`",
+              "",
+              "`svc #0x0`"
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "write is call number 1 on x86 Linux, and 64 on ARM."
+        }
+      ]
+    },
+    {
+      "title": "In slow motion",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Watch the three registers."
+        },
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "mov eax, 1     ; write",
+              "syscall",
+              "; ---- kernel ----",
+              "switch to the kernel stack",
+              "save the user's registers",
+              "call table[1]",
+              "restore the registers",
+              "sysret"
+            ],
+            "left": "The core",
+            "steps": [
+              {
+                "line": 1,
+                "call": "CPU",
+                "vars": {
+                  "mode": "ring 3",
+                  "pc": "program",
+                  "saved pc": "–",
+                  "stack": "user’s"
+                },
+                "note": "The program puts the call number in a register."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "mode": "ring 0",
+                  "saved pc": "program",
+                  "pc": "kernel entry"
+                },
+                "note": "syscall: save where we were, raise the mode, jump to the kernel’s entry."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "stack": "kernel’s"
+                },
+                "note": "On x86 the kernel arrives on the user’s stack. It must switch first."
+              },
+              {
+                "line": 5,
+                "note": "Everything the program had in its registers is put away."
+              },
+              {
+                "line": 6,
+                "vars": {
+                  "pc": "sys_write"
+                },
+                "note": "Number 1 is looked up in a table of functions. This is the real work."
+              },
+              {
+                "line": 7,
+                "note": "Put everything back as it was."
+              },
+              {
+                "line": 8,
+                "vars": {
+                  "mode": "ring 3",
+                  "pc": "program",
+                  "saved pc": "–",
+                  "stack": "user’s"
+                },
+                "note": "Lower the mode and carry on after the syscall."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The jump is not your choice",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The program decides **when** to enter the kernel, never **where**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The address was put in a system register at boot. Programs can’t change it."
+        }
+      ]
+    },
+    {
+      "title": "A dangerous moment",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "On x86, the first kernel instructions run on a stack pointer chosen by the user."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That has caused real security bugs. On ARM each level has its own stack pointer, so the moment doesn’t exist."
+        }
+      ]
+    },
+    {
+      "title": "Three reasons, one mechanism",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "System calls, faults and interrupts are the same thing to the chip:"
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "Stop. Remember where you were. Raise the mode. Jump to a known address."
+        }
+      ]
+    },
+    {
+      "title": "Finding the right handler",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "x86: a table of addresses",
+            "md": "256 entries. Entry 14 is a page fault, 32 and up are devices."
+          },
+          "right": {
+            "title": "ARM: a table of code",
+            "md": "16 slots of 128 bytes. The slot says where you came from."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Reading a crash",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A program touched memory it may not touch:"
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "x86  v=0e e=0005 cpl=3",
+            "     CR2=0000000000100000"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Vector `0e` is 14: a page fault. Code 5 means “the page exists” and “came from user mode”. `CR2` is the address."
+        }
+      ],
+      "more": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "arm  Taking exception 4 [Data Abort]",
+            "     ...from EL0 to EL1",
+            "     ...with ESR 0x24/0x9200000d",
+            "     ...with FAR 0x40080000"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The same crime, reported by an ARM chip. Class `0x24` is a data access from a lower level, and the `0d` at the end means permission fault."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "os.q.syscall-steps",
+            "type": "order",
+            "prompt": "What does the chip do on a system call? Put it in order.",
+            "items": [
+              "Save the return address in a register",
+              "Switch to kernel mode",
+              "Jump to the address the kernel set at boot"
+            ],
+            "explain": "After that the kernel itself saves the other registers and looks up the call number."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "One instruction, `syscall` or `svc`, changes who is in charge.",
+    "The CPU saves where you were, raises the mode, and jumps to an address the kernel chose at boot.",
+    "Faults and interrupts use the same mechanism."
+  ]
+}
