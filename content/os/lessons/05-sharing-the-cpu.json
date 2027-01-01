@@ -1,0 +1,175 @@
+{
+  "id": "os.scheduler",
+  "title": "Sharing the CPU",
+  "tag": "the scheduler",
+  "minutes": 7,
+  "summary": "A core can do one thing at a time. The scheduler makes it look like a hundred by never letting anyone keep it for long.",
+  "needs": [
+    "os.kernel"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "md": "Every thread is in one of three states: **running** on a CPU, **ready** and wanting one, or **blocked**, waiting for something. The scheduler only ever chooses among the ready ones."
+    },
+    {
+      "type": "sim",
+      "sim": "scheduler",
+      "title": "Three states, one core",
+      "goal": "follow one letter round the three boxes. Then switch the timer off and see who never gets another turn.",
+      "config": {
+        "cores": 1,
+        "sliceMs": 4,
+        "tasks": [
+          {
+            "name": "A"
+          },
+          {
+            "name": "B",
+            "runMs": 2,
+            "sleepMs": 8
+          },
+          {
+            "name": "C"
+          }
+        ]
+      },
+      "caption": "One step is 1 ms. A and C are endless loops. B is like an editor: it works for 2 ms, then waits 8 ms for a key."
+    },
+    {
+      "type": "text",
+      "md": [
+        "On an idle laptop, almost everything is blocked: waiting for a key, a packet, a timer. Blocked threads cost no CPU at all, which is how you can have 2,000 threads and a cool machine.",
+        "",
+        "A **context switch** is the move itself: save where one thread was, load where another was. It happens for two reasons. Either the thread gave up the CPU by asking for something slow, or its time ran out and the kernel took it.",
+        "",
+        "## Taking it back",
+        "How can the kernel take the CPU from a program stuck in a loop, if the kernel isn’t running? It arranged a wake-up call beforehand. A hardware timer interrupts each busy core, here 250 times a second, and every interrupt lands in the kernel. This is **preemption**, and without it one bad loop would freeze the machine, as it did on Windows 3.1 and the old Mac OS.",
+        "",
+        "You can count the ticks. This two-core machine took 2,320 timer interrupts in 4.5 busy seconds, and only 207 in 5 idle ones, because an idle core turns its tick off to save power.",
+        "",
+        "## Who goes next?",
+        "Since 2023 Linux has used a policy called EEVDF. Strip the name away and it is two rules:",
+        "",
+        "1. Keep account of how much CPU each thread has had against its fair share. Only those who are **owed time** may run.",
+        "2. Among them, pick the one whose next slice is **due soonest**. Threads that ask for short slices come due sooner, so they wait less.",
+        "",
+        "A thread that mostly sleeps, such as your editor, is nearly always owed time when it wakes, so it gets in quickly. Nobody had to label it “interactive”.",
+        "",
+        "Fair doesn’t have to mean equal. Each thread has a **nice** value, and each step is worth about 25% more CPU relative to a neighbour."
+      ]
+    },
+    {
+      "type": "sim",
+      "sim": "scheduler",
+      "title": "Being nice",
+      "goal": "give B about 10% of the CPU by changing its nice value. Play at 8× and watch the percentages settle.",
+      "config": {
+        "cores": 1,
+        "sliceMs": 4,
+        "tasks": [
+          {
+            "name": "A",
+            "nice": 0
+          },
+          {
+            "name": "B",
+            "nice": 5
+          }
+        ]
+      },
+      "caption": "Measured on Linux with pairs of endless loops: equal weights split 50 / 50 in 4 ms slices, nice 5 got 25%, nice 10 got 10%. Nice only matters when somebody else wants the core."
+    },
+    {
+      "type": "question",
+      "ref": "os.q.wakeup-delay"
+    },
+    {
+      "type": "text",
+      "md": [
+        "## When fair isn’t good enough",
+        "Scheduling comes in classes, and a higher class always wins:"
+      ]
+    },
+    {
+      "type": "table",
+      "head": [
+        "Class",
+        "Promise",
+        "Used for"
+      ],
+      "rows": [
+        [
+          "Deadline",
+          "X ms of CPU every Y ms, or the request is refused",
+          "Robots, radio"
+        ],
+        [
+          "Real-time",
+          "Runs until it blocks, ahead of all normal work",
+          "Audio, motor control"
+        ],
+        [
+          "Normal",
+          "A fair share",
+          "Nearly everything"
+        ],
+        [
+          "Idle",
+          "Leftovers only",
+          "Background jobs"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "md": [
+        "“Real-time” means predictable, not fast. Linux 6.12 in 2024 merged the last of a twenty-year effort that lets even most kernel code be interrupted, so that the worst case is short. The same release added `sched_ext`, which lets you load your own scheduler as an eBPF program.",
+        "",
+        "## Many cores",
+        "Each core keeps its own queue, because one shared queue would be a traffic jam. The kernel now and then moves threads from busy cores to idle ones. It does so reluctantly: a thread’s data is warm in its old core’s cache, and moving means starting cold.",
+        "",
+        "Phones and recent laptops mix fast, hungry cores with slow, frugal ones. There the question “who runs next?” becomes “who runs where?”, and on a Mac you answer it by labelling work as urgent or background.",
+        "",
+        "## Limits, and a mystery solved",
+        "You can also cap a group of processes. Kubernetes CPU limits do exactly this, and it surprises people. Here a busy loop has a limit of 20% of a core:"
+      ]
+    },
+    {
+      "type": "sim",
+      "sim": "scheduler",
+      "title": "Frozen by a limit",
+      "goal": "play at 8× and watch A. It has the core to itself, so why does it stop?",
+      "config": {
+        "cores": 1,
+        "sliceMs": 4,
+        "tasks": [
+          {
+            "name": "A",
+            "quotaMs": 20,
+            "periodMs": 100
+          }
+        ]
+      },
+      "caption": "Measured: 0.42 s of CPU in 2 s, with pauses of 79, 79, 79, 79, 83, 79 … ms."
+    },
+    {
+      "type": "text",
+      "md": "It doesn’t run at a fifth of the speed. It runs at full speed for 20 ms, then is frozen for 80 ms, over and over. If your service has mysterious 80 ms pauses, look here first."
+    },
+    {
+      "type": "callout",
+      "style": "depth",
+      "md": [
+        "```",
+        "running -> write, no waiting -> running",
+        "```",
+        "Printing to a terminal rarely blocks, so your process probably keeps its slice. Had it been reading from a slow disk, it would be off the CPU by now."
+      ]
+    },
+    {
+      "type": "text",
+      "md": "Threads take turns, and can be interrupted between any two instructions. What if two of them were changing the same thing?"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "id": "os.process",
+  "title": "A process: a program, running",
+  "tag": "memory, code, files",
+  "minutes": 7,
+  "summary": "A program is a file. A process is what you get when the kernel brings that file to life: a private memory, a place in the code, and a list of open things.",
+  "needs": [
+    "os.what-counts"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "md": "Open the same editor twice and you have one program and two processes. The kernel keeps a record for each process, and that record is most of what a process is:"
+    },
+    {
+      "type": "table",
+      "head": [
+        "The record holds",
+        "Meaning"
+      ],
+      "rows": [
+        [
+          "PID",
+          "Its number, and its parent’s number"
+        ],
+        [
+          "Address space",
+          "Which memory it can see"
+        ],
+        [
+          "Threads",
+          "One or more places in the code being executed"
+        ],
+        [
+          "File descriptors",
+          "A numbered list of open files, pipes and sockets"
+        ],
+        [
+          "Identity",
+          "Which user it acts for, and with what rights"
+        ],
+        [
+          "State",
+          "Running, ready, waiting, finished"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "md": [
+        "## Its memory, drawn from life",
+        "This is a real process. A small C program printed the addresses of its own parts."
+      ]
+    },
+    {
+      "type": "layers",
+      "rows": [
+        {
+          "label": "Kernel",
+          "note": "`0xffff…`",
+          "color": "blue"
+        },
+        {
+          "label": "Stack (local)",
+          "note": "`0x7ffdf5a188ec`",
+          "color": "green"
+        },
+        {
+          "label": "Libraries (printf)",
+          "note": "`0x7f781f460100`",
+          "color": "green"
+        },
+        {
+          "label": "nothing mapped here"
+        },
+        {
+          "label": "Heap (malloc)",
+          "note": "`0x5603acacd2a0`",
+          "color": "green"
+        },
+        {
+          "label": "Data (global)",
+          "note": "`0x56039ed36010`",
+          "color": "green"
+        },
+        {
+          "label": "Code (main)",
+          "note": "`0x56039ed331e9`",
+          "color": "green"
+        },
+        {
+          "label": "nothing mapped here"
+        }
+      ],
+      "caption": "High addresses at the top, 0x0 at the bottom, not to scale. The real one is 99.9% empty. Run it again and every address changes, on purpose, so attackers can’t guess where things are."
+    },
+    {
+      "type": "text",
+      "md": [
+        "Code and libraries come straight from files. The **heap** is where `malloc`, or your language’s objects, live. The **stack** holds local variables and the chain of function calls. Address 0 is deliberately left empty, so that a null pointer crashes at once rather than reading junk.",
+        "",
+        "## Being born: fork and exec",
+        "Unix creates processes in two moves, which seems strange until you see what the gap is for.",
+        "",
+        "1. **fork** copies the current process. Now there are two, identical, both returning from the same call. The parent gets the child’s PID, the child gets 0.",
+        "2. **exec** throws away a process’s memory and loads a different program into it. Same PID, new contents.",
+        "",
+        "Between the two, the child is still running the parent’s code, so it can rearrange itself: change directory, drop privileges, point its output at a file. That is all `ls > out.txt` is. The shell forks, the child swaps its output for the file, then becomes `ls`, which never knows.",
+        "",
+        "Windows does it in one call, `CreateProcess`, with a long list of options to cover the same ground."
+      ]
+    },
+    {
+      "type": "question",
+      "ref": "os.q.redirect-order"
+    },
+    {
+      "type": "question",
+      "ref": "os.q.fork-address"
+    },
+    {
+      "type": "text",
+      "md": [
+        "## File descriptors: the numbered list",
+        "When a process opens something, the kernel hands back a small number, and the process uses that number from then on. By convention three are open from the start: 0 is input, 1 is output, 2 is errors. So `write(1, …)` means “send this to my output”. Whether that is a screen, a file or another program was decided by whoever started the process.",
+        "",
+        "The same number system covers files, pipes, network sockets, timers and devices. This is what “everything is a file” means in practice: one set of verbs, `read`, `write` and `close`, for nearly everything.",
+        "",
+        "## Dying, and the undead",
+        "When a process ends, its memory is freed at once. But its record stays until the parent collects the exit code by calling `wait`. In between it is a **zombie**: no memory, no CPU, just a line in the table."
+      ]
+    },
+    {
+      "type": "code",
+      "output": true,
+      "code": [
+        "  PID  PPID STAT COMMAND",
+        "28517 28516 Z    python3",
+        "wait -> 7"
+      ],
+      "caption": "Z for zombie. Its parent calls wait, learns it exited with 7, and the record disappears."
+    },
+    {
+      "type": "text",
+      "md": [
+        "You can’t kill a zombie, since it is already dead. You fix its parent. If the parent dies first, PID 1 adopts the orphan and collects it. That is why containers whose main program never calls `wait` slowly fill with zombies.",
+        "",
+        "## Signals: a tap on the shoulder",
+        "The kernel can interrupt a process with a numbered **signal**. Ctrl+C sends SIGINT. `kill` sends SIGTERM, which a program can catch to tidy up. SIGKILL (9) can’t be caught, because the program is never told. Touch memory that isn’t yours and you get SIGSEGV, the famous segmentation fault.",
+        "",
+        "## Threads: several places at once",
+        "A process can have more than one **thread**. Each has its own stack and its own position in the code, and they share everything else: memory, files, identity. Linux barely tells the two apart. Both are made by the same call, `clone`, with flags for what to share.",
+        "",
+        "Here, starting and joining a thread cost about 15 µs, and forking even a tiny process about 105 µs. The price of a thread is different: nothing protects one from another. Level 6 is about that."
+      ]
+    },
+    {
+      "type": "question",
+      "ref": "os.q.threads-share"
+    },
+    {
+      "type": "callout",
+      "style": "depth",
+      "md": [
+        "```",
+        "PID 28470, state: running",
+        "file descriptor 1 -> your terminal",
+        "```",
+        "A process exists, and 1 is the output it was handed at birth. But it still can’t touch the screen."
+      ]
+    },
+    {
+      "type": "text",
+      "md": "A process can’t reach outside itself. So how did `write(1, …)` get out?"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../player/sim_player.dart';
+import '../../ui/painting.dart';
+import '../../ui/theme.dart';
+import 'model.dart';
+import 'painter.dart';
+
+class SchedulerView extends StatefulWidget {
+  const SchedulerView(this.model, {super.key});
+  final SchedulerModel model;
+
+  @override
+  State<SchedulerView> createState() => _SchedulerViewState();
+}
+
+class _SchedulerViewState extends State<SchedulerView> {
+  late final c = SimController<SchedState, SchedAction>(widget.model, stepsPerSecond: 4);
+  int _selected = 0;
+
+  /// The slider while a finger is on it. Recorded as one step on release.
+  double? _dragging;
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = widget.model.cores;
+    return SimPlayer<SchedState, SchedAction>(
+      controller: c,
+      height: (ctx, s) => SchedulerPainter.heightFor(s, cores, Pen.scaleOf(ctx)),
+      painter: (ctx, a, b, t) => SchedulerPainter(a, b, t, Palette.of(ctx), Pen.scaleOf(ctx), cores),
+      note: (s) => s.note,
+      controls: _controls,
+    );
+  }
+
+  Widget _controls(BuildContext context) {
+    final p = Palette.of(context);
+    final s = c.state;
+    final selected = _selected.clamp(0, s.tasks.length - 1);
+    final task = s.tasks[selected];
+    final full = s.tasks.length >= SchedulerModel.maxTasks;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text('Change', style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Wrap(
+                spacing: 6,
+                children: [
+                  for (final (i, t) in s.tasks.indexed)
+                    ChoiceChip(
+                      label: Text(t.name),
+                      selected: i == selected,
+                      showCheckmark: false,
+                      selectedColor: p.tasks[i % p.tasks.length],
+                      labelStyle: TextStyle(color: i == selected ? Colors.white : p.ink, fontWeight: FontWeight.w700),
+                      onSelected: (_) => setState(() => _selected = i),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            SizedBox(
+              width: 62,
+              child: Text('nice ${(_dragging ?? task.nice).round()}', style: Theme.of(context).textTheme.bodyMedium),
+            ),
+            Expanded(
+              child: Slider(
+                value: _dragging ?? task.nice.toDouble(),
+                min: -20,
+                max: 19,
+                divisions: 39,
+                label: '${(_dragging ?? task.nice).round()}',
+                onChanged: (v) => setState(() => _dragging = v),
+                onChangeEnd: (v) {
+                  _dragging = null;
+                  if (v.round() != task.nice) c.act(SetNice(selected, v.round()));
+                },
+              ),
+            ),
+          ],
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            OutlinedButton(
+              onPressed: full ? null : () => c.act(AddTask(sleeper: false)),
+              child: const Text('Add a busy loop'),
+            ),
+            OutlinedButton(
+              onPressed: full ? null : () => c.act(AddTask(sleeper: true)),
+              child: const Text('Add a sleeper'),
+            ),
+            FilterChip(label: const Text('Timer'), selected: s.timer, onSelected: (on) => c.act(SetTimer(on))),
+          ],
+        ),
+      ],
+    );
+  }
+}

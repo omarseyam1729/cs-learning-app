@@ -1,0 +1,189 @@
+{
+  "questions": [
+    {
+      "id": "os.q.three-wakers",
+      "type": "recall",
+      "prompt": "The kernel is mostly not running. Name the three kinds of event that wake it.",
+      "answer": [
+        "- **A system call:** a program asks for something.",
+        "- **A fault:** a program does something impossible.",
+        "- **An interrupt:** a device wants attention. The clock counts as a device."
+      ]
+    },
+    {
+      "id": "os.q.hi-syscalls",
+      "type": "choice",
+      "prompt": "You run `python3 -c \"print('hi')\"` on Linux. About how many times does the whole run ask the kernel for something?",
+      "options": [
+        "Once, to print",
+        "About 20",
+        "About 600",
+        "About 50,000"
+      ],
+      "answer": "C",
+      "explain": [
+        "The count was 593. Only the last handful have anything to do with your text. The rest is Python finding its libraries, reading its own modules and setting up memory.",
+        "",
+        "The same one-line program in C makes 39, or 18 if it carries its libraries inside itself. Node makes 676. A “small” program is mostly the cost of getting a runtime on its feet."
+      ]
+    },
+    {
+      "id": "os.q.redirect-order",
+      "type": "order",
+      "prompt": "You type `ls > out.txt`. Put the steps in order.",
+      "items": [
+        "The shell calls `fork`",
+        "The child opens `out.txt`",
+        "The child makes descriptor 1 point at the file",
+        "The child calls `exec` and becomes `ls`",
+        "`ls` writes to descriptor 1, as it always does"
+      ],
+      "explain": "The gap between fork and exec is the whole point. The child rearranges itself there, and `ls` needs no code for redirection."
+    },
+    {
+      "id": "os.q.fork-address",
+      "type": "choice",
+      "prompt": "A variable at address `0x7f5367bc83a0` holds 1. The process forks. The child stores 99 at that address. What does the parent now read there?",
+      "options": [
+        "99, it is the same address",
+        "1",
+        "It crashes"
+      ],
+      "answer": "B",
+      "explain": [
+        "```",
+        "child  0x7f5367bc83a0 = 99",
+        "parent 0x7f5367bc83a0 = 1",
+        "```",
+        "Same address, two values, at the same moment. The address is real only inside its own process. This one result is the whole of virtual memory in miniature, and level 7 shows how it is done."
+      ]
+    },
+    {
+      "id": "os.q.threads-share",
+      "type": "multi",
+      "prompt": "Which of these does each thread have for itself, instead of sharing with the other threads of its process?",
+      "options": [
+        "Its stack",
+        "The heap",
+        "Its position in the code",
+        "Open files",
+        "Which user it acts for"
+      ],
+      "answers": [
+        "A",
+        "C"
+      ],
+      "explain": "A thread is a stack and a place in the code. Memory, files and identity belong to the process, so every thread sees the same ones."
+    },
+    {
+      "id": "os.q.hlt",
+      "type": "choice",
+      "prompt": "A program in user mode simply executes a forbidden instruction: `hlt`, which stops the CPU. What happens?",
+      "options": [
+        "The machine freezes until reboot",
+        "Nothing, the CPU skips it",
+        "The CPU calls the kernel, which kills the program"
+      ],
+      "answer": "C",
+      "explain": [
+        "```",
+        "Segmentation fault",
+        "",
+        "kernel log:",
+        "traps: priv[26699] general protection fault",
+        "  ip:563baaf81131 error:0",
+        "```",
+        "The CPU noticed, refused, and jumped into the kernel to report it. The kernel had no good answer, so it sent the process a fatal signal. The rest of the machine never noticed."
+      ]
+    },
+    {
+      "id": "os.q.buffered-trips",
+      "type": "number",
+      "prompt": "The second version collects bytes in a buffer and hands them over 4,096 at a time. About how many trips to the kernel do 200,000 bytes take?",
+      "answer": 49,
+      "tolerance": 2,
+      "unit": "trips",
+      "explain": "200,000 / 4,096 is 48.8, so 49 trips: about 4,000 times fewer. The time fell only from 125 to 18 ms, because Python still has to run the loop 200,000 times."
+    },
+    {
+      "id": "os.q.clock",
+      "type": "choice",
+      "prompt": "A program reads the clock a million times with `clock_gettime`. How many system calls does that make on Linux?",
+      "options": [
+        "A million",
+        "About 250, one per clock tick",
+        "None"
+      ],
+      "answer": "C",
+      "explain": "The kernel places a small page of its own code and data inside every process, called the vDSO. The time is kept up to date there, so reading it is an ordinary function call. It took 21 ns here. Forcing the real system call took 291 ns."
+    },
+    {
+      "id": "os.q.slow-read",
+      "type": "choice",
+      "prompt": "Your program calls `read` on a slow disk. Its CPU core now…",
+      "options": [
+        "Waits with it",
+        "Runs some other program until the data arrives",
+        "Runs the kernel’s main loop"
+      ],
+      "answer": "B",
+      "explain": [
+        "The kernel marks your process as blocked and picks somebody else. Your program feels a long pause, but the core doesn’t idle unless nobody else wants it. When the drive signals that it is done, you go back in the queue.",
+        "",
+        "There is no main loop. If truly nobody wants the CPU, the kernel runs an idle task whose job is to put the core to sleep."
+      ]
+    },
+    {
+      "id": "os.q.wakeup-delay",
+      "type": "choice",
+      "prompt": "Four endless loops are fighting over one core. A fifth program there sleeps for 1 ms at a time. How late is it typically woken up?",
+      "options": [
+        "About 0.07 ms",
+        "About 4 ms, one slice",
+        "About 16 ms, after all four have had a turn"
+      ],
+      "answer": "A",
+      "explain": [
+        "The median was 67 µs late, about the same as on an idle core. A thread that has been asleep is owed CPU, so it cuts in front of the hogs at once.",
+        "",
+        "The worst of 1,000 wake-ups was 4.0 ms late: a full slice. Averages look lovely, and the tail is where the scheduler shows."
+      ]
+    },
+    {
+      "id": "os.q.race",
+      "type": "choice",
+      "prompt": "Without any protection, on two cores, the counter ends at about…",
+      "options": [
+        "40,000,000. Adding one is a single step",
+        "39,999,000. Collisions are rare",
+        "26,000,000"
+      ],
+      "answer": "C",
+      "explain": [
+        "```",
+        "25221476 of 40000000",
+        "26095026 of 40000000",
+        "26268115 of 40000000",
+        "```",
+        "Three runs. Over a third of the additions vanished, a different number each time. Adding one is three steps, and when two cores do them side by side, collisions are the normal case."
+      ]
+    },
+    {
+      "id": "os.q.missing-lock",
+      "type": "line",
+      "prompt": "Two threads run this at the same time, and `balance` sometimes goes below zero. Which line reads shared data without protection?",
+      "code": [
+        "void withdraw(int amount) {",
+        "  if (balance < amount) return;",
+        "  m.lock();",
+        "  balance -= amount;",
+        "  m.unlock();",
+        "}"
+      ],
+      "answers": [
+        2
+      ],
+      "explain": "Both threads can pass the check on line 2 before either takes the lock. Then both subtract. The check and the change belong together, so the lock has to come before the `if`."
+    }
+  ]
+}

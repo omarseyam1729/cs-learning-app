@@ -1,0 +1,32 @@
+{
+  "terms": [
+    {
+      "word": "Context switch",
+      "meaning": "Saving one thread’s registers and loading another’s."
+    },
+    {
+      "word": "File descriptor",
+      "meaning": "A small number standing for something a process has open."
+    },
+    {
+      "word": "Futex",
+      "meaning": "The system call behind locks: sleep until this number changes."
+    },
+    {
+      "word": "Interrupt",
+      "meaning": "A device asking for attention."
+    },
+    {
+      "word": "Preemption",
+      "meaning": "Taking the CPU from a thread that didn’t offer it."
+    },
+    {
+      "word": "System call",
+      "meaning": "A program’s request to the kernel."
+    },
+    {
+      "word": "Trap",
+      "meaning": "Any forced entry to the kernel."
+    }
+  ]
+}

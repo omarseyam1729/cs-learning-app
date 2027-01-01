@@ -1,0 +1,193 @@
+{
+  "id": "os.syscalls",
+  "title": "The gate: system calls",
+  "tag": "asking the kernel",
+  "minutes": 5,
+  "summary": "A system call looks like a function. It is really a request to stop, hand over the CPU, and let someone with more power do something for you.",
+  "needs": [
+    "os.process"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "md": [
+        "The CPU itself runs in one of at least two modes. In **user mode**, some instructions simply don’t work: you can’t talk to devices, change the memory map or switch off interrupts. In **kernel mode**, everything works. Your program always runs in user mode.",
+        "",
+        "A system call is the one legal way across, and the program doesn’t get to choose where it lands. It puts a request number in a register and executes a special instruction. The CPU changes mode and jumps to an address the kernel set up in advance. No other address is possible. That is what makes it a gate and not a hole."
+      ]
+    },
+    {
+      "type": "question",
+      "ref": "os.q.hlt"
+    },
+    {
+      "type": "text",
+      "md": [
+        "## Watching the gate",
+        "`strace` prints every crossing. Here is the end of a C program that prints “hi”:"
+      ]
+    },
+    {
+      "type": "code",
+      "output": true,
+      "code": [
+        "mprotect(0x4a5000, 20480, PROT_READ) = 0",
+        "write(1, \"hi\\n\", 3)                  = 3",
+        "exit_group(0)                        = ?"
+      ],
+      "caption": "Name, arguments, result. write returned 3 because it accepted three bytes."
+    },
+    {
+      "type": "text",
+      "md": "Linux has roughly 400 of these. You could live on twenty:"
+    },
+    {
+      "type": "table",
+      "head": [
+        "To do this",
+        "Ask with"
+      ],
+      "rows": [
+        [
+          "Work with files",
+          "`openat` `read` `write` `close` `lseek`"
+        ],
+        [
+          "Work with processes",
+          "`clone` `execve` `wait4` `exit_group` `kill`"
+        ],
+        [
+          "Work with memory",
+          "`mmap` `munmap` `mprotect` `brk`"
+        ],
+        [
+          "Talk to others",
+          "`socket` `connect` `accept4` `pipe2`"
+        ],
+        [
+          "Wait",
+          "`futex` `epoll_wait` `nanosleep`"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "md": "## What a crossing costs"
+    },
+    {
+      "type": "bars",
+      "log": true,
+      "rows": [
+        {
+          "label": "Function call",
+          "value": 1.5,
+          "display": "1.5 ns",
+          "color": "green"
+        },
+        {
+          "label": "Read the clock, no kernel",
+          "value": 21,
+          "display": "21 ns",
+          "color": "green"
+        },
+        {
+          "label": "Simplest system call",
+          "value": 250,
+          "display": "250 ns",
+          "color": "blue"
+        },
+        {
+          "label": "Switch to another program",
+          "value": 3000,
+          "display": "3 µs",
+          "color": "blue"
+        },
+        {
+          "label": "Start a thread",
+          "value": 15000,
+          "display": "15 µs",
+          "color": "blue"
+        },
+        {
+          "label": "Copy a process (fork)",
+          "value": 105000,
+          "display": "105 µs",
+          "color": "blue"
+        },
+        {
+          "label": "Force data onto the drive",
+          "value": 194000,
+          "display": "194 µs",
+          "color": "red"
+        },
+        {
+          "label": "Start a new program",
+          "value": 920000,
+          "display": "920 µs",
+          "color": "blue"
+        }
+      ],
+      "caption": "Measured, on a log scale: each step to the right multiplies the time. Green stays in your program, blue needs the kernel, red waits for hardware."
+    },
+    {
+      "type": "text",
+      "md": "The simplest system call costs more than a hundred function calls. That is cheap once and expensive a million times, so good programs batch. Here are 200,000 single bytes written to a file from Python, two ways:"
+    },
+    {
+      "type": "table",
+      "head": [
+        "",
+        "Trips to the kernel",
+        "Time"
+      ],
+      "rows": [
+        [
+          "`os.write` each byte",
+          "200,000",
+          "125 ms"
+        ],
+        [
+          "`f.write` each byte",
+          "see below",
+          "18 ms"
+        ]
+      ]
+    },
+    {
+      "type": "question",
+      "ref": "os.q.buffered-trips"
+    },
+    {
+      "type": "text",
+      "md": "This is also why output sometimes vanishes when a program crashes: it was still in the buffer, on your side of the gate."
+    },
+    {
+      "type": "question",
+      "ref": "os.q.clock"
+    },
+    {
+      "type": "text",
+      "md": [
+        "## Cutting the crossings further",
+        "**io_uring** goes one better. Program and kernel share two ring-shaped queues in memory. The program drops requests in one, the kernel drops results in the other, and one crossing can cover hundreds of operations. The catch has been safety: Google reported in 2023 that 60% of the kernel exploits sent to its bounty programme used io_uring, and switched it off for Android apps, ChromeOS and its own servers.",
+        "",
+        "## The contract",
+        "On Linux the system call numbers and meanings are a promise. A program built twenty years ago that speaks directly to the kernel should still run. Windows and macOS make the promise one step higher, at their system libraries, and reserve the right to change the numbers underneath."
+      ]
+    },
+    {
+      "type": "callout",
+      "style": "depth",
+      "md": [
+        "```",
+        "write(1, \"hi\\n\", 3)",
+        "```",
+        "The last thing your side does for this line. The next instruction runs in the kernel."
+      ]
+    },
+    {
+      "type": "text",
+      "md": "The CPU has changed mode and jumped into the kernel. What is in there?"
+    }
+  ]
+}

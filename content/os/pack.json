@@ -1,0 +1,33 @@
+{
+  "formatVersion": 1,
+  "id": "os",
+  "version": 1,
+  "title": "All the Way Down",
+  "subtitle": "Operating systems. Start at one line of Python, go one level deeper each time, and stop when you hit the chip.",
+  "color": "blue",
+  "questions": [
+    "questions/programs-and-kernel.json"
+  ],
+  "glossary": "glossary.json",
+  "groups": [
+    {
+      "title": "Your program’s world",
+      "color": "green",
+      "lessons": [
+        "lessons/00-the-one-idea.json",
+        "lessons/01-what-counts.json",
+        "lessons/02-a-process.json",
+        "lessons/03-the-gate.json"
+      ]
+    },
+    {
+      "title": "Inside the kernel",
+      "color": "blue",
+      "lessons": [
+        "lessons/04-inside-the-kernel.json",
+        "lessons/05-sharing-the-cpu.json",
+        "lessons/06-sharing-without-breaking.json"
+      ]
+    }
+  ]
+}

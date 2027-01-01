@@ -1,0 +1,270 @@
+{
+  "id": "os.locks",
+  "title": "Sharing without breaking",
+  "tag": "races and locks",
+  "minutes": 6,
+  "summary": "If two threads can be interrupted anywhere, then any change that takes more than one step can be caught half done.",
+  "needs": [
+    "os.scheduler"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "md": "Two threads each add 1 to the same counter, 20 million times. The answer should be 40,000,000."
+    },
+    {
+      "type": "question",
+      "ref": "os.q.race"
+    },
+    {
+      "type": "text",
+      "md": "The line `counter++` compiles to three instructions: load it, add one, store it back. Between any two of them, the other thread can run."
+    },
+    {
+      "type": "sim",
+      "sim": "threads",
+      "title": "Lose an update",
+      "goal": "make the counter end at 8 by choosing who moves. Then press “Try every ordering”.",
+      "config": {
+        "shared": {
+          "counter": 7
+        },
+        "threads": [
+          {
+            "name": "A",
+            "code": [
+              "# counter++",
+              "load r1, counter",
+              "add r1, 1",
+              "store counter, r1"
+            ]
+          },
+          {
+            "name": "B",
+            "code": [
+              "# counter++",
+              "load r1, counter",
+              "add r1, 1",
+              "store counter, r1"
+            ]
+          }
+        ],
+        "expect": "counter == 9"
+      },
+      "caption": "Play picks a random thread for each step."
+    },
+    {
+      "type": "text",
+      "md": [
+        "This is a **race condition**. It is the nastiest kind of bug, because it depends on timing, and passes every test on your machine.",
+        "",
+        "## Fix one: make it a single step",
+        "CPUs have **atomic** instructions that do load, add and store as one indivisible action. They give the right answer, 40,000,000, every time. They suit one number at a time.",
+        "",
+        "## Fix two: a lock",
+        "For anything bigger, use a **mutex**. One thread holds it, the others wait, and the code between lock and unlock has the data to itself."
+      ]
+    },
+    {
+      "type": "sim",
+      "sim": "threads",
+      "title": "The same counter, with a lock",
+      "goal": "let A take the lock, then try to get B in before A is finished.",
+      "config": {
+        "shared": {
+          "counter": 7
+        },
+        "locks": [
+          "m"
+        ],
+        "threads": [
+          {
+            "name": "A",
+            "code": [
+              "lock m",
+              "# counter++",
+              "load r1, counter",
+              "add r1, 1",
+              "store counter, r1",
+              "unlock m"
+            ]
+          },
+          {
+            "name": "B",
+            "code": [
+              "lock m",
+              "# counter++",
+              "load r1, counter",
+              "add r1, 1",
+              "store counter, r1",
+              "unlock m"
+            ]
+          }
+        ],
+        "expect": "counter == 9"
+      }
+    },
+    {
+      "type": "text",
+      "md": "Waiting is the interesting part. A lock is just a number in memory. Taking a free one is a single atomic instruction, with no kernel involved. Only when the lock is already taken does the thread make a system call, `futex`, that says “put me to sleep until this number changes”. So locks are cheap until they are fought over:"
+    },
+    {
+      "type": "table",
+      "head": [
+        "Per addition",
+        "Alone",
+        "Two threads fighting"
+      ],
+      "rows": [
+        [
+          "Atomic",
+          "6 ns",
+          "27 ns"
+        ],
+        [
+          "Mutex",
+          "19 ns",
+          "145 ns"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "md": "Adding a second thread made the work *slower*. More threads only help when they mostly leave each other alone."
+    },
+    {
+      "type": "question",
+      "ref": "os.q.missing-lock"
+    },
+    {
+      "type": "text",
+      "md": "## The family of locks"
+    },
+    {
+      "type": "table",
+      "head": [
+        "Tool",
+        "Use it when"
+      ],
+      "rows": [
+        [
+          "Mutex",
+          "One at a time, and waiting may take a while"
+        ],
+        [
+          "Spinlock",
+          "Waiting is a few dozen ns, or you aren’t allowed to sleep, as in an interrupt. It loops until free"
+        ],
+        [
+          "Read-write lock",
+          "Many readers, few writers"
+        ],
+        [
+          "Semaphore",
+          "Up to N at a time, such as 10 database connections"
+        ],
+        [
+          "Condition variable",
+          "Sleep until something becomes true: “the queue isn’t empty”"
+        ],
+        [
+          "RCU",
+          "Reads vastly outnumber writes. Readers take no lock at all; a writer makes a new copy, switches the pointer, and frees the old one when every reader has moved on"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "md": [
+        "The Linux kernel leans on RCU heavily. It is how millions of lookups a second can go through the same table without anyone waiting.",
+        "",
+        "## Deadlock",
+        "Thread A holds lock `m` and wants `n`. Thread B holds `n` and wants `m`. Neither will ever move."
+      ]
+    },
+    {
+      "type": "sim",
+      "sim": "threads",
+      "title": "Build a deadlock",
+      "goal": "get both threads stuck. It takes only four steps.",
+      "config": {
+        "shared": {
+          "total": 0
+        },
+        "locks": [
+          "m",
+          "n"
+        ],
+        "threads": [
+          {
+            "name": "A",
+            "code": [
+              "lock m",
+              "lock n",
+              "atomic_add total, 1",
+              "unlock n",
+              "unlock m"
+            ]
+          },
+          {
+            "name": "B",
+            "code": [
+              "lock n",
+              "lock m",
+              "atomic_add total, 1",
+              "unlock m",
+              "unlock n"
+            ]
+          }
+        ],
+        "expect": "total == 2"
+      }
+    },
+    {
+      "type": "text",
+      "md": "Here is a real one, seen from outside:"
+    },
+    {
+      "type": "code",
+      "output": true,
+      "code": [
+        "26413 S (sleeping) __futex_wait  cpu=0",
+        "26415 S (sleeping) __futex_wait  cpu=0",
+        "26416 S (sleeping) __futex_wait  cpu=0"
+      ],
+      "caption": "The main thread and both victims. A deadlock looks like calm: no CPU, no error, no progress."
+    },
+    {
+      "type": "text",
+      "md": [
+        "The usual cure is a rule: everybody takes locks in the same order. If all threads take `m` before `n`, the circle can’t form.",
+        "",
+        "A cousin is **priority inversion**. A low-priority thread holds a lock that a high-priority one needs, while a medium one hogs the CPU so that the low one never runs to release it. This kept resetting the Mars Pathfinder probe in 1997. The cure is to lend the lock holder the waiter’s priority.",
+        "",
+        "## And in Python?",
+        "Python’s global lock protects the interpreter, not your logic. A thread can still be switched out between reading a value and writing it back. Newer free-threaded builds remove that lock, which makes this whole chapter your problem too."
+      ]
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "md": "If two threads touch it and at least one writes, something must protect it."
+    },
+    {
+      "type": "callout",
+      "style": "depth",
+      "md": [
+        "```",
+        "mutex_lock(terminal)",
+        "  copy \"hi\\n\"",
+        "mutex_unlock(terminal)",
+        "```",
+        "Two programs can print to the same terminal. A lock keeps one write from landing in the middle of another."
+      ]
+    },
+    {
+      "type": "text",
+      "md": "Threads share memory and processes don’t, even at the same address. How?"
+    }
+  ]
+}

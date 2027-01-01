@@ -1,0 +1,126 @@
+{
+  "id": "os.what-counts",
+  "title": "What counts as the OS?",
+  "tag": "mostly programs",
+  "minutes": 4,
+  "summary": "Most of what you’d call the operating system is ordinary programs. The kernel is the small part that isn’t.",
+  "needs": [
+    "os.one-idea"
+  ],
+  "blocks": [
+    {
+      "type": "layers",
+      "rows": [
+        {
+          "label": "Apps",
+          "note": "browser, editor, your script",
+          "color": "green"
+        },
+        {
+          "label": "Desktop and shell",
+          "note": "windows, icons, the terminal",
+          "color": "green"
+        },
+        {
+          "label": "System services",
+          "note": "login, Wi-Fi, updates, sound",
+          "color": "green"
+        },
+        {
+          "label": "Libraries",
+          "note": "libc, and the system’s own APIs",
+          "color": "green"
+        },
+        {
+          "label": "Kernel",
+          "note": "processes, memory, files, devices",
+          "color": "blue"
+        },
+        {
+          "label": "Hardware",
+          "note": "CPU, RAM, drive, network card",
+          "color": "red"
+        }
+      ],
+      "caption": "A whole operating system."
+    },
+    {
+      "type": "text",
+      "md": [
+        "Everything in green runs as a normal program with no special powers over the hardware. The taskbar can crash and restart. So can the terminal, and on many systems even the login service. Only the blue part can’t.",
+        "",
+        "That split explains a few things that otherwise look odd:",
+        "",
+        "- **“Linux” is only a kernel.** Ubuntu is that kernel plus a few thousand ordinary programs. Android is the same kernel with almost completely different programs on top, which is why it feels nothing like Ubuntu.",
+        "- **A Linux app won’t run on Windows** even on the same processor. The machine code is fine. It asks for things in a way the other kernel doesn’t understand.",
+        "- **WSL 2** runs Linux apps on Windows by running an actual Linux kernel in a light virtual machine beside the Windows one."
+      ]
+    },
+    {
+      "type": "table",
+      "head": [
+        "System",
+        "Kernel",
+        "Usually runs on"
+      ],
+      "rows": [
+        [
+          "Windows",
+          "NT",
+          "x86, some ARM"
+        ],
+        [
+          "macOS, iOS",
+          "XNU",
+          "ARM (Macs were x86 until 2020)"
+        ],
+        [
+          "Android",
+          "Linux",
+          "ARM"
+        ],
+        [
+          "Ubuntu, Debian, most servers",
+          "Linux",
+          "x86 and ARM"
+        ],
+        [
+          "ChromeOS",
+          "Linux",
+          "x86 and ARM"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "md": [
+        "## Three helpers worth knowing by name",
+        "**The shell** (bash, zsh, PowerShell) is a program that reads a line, starts another program, and waits for it. It has no special rights.",
+        "",
+        "**PID 1** is the first program the kernel starts. On most Linux systems it is systemd, on a Mac launchd. It starts all the others. If it ever exits, Linux panics, because there is nobody left to run the place.",
+        "",
+        "**libc**, the C library, is the translator between programs and the kernel. Python, Node, Java and most others sit on top of it. When Python prints, some C code underneath does the asking."
+      ]
+    },
+    {
+      "type": "question",
+      "ref": "os.q.hi-syscalls"
+    },
+    {
+      "type": "callout",
+      "style": "depth",
+      "md": [
+        "593 requests to the kernel, and the 2 that matter:",
+        "```",
+        "write(1, \"hi\", 2)",
+        "write(1, \"\\n\", 1)",
+        "```",
+        "Python’s one line became two writes, the text and then the newline, to something called 1. We’ll find out what 1 is next."
+      ]
+    },
+    {
+      "type": "text",
+      "md": "All of those green boxes are running programs. What is a running program, exactly?"
+    }
+  ]
+}
