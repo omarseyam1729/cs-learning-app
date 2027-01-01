@@ -13,12 +13,14 @@ Levels 0 to 20 of the guide became 38 short lessons. The text is shortened throu
 | Level 6, interleaving table | A fixed table: 7, 7, 8, 8 | The thread lab, starting from the same 7 |
 | Level 6, deadlock | Locks A and B, threads 1 and 2 | Locks m and n, threads A and B, to match the lab |
 
-## Every Layer (networking), to apply when those lessons are written
+## Every Layer (networking)
 
-| Chapter | Problem |
-|---|---|
-| 14 | The retransmission timer code uses `max(200, srtt + 4 * rttvar)` as "Linux". Linux applies the 200 ms floor to the variance term, so the timeout is never below SRTT + 200 ms. To be checked against the kernel source. |
-| 18 | "Always has forward secrecy, except for 0-RTT data" leaves out resumption with a pre-shared key alone. |
-| 25 | "Four to six times quicker": the 5% run is 6.5 times quicker. |
-| 26 | The Finished message is given as 74 bytes, but frame 16 in the capture is 80. |
-| 26 | "Each costs at least one round trip" conflicts with the 0-RTT column of the same chapter. |
+The 26 chapters became 84 short lessons. The text is shortened throughout; details moved behind "Go deeper" or were left out.
+
+| Chapter | In the book | In the app |
+|---|---|---|
+| 14 | The retransmission timer code uses `max(200, srtt + 4 * rttvar)` as "Linux" | The safety margin is at least 200 ms, so the timeout is never below SRTT + 200 ms. Not checked against the kernel source. |
+| 18 | "Always has forward secrecy, except for 0-RTT data" | Resumption with a pre-shared key alone is named as an exception too |
+| 25 | Fast retransmit makes two runs "four to six times quicker" | "Between 2 and 6.5 times" for all three runs (2.0, 6.5 and 4.3) |
+| 26 | The Finished message is given as 74 bytes, but frame 16 in the capture is 80 | The size isn't mentioned |
+| 26 | "Each costs at least one round trip", which conflicts with the 0-RTT column | Only says that each step waits for the one before |

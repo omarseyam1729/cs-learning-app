@@ -1,0 +1,160 @@
+{
+  "id": "net.congestion",
+  "title": "Not too fast",
+  "minutes": 6,
+  "needs": [
+    "net.tcp-loss"
+  ],
+  "cards": [
+    {
+      "title": "October 1986",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The line between two sites in Berkeley falls from 32,000 to 40 bits per second."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The queues were full, packets got lost, and every computer sent everything again. Which filled the queues even more."
+        }
+      ]
+    },
+    {
+      "title": "The unknown limit",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "How much can the network take? It depends on everyone else, and no router tells you."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So TCP tries: a little more each time, until something gets lost. This limit is the **congestion window**."
+        }
+      ]
+    },
+    {
+      "title": "Grow and cut",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The network carries 24 here. Play, then cause losses yourself."
+        },
+        {
+          "type": "sim",
+          "sim": "congestion",
+          "config": {
+            "start": 1,
+            "ssthresh": 16,
+            "capacity": 24,
+            "controls": [
+              "loss",
+              "timeout"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The phases",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Slow start",
+              "note": "doubles each round trip: 10, 20, 40",
+              "color": "green"
+            },
+            {
+              "label": "Careful",
+              "note": "plus 1 per round trip",
+              "color": "green"
+            },
+            {
+              "label": "Three repeats",
+              "note": "cut in half, and go on",
+              "color": "amber"
+            },
+            {
+              "label": "Time ran out",
+              "note": "back to 1",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.slow-start",
+            "type": "number",
+            "prompt": "The first window is 10 packets, and doubles each round trip. How many round trips does a page of 69 packets need?",
+            "answer": 3,
+            "explain": "10 + 20 + 40 = 70. So short pages never reach full speed, however fast your line is.",
+            "unit": "round trips"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Is it fair?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two downloads share a line, one with 800 packets on the way, one with 100."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Both add the same amount. But a cut in half hurts the big one more. After a while they are equal: 351 and 349 in a simulation."
+        }
+      ]
+    },
+    {
+      "title": "The long way back",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "10 Gbit/s over 100 ms needs 85,000 packets on the way. After one loss, +1 each time: over an hour."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**CUBIC**, the standard in Linux, cuts only to 70%, climbs quickly to where it broke, waits there, and then tries more."
+        }
+      ]
+    },
+    {
+      "title": "A different question",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "CUBIC",
+            "md": "“Was something lost?” It fills the queues until they overflow."
+          },
+          "right": {
+            "title": "BBR",
+            "md": "“How fast do confirmations come, and how long do they take?” It tries to keep queues short."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "On lines where packets get lost for other reasons, such as radio, BBR is much faster."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Two limits: the receiver’s room, and the network’s. Nobody tells you the second one.",
+    "**Slow start** doubles every round trip. Then +1 each time, and a cut after a loss.",
+    "**CUBIC** is the usual method today. **BBR** measures speed and delay instead of waiting for losses."
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "id": "net.security",
+  "title": "Who attacks what?",
+  "minutes": 5,
+  "needs": [
+    "net.cloud"
+  ],
+  "cards": [
+    {
+      "title": "The router in the meeting room",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A company has an expensive firewall. Somebody plugs a cheap Wi-Fi router into a socket, for convenience."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Now anyone in the car park is inside. Security has to hold on **every** layer."
+        }
+      ]
+    },
+    {
+      "title": "Four questions first",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "What do I protect?",
+              "color": "green"
+            },
+            {
+              "label": "Who might want it, and where are they?",
+              "color": "green"
+            },
+            {
+              "label": "What could they do from there?",
+              "color": "green"
+            },
+            {
+              "label": "Which of it is worth the effort?",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This is a **threat model**. Without one, you buy devices at random."
+        }
+      ]
+    },
+    {
+      "title": "“I am the router”",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "v",
+                "label": "Anna",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "router: MAC 01"
+              },
+              {
+                "id": "r",
+                "label": "Router",
+                "icon": "router",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "MAC 01"
+              },
+              {
+                "id": "a",
+                "label": "Attacker",
+                "icon": "attacker",
+                "color": "red",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "MAC 66"
+              }
+            ],
+            "links": [
+              [
+                "v",
+                "r"
+              ],
+              [
+                "v",
+                "a"
+              ],
+              [
+                "a",
+                "r"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "ARP believes every answer, even to a question nobody asked.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "v",
+                    "label": ".1 is at 66",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "Anna notes it.",
+                "set": {
+                  "v": "router: MAC 66"
+                },
+                "mark": [
+                  "v"
+                ]
+              },
+              {
+                "note": "Now Anna’s packets go to the attacker …",
+                "move": [
+                  {
+                    "from": "v",
+                    "to": "a",
+                    "label": "data"
+                  }
+                ]
+              },
+              {
+                "note": "… who passes them on. Anna notices nothing.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "data",
+                    "color": "red"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What helps",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Good switches",
+              "note": "remember who got which address from DHCP, and drop lies",
+              "color": "green"
+            },
+            {
+              "label": "Login at the socket",
+              "note": "before the port carries anything (802.1X)",
+              "color": "green"
+            },
+            {
+              "label": "Encryption",
+              "note": "then the attacker sees only noise",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Nobody checks the sender",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "IP doesn’t check whether the sender’s address is true."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Every provider **could** drop packets with a false sender as they leave. But that protects others, not themselves. So not everyone does it."
+        }
+      ]
+    },
+    {
+      "title": "Blind trust, layer by layer",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Believes",
+            "Any"
+          ],
+          "rows": [
+            [
+              "ARP",
+              "“I have this address”"
+            ],
+            [
+              "DHCP",
+              "“I am the server”"
+            ],
+            [
+              "IP",
+              "sender"
+            ],
+            [
+              "DNS",
+              "first answer"
+            ],
+            [
+              "BGP",
+              "“these addresses are mine”"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "All of them were made for a world of friends."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.defence-depth",
+            "type": "choice",
+            "prompt": "Your traffic is encrypted from end to end with TLS. An attacker takes over the Wi-Fi. What can they still do?",
+            "options": [
+              "Read your passwords",
+              "Cut the connection, and see whom you talk to",
+              "Change the page"
+            ],
+            "answer": "B",
+            "explain": "TLS makes the way unimportant for reading and changing. It can’t stop someone from cutting the line."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "First ask: what do I protect, and from whom?",
+    "The lower layers believe everyone: ARP, DHCP, the sender’s address, BGP.",
+    "Several independent walls, and encryption from end to end."
+  ]
+}

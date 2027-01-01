@@ -1,0 +1,232 @@
+{
+  "id": "net.stack-tcp",
+  "title": "TCP by hand",
+  "minutes": 6,
+  "needs": [
+    "net.stack"
+  ],
+  "cards": [
+    {
+      "title": "What is a connection?",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "key = (address, port)",
+            "conn = self.conns.get(key)"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "This is it. An entry in a dictionary."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Two tabs in your browser use different ports, so they have different entries."
+        }
+      ]
+    },
+    {
+      "title": "Four numbers",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "una",
+              "note": "the oldest byte not yet confirmed",
+              "color": "green"
+            },
+            {
+              "label": "nxt",
+              "note": "the next new byte to send",
+              "color": "green"
+            },
+            {
+              "label": "wnd",
+              "note": "what the receiver can take",
+              "color": "amber"
+            },
+            {
+              "label": "cwnd",
+              "note": "what the network can take, we guess",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The heart",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "off = nxt - una",
+              "room = min(wnd, cwnd) - off",
+              "chunk = buf[off : off + room]",
+              "send(chunk)",
+              "nxt += len(chunk)"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "pump",
+                "vars": {
+                  "una": "0",
+                  "nxt": "0",
+                  "wnd": "8",
+                  "cwnd": "4"
+                },
+                "note": "12 bytes are waiting. Nothing is on the way."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "room": "4"
+                },
+                "note": "The smaller limit counts: 4."
+              },
+              {
+                "line": 4,
+                "out": "send 0-3\n"
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "nxt": "4"
+                },
+                "note": "4 on the way. No more room, so we stop."
+              },
+              {
+                "line": 1,
+                "vars": {
+                  "una": "4",
+                  "cwnd": "8"
+                },
+                "note": "A confirmation! una moves on, and cwnd grows."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "room": "8"
+                }
+              },
+              {
+                "line": 4,
+                "out": "send 4-11\n"
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "nxt": "12"
+                },
+                "note": "Each confirmation makes room for the next bytes."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Receiving is easy",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "if seq == rcv_nxt:",
+            "    rcv_nxt += len(data)",
+            "    app(data)",
+            "send_ack(rcv_nxt)"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "In order? Take it. Otherwise throw it away. In both cases say what we want next."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A real TCP would keep the early pieces."
+        }
+      ]
+    },
+    {
+      "title": "After 4 GB",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The numbers have 32 bits. After 4,294,967,295 comes 0. Is 5 later than 4,294,967,290?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Yes! So never compare with `>`. Subtract, and see which half the result falls into."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A mistake here shows up once every 4 GB. Those are the worst."
+        }
+      ]
+    },
+    {
+      "title": "“Connection refused”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A SYN arrives for a port where nobody listens. What do we do?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Send a RST. That’s where the error message comes from that you’ve seen a hundred times."
+        }
+      ]
+    },
+    {
+      "title": "curl believes it",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "* Connected to 10.25.0.2 port 80",
+            "> GET / HTTP/1.1",
+            "< HTTP/1.1 200 OK",
+            "< Content-Length: 30",
+            "Hello from a hand-made stack!"
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.pump-min",
+            "type": "choice",
+            "prompt": "Why does the sender take the **smaller** of both windows?",
+            "options": [
+              "To save memory",
+              "If it exceeds one of them, either the receiver or the network is overrun",
+              "It’s a habit"
+            ],
+            "answer": "B",
+            "explain": "They protect two different things, and both limits must hold at the same time."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A connection is an entry in a dictionary, on both sides. There is nothing in between.",
+    "The sender needs few variables: the oldest unconfirmed byte, the next one, and two limits.",
+    "Confirmations drive the sender."
+  ]
+}

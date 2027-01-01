@@ -1,0 +1,243 @@
+{
+  "id": "net.formats",
+  "title": "Numbers and records as bytes",
+  "minutes": 5,
+  "needs": [
+    "net.quic-move"
+  ],
+  "cards": [
+    {
+      "title": "A bag of bytes",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You send the number 1000, the name Zoë and a list of points. The other side gets bytes."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Where does one thing end? Which byte comes first? How is ë written? TCP knows none of it."
+        }
+      ]
+    },
+    {
+      "title": "Which end first?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The number `0A0B0C0D` in memory and on the line:"
+        },
+        {
+          "type": "table",
+          "head": [
+            "",
+            ""
+          ],
+          "rows": [
+            [
+              "your laptop",
+              "0D 0C 0B 0A"
+            ],
+            [
+              "the network",
+              "0A 0B 0C 0D"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Most processors store the small end first. Internet headers send the big end first, and `htonl` converts."
+        }
+      ]
+    },
+    {
+      "title": "Don’t send structs",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "struct { uint8_t type;",
+            "         uint32_t length; };"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "1 + 4 bytes. What goes out if you just send it?"
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "output": true,
+          "code": [
+            "01 fa 13 8e 00 00 00 05"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Eight bytes. Three are padding, filled with leftovers from your memory. Perhaps part of a password."
+        }
+      ]
+    },
+    {
+      "title": "JSON",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "{\"id\":150,\"name\":\"Asha\",",
+            " \"active\":true,",
+            " \"scores\":[98,87,300]}"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "59 bytes. Everyone can read it, people too."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "One trap: many programs store all numbers as floats, exact only up to 2^53. Send long IDs as text."
+        }
+      ]
+    },
+    {
+      "title": "The same in Protobuf",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "08 96 01",
+            "12 04 41 73 68 61",
+            "18 01",
+            "22 04 62 57 ac 02"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "17 bytes. Where have the names gone?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Both sides have a **schema**: field 1 is the id, field 2 the name. Only the number is sent."
+        }
+      ]
+    },
+    {
+      "title": "How 150 becomes 96 01",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "150 = 1 0010110",
+              "low 7 bits:  0010110",
+              "more follow: 1",
+              "first byte:  10010110 = 96",
+              "the rest:    00000001 = 01"
+            ],
+            "left": "Encoding",
+            "steps": [
+              {
+                "line": 1,
+                "call": "varint",
+                "vars": {
+                  "value": "150"
+                },
+                "note": "150 needs 8 bits. Each byte has room for 7."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "byte": "0010110"
+                },
+                "note": "The lowest 7 first."
+              },
+              {
+                "line": 3,
+                "vars": {
+                  "byte": "10010110"
+                },
+                "note": "The top bit says: another byte follows."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "sent": "96"
+                }
+              },
+              {
+                "line": 5,
+                "vars": {
+                  "byte": "00000001",
+                  "sent": "96 01"
+                },
+                "note": "Top bit 0: this was the last one."
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "Small numbers need one byte, big ones more."
+        }
+      ]
+    },
+    {
+      "title": "Two versions at once",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Old and new programs run side by side for a while. How do you change the format?"
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Add fields with new numbers",
+              "note": "old programs skip them",
+              "color": "green"
+            },
+            {
+              "label": "Never use a number again",
+              "note": "old data would be misread",
+              "color": "red"
+            },
+            {
+              "label": "Always have a default",
+              "note": "old data lacks the new field",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.protobuf-reuse",
+            "type": "choice",
+            "prompt": "You delete field 4, “score”. Later you need a field “age”. Which number?",
+            "options": [
+              "4, it is free again",
+              "A new one"
+            ],
+            "answer": "B",
+            "explain": "Somewhere, old messages with a score in field 4 still exist. They would be read as an age. Mark 4 as reserved."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Both sides must agree what each byte means: order, lengths, types.",
+    "Never send a struct as it lies in memory. Write it field by field.",
+    "**JSON** sends the names along. **Protobuf** sends only numbers, and needs the schema."
+  ]
+}

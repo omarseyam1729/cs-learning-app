@@ -1,0 +1,264 @@
+{
+  "id": "net.remote",
+  "title": "Logging in, telling the time",
+  "minutes": 5,
+  "needs": [
+    "net.apps"
+  ],
+  "cards": [
+    {
+      "title": "A shell on the other side of the world",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "**SSH**, port 22: an encrypted line to another computer."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "First the server proves who it is. Then you do. Then one connection carries everything: commands, files, other ports."
+        }
+      ]
+    },
+    {
+      "title": "“The identity has changed!”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "On your first visit, SSH notes the server’s key. Next time it is different, and you get a loud warning."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Either the server was set up again, or someone is in the middle. Find out **before** you delete the old line."
+        }
+      ]
+    },
+    {
+      "title": "Logging in without a password",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "You",
+                "icon": "laptop",
+                "text": "private key"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green",
+                "text": "public key"
+              }
+            ],
+            "steps": [
+              {
+                "note": "I’m Asha, and I have this key.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "public key"
+                  }
+                ]
+              },
+              {
+                "note": "I know it. Sign this connection.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "prove it",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Signed with the private key.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "signature"
+                  }
+                ]
+              },
+              {
+                "note": "It fits. Come in.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "welcome",
+                    "color": "green"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "Through the back door, politely",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The database can only be reached from a jump host. You want to use it on your laptop."
+        },
+        {
+          "type": "code",
+          "code": [
+            "ssh -L 5433:db.internal:5432 \\",
+            "    jump-host"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Now your port 5433 **is** the database, through the encrypted line."
+        }
+      ]
+    },
+    {
+      "title": "What time is it?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You ask a clock far away. Until the answer arrives, it’s already wrong. How do you correct that?"
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "You",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Time server",
+                "icon": "clock",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "I’m sending at 10.000 by my clock.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "10.000"
+                  }
+                ]
+              },
+              {
+                "note": "Received at 10.120, sent back at 10.121.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "10.120, 10.121",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "It’s 10.041 on my clock.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "c",
+                    "label": "10.041",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "On the way for 40 ms altogether. So my clock is 100 ms slow.",
+                "mark": [
+                  "c"
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "The weak spot",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It assumes that both directions take the same time."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With 35 ms there and 5 ms back, the result is wrong by 15 ms, and NTP can’t notice."
+        }
+      ]
+    },
+    {
+      "title": "Who cares about a clock?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Certificates",
+              "note": "“not yet valid”",
+              "color": "amber"
+            },
+            {
+              "label": "Logins",
+              "note": "some fail if you are 5 minutes off",
+              "color": "amber"
+            },
+            {
+              "label": "Logs",
+              "note": "which event came first?",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.ssh-key",
+            "type": "choice",
+            "prompt": "Someone copies `authorized_keys` from the server. Can they log in with it?",
+            "options": [
+              "Yes",
+              "No, it contains only public keys"
+            ],
+            "answer": "B",
+            "explain": "A public key only checks signatures. To make one, you need the private key, and it’s on your laptop, behind a passphrase, you hope."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**SSH** logs you in on another computer, encrypted. Your private key never leaves your machine.",
+    "**NTP** keeps clocks together by measuring how long the question took.",
+    "Many other things fail when clocks disagree: certificates, logins, logs."
+  ]
+}

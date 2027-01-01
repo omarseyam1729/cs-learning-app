@@ -1,0 +1,201 @@
+{
+  "id": "net.ipv6",
+  "title": "Enough addresses for everyone",
+  "minutes": 5,
+  "needs": [
+    "net.tunnels"
+  ],
+  "cards": [
+    {
+      "title": "Why not just longer addresses?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "IPv4 ran out of addresses. Why not simply make the field bigger?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Because every router and every computer reads this header. Another size means another protocol."
+        }
+      ]
+    },
+    {
+      "title": "How many?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "128 bits: about 3.4 × 10^38. A single home network has 2^64 of them, four billion times the whole of IPv4."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "In March 2026, half of Google’s users came over IPv6 for the first time. You probably use it without knowing."
+        }
+      ]
+    },
+    {
+      "title": "Writing it short",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "2001:0db8:0000:0000:0008:0800:200c:417a",
+              "2001:db8:0:0:8:800:200c:417a",
+              "2001:db8::8:800:200c:417a"
+            ],
+            "left": "Address",
+            "steps": [
+              {
+                "line": 1,
+                "note": "Eight groups of four hex digits."
+              },
+              {
+                "line": 2,
+                "note": "Rule 1: leave out zeros at the start of a group."
+              },
+              {
+                "line": 3,
+                "note": "Rule 2: the longest run of zero groups becomes ::, once."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why only once?",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "2001:db8::1::5"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Eight groups in all, four are missing. But how many belong to each `::`? Nobody can tell."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.v6-short",
+            "type": "choice",
+            "prompt": "How do you shorten `2001:0db8:0000:0000:0000:00a0:0000:0001`?",
+            "options": [
+              "2001:db8::a0:0:1",
+              "2001:db8::a::1",
+              "2001:db8:0:0:0:a::1"
+            ],
+            "answer": "A",
+            "explain": "The longest run has three groups, and becomes `::`. `00a0` becomes `a0`: only zeros at the front may go. The single 0 stays."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two halves",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The first 64 bits are the network, the last 64 the device."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Your provider gives you a /56, for instance. That makes 2^8 = 256 networks, for one home."
+        }
+      ]
+    },
+    {
+      "title": "Several addresses at once",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Starts with",
+            "Works"
+          ],
+          "rows": [
+            [
+              "2… or 3…",
+              "in the whole Internet"
+            ],
+            [
+              "fe80:",
+              "on this cable or Wi-Fi only"
+            ],
+            [
+              "fd…",
+              "inside your company"
+            ],
+            [
+              "ff…",
+              "for a group"
+            ],
+            [
+              "::1",
+              "this computer itself"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Who are you?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "At first, the last half was made from the MAC address. So websites could recognise your laptop everywhere."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Today, devices make up random numbers, and change them about once a day."
+        }
+      ]
+    },
+    {
+      "title": "A header on a diet",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "IPv4",
+            "md": "20 to 60 bytes. Checksum, options, fragments. Recalculated at every router."
+          },
+          "right": {
+            "title": "IPv6",
+            "md": "Always 40 bytes. None of it. Special wishes go into extra headers behind it."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Routers don’t cut",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Too big? The router drops the packet and reports it. Only the sender may cut."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Every link must carry at least 1,280 bytes. If you stay below that, you are always safe."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "IPv6 addresses have 128 bits. Leave out leading zeros, and **one** run of zeros becomes `::`.",
+    "A normal network is a **/64**: you plan networks, and never count hosts again.",
+    "The header is simpler: always 40 bytes, no checksum, and routers never cut packets."
+  ]
+}

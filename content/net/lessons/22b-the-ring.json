@@ -1,0 +1,293 @@
+{
+  "id": "net.cdn",
+  "title": "The ring, and being close",
+  "minutes": 5,
+  "needs": [
+    "net.infra"
+  ],
+  "cards": [
+    {
+      "title": "Who keeps what?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "4 cache servers, 10,000 users. Simple rule: server = hash(user) mod 4."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Now a fifth comes. How many users move?"
+        },
+        {
+          "type": "bars",
+          "wait": true,
+          "rows": [
+            {
+              "label": "hash mod N",
+              "value": 79.6,
+              "display": "80%",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Four of five caches are suddenly useless, and everything hits the database."
+        }
+      ]
+    },
+    {
+      "title": "A circle",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each server and each user gets a place on a circle. You belong to the next server clockwise."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "A",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "B",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ]
+              },
+              {
+                "id": "c",
+                "label": "C",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": "d",
+                "label": "D",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "e",
+                "label": "E",
+                "icon": "server",
+                "color": "amber",
+                "at": [
+                  2,
+                  2
+                ],
+                "hidden": true
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "b",
+                "c"
+              ],
+              [
+                "c",
+                "d"
+              ],
+              [
+                "d",
+                "a"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Everyone between B and C belongs to C.",
+                "mark": [
+                  "c"
+                ]
+              },
+              {
+                "note": "The new server E stands between B and C.",
+                "show": [
+                  "e"
+                ],
+                "unlink": [
+                  [
+                    "b",
+                    "c"
+                  ]
+                ],
+                "link": [
+                  [
+                    "b",
+                    "e"
+                  ],
+                  [
+                    "e",
+                    "c"
+                  ]
+                ],
+                "mark": [
+                  "e"
+                ]
+              },
+              {
+                "note": "Only users between B and E move, from C to E. Everyone else stays.",
+                "mark": [
+                  "e"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Measured",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "hash mod N",
+              "value": 79.6,
+              "display": "80%",
+              "color": "red"
+            },
+            {
+              "label": "The ring",
+              "value": 17.6,
+              "display": "18%",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Best possible would be 20% for a fifth server: its fair share. (This run gave it a little less.)"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "In practice, each server gets about 100 places on the circle. Otherwise one of them may end up with half of everything."
+        }
+      ]
+    },
+    {
+      "title": "Close to you",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "London to Sydney and back takes 250 ms or more, whatever you pay. So put copies near the people."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is a **CDN**: hundreds of places that keep your pictures, scripts and films."
+        }
+      ]
+    },
+    {
+      "title": "How do you find the nearest?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Through DNS",
+              "note": "a different address, depending on who asks",
+              "color": "green"
+            },
+            {
+              "label": "Through routing",
+              "note": "the same address everywhere, and the nearest wins",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.cdn-dynamic",
+            "type": "choice",
+            "prompt": "Your page is different for everyone, so nothing can be kept. Does a CDN still help?",
+            "options": [
+              "No",
+              "Yes, because the greetings are shorter"
+            ],
+            "answer": "B",
+            "explain": "TCP and TLS end nearby, so their round trips are short. From there, a warm connection to your server is already waiting. And a CDN swallows attacks."
+          }
+        }
+      ]
+    },
+    {
+      "title": "What’s in front of your program?",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "CDN",
+              "note": "copies, TLS",
+              "color": "green"
+            },
+            {
+              "label": "Filter (WAF)",
+              "note": "blocks typical attacks",
+              "color": "green"
+            },
+            {
+              "label": "Load balancer",
+              "note": "picks a server",
+              "color": "green"
+            },
+            {
+              "label": "Gateway",
+              "note": "logins, limits",
+              "color": "green"
+            },
+            {
+              "label": "Your program",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "If a request fails, first find out **which of them** answered."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "`hash mod N` moves almost everything when a server is added.",
+    "**Consistent hashing** puts servers on a circle: only a small part moves.",
+    "A **CDN** is a cache close to your users. It helps even if nothing can be cached."
+  ]
+}

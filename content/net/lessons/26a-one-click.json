@@ -1,0 +1,345 @@
+{
+  "id": "net.one-click",
+  "title": "One click, every layer",
+  "minutes": 6,
+  "needs": [
+    "net.stack-loss"
+  ],
+  "cards": [
+    {
+      "title": "https://shop.example/",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You press Enter. What happens, before anything is sent?"
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Take the address apart",
+              "note": "https means port 443 and TLS",
+              "color": "green"
+            },
+            {
+              "label": "Look for a copy, or an open connection",
+              "color": "green"
+            },
+            {
+              "label": "Name to number",
+              "note": "not known: so ask DNS",
+              "color": "green"
+            },
+            {
+              "label": "Which way?",
+              "note": "not my network: so to the router",
+              "color": "green"
+            },
+            {
+              "label": "The router’s MAC?",
+              "note": "not known either: ARP",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The whole trip",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "l",
+                "label": "Laptop",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "r",
+                "label": "Router",
+                "icon": "router",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "d",
+                "label": "DNS",
+                "icon": "globe",
+                "color": "purple",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Shop",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  2
+                ]
+              }
+            ],
+            "links": [
+              [
+                "l",
+                "r"
+              ],
+              [
+                "r",
+                "d"
+              ],
+              [
+                "r",
+                "s"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Frames 1 and 2: who is the router?",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "r",
+                    "label": "ARP?"
+                  }
+                ]
+              },
+              {
+                "note": "Me.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "l",
+                    "label": "02:00…:01",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "3 and 4: which number has shop.example?",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "d",
+                    "label": "DNS?"
+                  }
+                ]
+              },
+              {
+                "note": "One question, one answer, no greeting.",
+                "move": [
+                  {
+                    "from": "d",
+                    "to": "l",
+                    "label": "…113.80",
+                    "color": "purple"
+                  }
+                ]
+              },
+              {
+                "note": "5 to 7: TCP says hello.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "s",
+                    "label": "SYN"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "l",
+                    "label": "SYN ACK",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "8 to 16: TLS says hello. Keys, certificate, signature.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "s",
+                    "label": "keys"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "l",
+                    "label": "keys, proof",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "17: at last, the question itself.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "s",
+                    "label": "GET /"
+                  }
+                ]
+              },
+              {
+                "note": "20: and the page.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "l",
+                    "label": "200 OK",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "22 to 25: goodbye.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "s",
+                    "label": "FIN"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Look at the clock",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "17   4.093  laptop: GET /",
+            "18   4.188  server: ticket, 255 bytes",
+            "19  45.893  laptop: ACK",
+            "20  45.953  server: the page"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "In this network, a round trip takes 0.04 ms. What happened between 18 and 19?"
+        }
+      ]
+    },
+    {
+      "title": "Two polite machines",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Nothing was lost. Nobody was busy."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "The server",
+              "note": "“I’ve sent a small piece. I’ll wait for the ACK before the next one.”",
+              "color": "amber"
+            },
+            {
+              "label": "The laptop",
+              "note": "“I have nothing to say. I’ll wait 40 ms, perhaps the ACK can ride along.”",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "You know it: Nagle and the delayed ACK."
+        }
+      ]
+    },
+    {
+      "title": "One line",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Before",
+              "value": 46.53,
+              "display": "46.5 ms",
+              "color": "red"
+            },
+            {
+              "label": "With TCP_NODELAY",
+              "value": 4.83,
+              "display": "4.8 ms",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Until the first byte of the page. Nobody planned this: it was in Python’s own web server. No tool reported an error."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.arp-gateway",
+            "type": "choice",
+            "prompt": "The laptop wants to reach 203.0.113.80. Why does it ask ARP for **192.168.50.1**?",
+            "options": [
+              "A mistake",
+              "The server is in another network, so the next hop is the router",
+              "The server has no MAC address"
+            ],
+            "answer": "B",
+            "explain": "ARP works only on your own link. The IP address says where the packet goes in the end, the MAC address only where it goes next."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Again, please",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You reload a second later, over the same connection. Which of the 25 frames are left?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Only the question, the answer, and an ACK. No ARP, no DNS, no greetings. That’s why connections are kept."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "First DNS, then TCP, then TLS, then HTTP. Each waits for the one before.",
+    "25 frames for a page of 18 bytes.",
+    "Everything worked, and still 42 ms were lost to waiting. Only the clock showed it."
+  ]
+}

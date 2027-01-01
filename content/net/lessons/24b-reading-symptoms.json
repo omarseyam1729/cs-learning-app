@@ -1,0 +1,235 @@
+{
+  "id": "net.symptoms",
+  "title": "Reading the symptoms",
+  "minutes": 5,
+  "needs": [
+    "net.troubleshooting"
+  ],
+  "cards": [
+    {
+      "title": "Two that look alike",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "You",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "Port 81. Nobody is listening.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "SYN :81"
+                  }
+                ]
+              },
+              {
+                "note": "“Refused”, after a millisecond.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "RST",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "Port 8081. A firewall throws it away.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "SYN :8081",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "Once more …",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "SYN :8081",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "… and once more. “Timed out”, after a long time.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "SYN :8081",
+                    "lost": true
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.refused-firewall",
+            "type": "choice",
+            "prompt": "“Connection refused”, immediately. A colleague says: “the firewall!” Likely?",
+            "options": [
+              "Yes",
+              "Rather not: the machine answered, but nobody is listening on that port"
+            ],
+            "answer": "B",
+            "explain": "Most firewalls stay silent. Check whether the program runs, and whether it listens on 127.0.0.1 only."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Patterns worth knowing",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Pattern",
+            "Think of"
+          ],
+          "rows": [
+            [
+              "By number yes, by name no",
+              "DNS"
+            ],
+            [
+              "Small yes, big no",
+              "MTU"
+            ],
+            [
+              "Here yes, from outside no",
+              "127.0.0.1"
+            ],
+            [
+              "Fails after a pause",
+              "NAT forgot you"
+            ],
+            [
+              "Half of all requests fail",
+              "one of two servers"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Where does the time go?",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "DNS",
+              "value": 4,
+              "display": "0.004 s",
+              "color": "grey"
+            },
+            {
+              "label": "TCP",
+              "value": 150,
+              "display": "0.150 s",
+              "color": "blue"
+            },
+            {
+              "label": "TLS",
+              "value": 306,
+              "display": "0.306 s",
+              "color": "amber"
+            },
+            {
+              "label": "Server",
+              "value": 2200,
+              "display": "2.200 s",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "`curl -w` measures each part. Here the network is innocent: the **server** thinks for two seconds."
+        }
+      ]
+    },
+    {
+      "title": "Exactly five seconds",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "DNS takes 5.0 seconds, every time. What is it?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A round number is a time limit. The first resolver is dead, and after 5 seconds the second one is asked."
+        }
+      ]
+    },
+    {
+      "title": "Who says 502?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A status code means: the network worked, up to whoever wrote it."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So look for the author. Send a request with a number of your own in a header, and search for it in all the logs. The last place where it appears is next to the fault."
+        }
+      ]
+    },
+    {
+      "title": "Listening in",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "tcpdump -n -i any tcp port 443"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Record at **both** ends, if you can. If it left here and never arrived there, it got lost in between."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "And be careful: recordings contain private things."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Refused** is an answer. **Timeout** is silence.",
+    "Small things work and big ones hang: think of the MTU.",
+    "Split slowness into its parts before you suspect anything."
+  ]
+}

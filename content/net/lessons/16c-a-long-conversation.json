@@ -1,0 +1,223 @@
+{
+  "id": "net.session",
+  "title": "A long conversation",
+  "minutes": 5,
+  "needs": [
+    "net.text"
+  ],
+  "cards": [
+    {
+      "title": "3 of 4 gigabytes",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your upload is at 3 GB when the train enters a tunnel. The connection is dead. Start again?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "TCP remembers nothing. So the two programs must remember."
+        }
+      ]
+    },
+    {
+      "title": "Go on where you stopped",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Phone",
+                "icon": "phone"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green",
+                "text": "has 0"
+              }
+            ],
+            "steps": [
+              {
+                "note": "The upload has a name.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "upload-42"
+                  }
+                ]
+              },
+              {
+                "note": "I have nothing of it yet.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "from 0",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Three pieces arrive. Then the tunnel.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "1, 2, 3"
+                  }
+                ],
+                "set": {
+                  "s": "has 3000"
+                }
+              },
+              {
+                "note": "The fourth doesn’t get through.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "4",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "A new connection, but the same name.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "upload-42"
+                  }
+                ]
+              },
+              {
+                "note": "I have 3,000 bytes.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "from 3000",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "The rest, and a fingerprint of the whole file to compare.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "4, 5, SHA-256"
+                  }
+                ],
+                "set": {
+                  "s": "complete"
+                }
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.resume",
+            "type": "choice",
+            "prompt": "Why does the **server** say where to go on, and not the phone?",
+            "options": [
+              "The phone has no memory",
+              "The phone only knows what it has sent, not what arrived",
+              "It is a tradition"
+            ],
+            "answer": "B",
+            "explain": "Everything that was on the way when the connection broke is missing, and only the receiver knows what it really holds."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Who are you again?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You typed in your password once. Every later click is a new request. How does the site know you?"
+        },
+        {
+          "type": "compare",
+          "left": {
+            "title": "A number",
+            "md": "Your browser sends a random ID. The server looks it up in its table."
+          },
+          "right": {
+            "title": "A signed pass",
+            "md": "It says: “Asha, valid until 6 pm”, with a signature. No table needed."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Which is better?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Someone’s laptop was stolen. Lock them out, now!"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With the ID: delete one line. Done."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With the pass: it stays valid until 6 pm. So such passes should be short-lived."
+        }
+      ]
+    },
+    {
+      "title": "Many conversations, one line",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Ten downloads over one connection: every piece gets a number that says where it belongs."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This is **multiplexing**. HTTP/2, QUIC and SSH do it."
+        }
+      ]
+    },
+    {
+      "title": "Layers 5 and 6",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The OSI model has layers of their own for all this: session and presentation."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "In the Internet, nobody built them. But the jobs remain, and your program or its libraries must do them. Use the layers as a checklist."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **session** outlives the connection: who you are, and how far you’ve got.",
+    "After an interruption, the receiver says where to go on. Sent isn’t the same as received.",
+    "A session ID can be cancelled at once. A signed token needs no lookup."
+  ]
+}

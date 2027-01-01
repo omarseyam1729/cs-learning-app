@@ -1,0 +1,246 @@
+{
+  "id": "net.backpressure",
+  "title": "Too much",
+  "minutes": 5,
+  "needs": [
+    "net.failures"
+  ],
+  "cards": [
+    {
+      "title": "Use it again",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A new connection costs one or two round trips, and starts slowly."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So keep some open and lend them out: a **pool**. In Python that means one `Session`, not one per request."
+        }
+      ]
+    },
+    {
+      "title": "The error after the quiet night",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The first request in the morning fails. The second works. Every day."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A router on the way forgot the sleeping connection. Nobody told your pool."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Throw connections away after a short idle time, before the router does."
+        }
+      ]
+    },
+    {
+      "title": "A proxy in the middle",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Fast sender",
+                "icon": "server",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "x",
+                "label": "Proxy",
+                "icon": "queue",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "empty"
+              },
+              {
+                "id": "c",
+                "label": "Slow reader",
+                "icon": "phone",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "p",
+                "x"
+              ],
+              [
+                "x",
+                "c"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The data comes quickly.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "x",
+                    "label": "data"
+                  }
+                ],
+                "set": {
+                  "x": "half full"
+                }
+              },
+              {
+                "note": "It leaves slowly.",
+                "move": [
+                  {
+                    "from": "x",
+                    "to": "c",
+                    "label": "data",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "The proxy could keep everything, until its memory is full.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "x",
+                    "label": "data"
+                  }
+                ],
+                "set": {
+                  "x": "full"
+                },
+                "mark": [
+                  "x"
+                ]
+              },
+              {
+                "note": "Better: stop reading.",
+                "mark": [
+                  "x"
+                ]
+              },
+              {
+                "note": "Then TCP’s window shrinks to 0, and the sender must wait.",
+                "move": [
+                  {
+                    "from": "x",
+                    "to": "p",
+                    "label": "window 0",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "The pressure has travelled back to the source.",
+                "mark": [
+                  "p"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "When the queue is full",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Let them wait",
+              "note": "if nothing may get lost: files",
+              "color": "green"
+            },
+            {
+              "label": "Throw something away",
+              "note": "if only the newest counts: sensors",
+              "color": "green"
+            },
+            {
+              "label": "Say no at once",
+              "note": "if someone is waiting: 429 or 503",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A queue without a limit only hides the problem until the memory is full."
+        }
+      ]
+    },
+    {
+      "title": "Stopping politely",
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.shutdown",
+            "type": "order",
+            "prompt": "You restart a server that is busy. In which order?",
+            "items": [
+              "Report “not healthy”, so that nothing new arrives",
+              "Close the listening socket",
+              "Finish what is in progress, with a time limit",
+              "Close the remaining connections and exit"
+            ],
+            "explain": "If you simply stop, requests break in the middle. Each update of your program would be a small outage."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Too many open files",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each connection is an open file. Often only 1,024 are allowed."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Raise the limit, and look for the place where you forget to close them."
+        }
+      ]
+    },
+    {
+      "title": "Practise the bad days",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "On your laptop, the network is perfect. So break it on purpose: delay, loss, a server that accepts and says nothing."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "On Linux, `tc netem` adds delay and loss to a network card. Toxiproxy does it between two programs."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Keep connections in a **pool**: opening one is expensive.",
+    "**Backpressure**: a slow reader must slow down the writer.",
+    "Put a limit on every queue, and decide what happens when it’s full."
+  ]
+}

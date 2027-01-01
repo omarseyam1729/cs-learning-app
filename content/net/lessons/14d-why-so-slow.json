@@ -1,0 +1,368 @@
+{
+  "id": "net.slow-tcp",
+  "title": "Why is it so slow?",
+  "minutes": 5,
+  "needs": [
+    "net.congestion"
+  ],
+  "cards": [
+    {
+      "title": "A fast line, a slow download",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "1 Gbit/s, 100 ms round trip, one packet in 10,000 lost. How fast is one connection?"
+        },
+        {
+          "type": "bars",
+          "wait": true,
+          "rows": [
+            {
+              "label": "The line",
+              "value": 1000,
+              "display": "1,000 Mbit/s",
+              "color": "grey"
+            },
+            {
+              "label": "Classic TCP",
+              "value": 14,
+              "display": "14 Mbit/s",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A rule of thumb",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "speed = (MSS / round trip)",
+            "        × 1.22 / √loss"
+          ]
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Half the round trip",
+              "note": "twice the speed",
+              "color": "green"
+            },
+            {
+              "label": "A quarter of the loss",
+              "note": "also only twice the speed",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So a server close to you helps more than anything. That is the idea of a CDN."
+        }
+      ]
+    },
+    {
+      "title": "Someone is uploading",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your video call breaks up as soon as someone sends photos. The line isn’t even full."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Photos",
+                "icon": "phone",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "c",
+                "label": "Call",
+                "icon": "laptop",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "q",
+                "label": "Router",
+                "icon": "queue",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "empty"
+              },
+              {
+                "id": "i",
+                "label": "Internet",
+                "icon": "cloud",
+                "color": "grey",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "p",
+                "q"
+              ],
+              [
+                "c",
+                "q"
+              ],
+              [
+                "q",
+                "i"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "TCP sends more and more, until something is lost.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "q",
+                    "label": "photos"
+                  }
+                ],
+                "set": {
+                  "q": "filling"
+                }
+              },
+              {
+                "note": "But the router’s queue is huge. Nothing gets lost.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "q",
+                    "label": "photos"
+                  }
+                ],
+                "set": {
+                  "q": "1 second full"
+                },
+                "mark": [
+                  "q"
+                ]
+              },
+              {
+                "note": "Your voice goes to the end of the queue.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "q",
+                    "label": "voice",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "And leaves one second later.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "i",
+                    "label": "voice",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The cure",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Good routers drop **early**, as soon as packets wait too long. And they give each connection its own queue."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Try it: run `ping` during a large upload. From 20 to 400 ms? Then it’s your router, and a faster plan may not help."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "The best-known method is called FQ-CoDel. Routers can also **mark** packets instead of dropping them (ECN)."
+        }
+      ]
+    },
+    {
+      "title": "40 ms out of nowhere",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Client",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "The program writes the header first.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "header"
+                  }
+                ]
+              },
+              {
+                "note": "Then the data. TCP holds it back: first confirm the small piece.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "c",
+                    "label": "wait for ACK",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "The server also waits: maybe I can send the ACK with the answer.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "s",
+                    "label": "wait for more",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "After 40 ms, it gives in.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "ACK",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Now the rest goes out.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "data"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        },
+        {
+          "type": "text",
+          "md": "Write everything at once, or set `TCP_NODELAY`."
+        }
+      ]
+    },
+    {
+      "title": "One for all",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One lost packet, and everything behind it waits, even if it belongs to another picture on the page."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This is **head-of-line blocking**. It can’t be fixed inside TCP, because TCP promises order. So: QUIC."
+        }
+      ]
+    },
+    {
+      "title": "A checklist",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Window",
+              "note": "window / round trip: below the line’s speed?",
+              "color": "green"
+            },
+            {
+              "label": "Loss",
+              "note": "even 0.01% matters",
+              "color": "green"
+            },
+            {
+              "label": "Size",
+              "note": "short transfers never get going",
+              "color": "green"
+            },
+            {
+              "label": "The program",
+              "note": "is it slow itself?",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.window-limit",
+            "type": "choice",
+            "prompt": "Window 1 MB, round trip 100 ms, on a 1 Gbit/s line. You buy 10 Gbit/s. How much faster is it?",
+            "options": [
+              "10 times",
+              "2 times",
+              "Not at all"
+            ],
+            "answer": "C",
+            "explain": "1 MB / 0.1 s = 80 Mbit/s, on any line. Only a bigger window or a shorter way helps."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A tiny loss on a long way costs most of the speed.",
+    "**Bufferbloat**: a full queue in your router makes everything wait.",
+    "Before you buy a faster line, find out what limits you."
+  ]
+}

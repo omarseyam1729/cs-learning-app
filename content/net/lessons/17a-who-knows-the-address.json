@@ -1,0 +1,354 @@
+{
+  "id": "net.dns",
+  "title": "Who knows the address?",
+  "minutes": 5,
+  "needs": [
+    "net.session"
+  ],
+  "cards": [
+    {
+      "title": "Names and numbers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You type www.example.com. IP needs a number."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "At the beginning there was one list for the whole Internet, and everyone copied it. That didn’t last long."
+        }
+      ]
+    },
+    {
+      "title": "A chain of reception desks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You ask for Priya in Accounts."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "The front desk",
+              "note": "“No idea. But Accounts is on floor 3.”",
+              "color": "green"
+            },
+            {
+              "label": "Floor 3",
+              "note": "“Accounts? That’s office 12.”",
+              "color": "green"
+            },
+            {
+              "label": "Office 12",
+              "note": "“Priya? Extension 4711.”",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Each knows only the next step, and DNS works the same way."
+        }
+      ]
+    },
+    {
+      "title": "The long way",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Laptop",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "r",
+                "label": "Resolver",
+                "icon": "gear",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": [
+                  "knows nothing"
+                ]
+              },
+              {
+                "id": "o",
+                "label": "Root",
+                "icon": "globe",
+                "color": "grey",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "c",
+                "label": "com",
+                "icon": "server",
+                "color": "purple",
+                "at": [
+                  2,
+                  1
+                ]
+              },
+              {
+                "id": "e",
+                "label": "example.com",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  2
+                ]
+              }
+            ],
+            "links": [
+              [
+                "p",
+                "r"
+              ],
+              [
+                "r",
+                "o"
+              ],
+              [
+                "r",
+                "c"
+              ],
+              [
+                "r",
+                "e"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The laptop asks once, and waits.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "r",
+                    "label": "www?"
+                  }
+                ]
+              },
+              {
+                "note": "The resolver starts at the top.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "o",
+                    "label": "www?"
+                  }
+                ]
+              },
+              {
+                "note": "“Ask com. Here is the address.”",
+                "move": [
+                  {
+                    "from": "o",
+                    "to": "r",
+                    "label": "ask com",
+                    "color": "grey"
+                  }
+                ],
+                "set": {
+                  "r": [
+                    "com: …"
+                  ]
+                }
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "c",
+                    "label": "www?"
+                  }
+                ]
+              },
+              {
+                "note": "“Ask example.com.”",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "r",
+                    "label": "ask example",
+                    "color": "purple"
+                  }
+                ],
+                "set": {
+                  "r": [
+                    "com: …",
+                    "example: …"
+                  ]
+                }
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "e",
+                    "label": "www?"
+                  }
+                ]
+              },
+              {
+                "note": "This one really knows.",
+                "move": [
+                  {
+                    "from": "e",
+                    "to": "r",
+                    "label": "192.0.2.10",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "r": [
+                    "com: …",
+                    "example: …",
+                    "www: .10"
+                  ]
+                }
+              },
+              {
+                "note": "Done. And the resolver remembers all of it.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "p",
+                    "label": "192.0.2.10",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Three roles",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Your computer",
+              "note": "asks one question and waits",
+              "color": "green"
+            },
+            {
+              "label": "The resolver",
+              "note": "walks and remembers: your provider’s, or 1.1.1.1",
+              "color": "amber"
+            },
+            {
+              "label": "The responsible server",
+              "note": "answers only for its own names",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The second time",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A minute later, someone asks for shop.example.com. Where does the resolver begin?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Directly at example.com. It still knows the rest."
+        }
+      ]
+    },
+    {
+      "title": "13 servers for everyone?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The root has only 13 names, from a to m. Does the whole Internet hang on 13 computers?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No. Hundreds of machines all over the world share the same addresses, and routing leads you to one nearby. This is called **anycast**."
+        }
+      ]
+    },
+    {
+      "title": "Buying a name",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Registry",
+              "note": "runs the list for .com",
+              "color": "green"
+            },
+            {
+              "label": "Registrar",
+              "note": "the shop where you buy the name",
+              "color": "green"
+            },
+            {
+              "label": "DNS host",
+              "note": "runs the servers with your records",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The last two are often one company, but they are two jobs."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.dns-order",
+            "type": "order",
+            "prompt": "Nothing is remembered yet. In which order does the resolver ask for `www.example.com`?",
+            "items": [
+              "A root server",
+              "A server for com",
+              "The server for example.com"
+            ],
+            "explain": "From the right to the left. Each one only points to the next, and the last one has the answer."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**DNS** is a tree of servers. Each knows its own names, and who knows more.",
+    "Your computer asks a **resolver**. The resolver does the walking and remembers the answers.",
+    "Names are read from the right: com, then example, then www."
+  ]
+}

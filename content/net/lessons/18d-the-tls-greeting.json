@@ -1,0 +1,264 @@
+{
+  "id": "net.tls-handshake",
+  "title": "The TLS greeting",
+  "minutes": 5,
+  "needs": [
+    "net.certificates"
+  ],
+  "cards": [
+    {
+      "title": "Everything together",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Browser",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server"
+              }
+            ],
+            "steps": [
+              {
+                "note": "What I can do, my number, and the site I want.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "Hello, number"
+                  }
+                ]
+              },
+              {
+                "note": "My number. From here on, both have the key.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "Hello, number"
+                  }
+                ]
+              },
+              {
+                "note": "Encrypted: who I am.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "certificate",
+                    "color": "purple"
+                  }
+                ]
+              },
+              {
+                "note": "And the proof: I sign everything said so far.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "signature",
+                    "color": "purple"
+                  }
+                ]
+              },
+              {
+                "note": "The same fingerprint of it all on both sides?",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "finished",
+                    "color": "purple"
+                  }
+                ]
+              },
+              {
+                "note": "The first question.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "GET /",
+                    "color": "purple"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        },
+        {
+          "type": "text",
+          "md": "Purple is encrypted."
+        }
+      ]
+    },
+    {
+      "title": "Why sign everything so far?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If someone on the way had changed a single byte, for instance to force an older, weaker method, the signature wouldn’t fit."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "And because your number is part of it, nobody can use an old signature again."
+        }
+      ]
+    },
+    {
+      "title": "After that",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Every piece of data travels in a **record**:"
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Type, length",
+              "note": "5 bytes, readable",
+              "color": "grey"
+            },
+            {
+              "label": "Your data",
+              "note": "encrypted",
+              "color": "green"
+            },
+            {
+              "label": "Seal",
+              "note": "16 bytes: shows any change",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A record can span several packets, and is only opened when all of it is there."
+        }
+      ]
+    },
+    {
+      "title": "What does the café see?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Hidden",
+            "Visible"
+          ],
+          "rows": [
+            [
+              "the page you read",
+              "the server’s IP address"
+            ],
+            [
+              "passwords, cookies",
+              "how much, and when"
+            ],
+            [
+              "the certificate",
+              "the site’s name"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Why is the name visible?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One server hosts a thousand sites. It must know which certificate to show, before anything is encrypted."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "New: the name is encrypted with a key that the browser got from DNS. That’s **ECH**."
+        }
+      ]
+    },
+    {
+      "title": "The second visit",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The server gave you a ticket. Next time, certificate and signature are skipped."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "And with 0-RTT, your question travels in the very first packet. Only for harmless questions: it could be played back."
+        }
+      ]
+    },
+    {
+      "title": "Old versions",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "TLS 1.2",
+            "TLS 1.3"
+          ],
+          "rows": [
+            [
+              "Round trips",
+              "2",
+              "1"
+            ],
+            [
+              "Certificate",
+              "readable",
+              "encrypted"
+            ],
+            [
+              "Weak methods",
+              "possible",
+              "removed"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "TLS 1.0 and 1.1 should be switched off."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.tls-visible",
+            "type": "choice",
+            "prompt": "You open `https://clinic.example/results?id=7`. What can the café’s Wi-Fi learn?",
+            "options": [
+              "Everything",
+              "Probably “clinic.example”, but not the rest",
+              "Nothing at all"
+            ],
+            "answer": "B",
+            "explain": "The path, the number and the answer are encrypted. The name is usually readable, and the size of the answer as well."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "TLS 1.3 needs one round trip: key numbers out, key numbers and proof back.",
+    "Everything after the second message is encrypted, even the certificate.",
+    "Still visible: IP addresses, sizes, times, and usually the site’s name."
+  ]
+}

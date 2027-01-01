@@ -1,0 +1,228 @@
+{
+  "id": "net.dns-records",
+  "title": "Records, and why changes take time",
+  "minutes": 5,
+  "needs": [
+    "net.dns"
+  ],
+  "cards": [
+    {
+      "title": "What a record looks like",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "www.example.com.  300  A  192.0.2.10"
+          ]
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Name",
+              "note": "www.example.com.",
+              "color": "green"
+            },
+            {
+              "label": "TTL",
+              "note": "300 seconds",
+              "color": "amber"
+            },
+            {
+              "label": "Type",
+              "note": "A",
+              "color": "green"
+            },
+            {
+              "label": "Data",
+              "note": "192.0.2.10",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The ones you’ll meet",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Type",
+            "Says"
+          ],
+          "rows": [
+            [
+              "A, AAAA",
+              "the address, IPv4 or IPv6"
+            ],
+            [
+              "CNAME",
+              "same as that other name"
+            ],
+            [
+              "MX",
+              "mail goes there"
+            ],
+            [
+              "NS",
+              "these servers know more"
+            ],
+            [
+              "TXT",
+              "free text, used as proof"
+            ],
+            [
+              "HTTPS",
+              "how best to connect"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Moving house",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You change the address at 12:00. The TTL is one day. A resolver looked you up at 11:00."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Until 11:00 tomorrow, it sends people to the old house. Nobody tells it anything."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "misconception",
+          "md": "DNS changes spread across the Internet."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No. Old copies run out, one by one."
+        }
+      ]
+    },
+    {
+      "title": "How to move properly",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "1. Lower the TTL to 60 seconds",
+              "color": "green"
+            },
+            {
+              "label": "2. Wait for the old TTL, one day",
+              "color": "green"
+            },
+            {
+              "label": "3. Change the address",
+              "color": "green"
+            },
+            {
+              "label": "4. Keep the old server running a bit",
+              "color": "green"
+            },
+            {
+              "label": "5. Raise the TTL again",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "“No” is remembered too",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You open new.example.com, and only then create it."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Your resolver remembers: doesn’t exist! For some minutes, you are the only one who can’t see your new page."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.cname-apex",
+            "type": "choice",
+            "prompt": "Why can’t `example.com` itself be a CNAME?",
+            "options": [
+              "It is too short",
+              "A CNAME must stand alone, but the top of a zone needs other records",
+              "CNAMEs are only for mail"
+            ],
+            "answer": "B",
+            "explain": "At example.com there must also be NS and SOA records. Many DNS hosts offer a trick: they look up the other name themselves and answer with its address."
+          }
+        }
+      ]
+    },
+    {
+      "title": "“dig shows the right thing!”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "But your program connects to the old address. Why?"
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "/etc/hosts",
+              "note": "a line there wins over DNS",
+              "color": "amber"
+            },
+            {
+              "label": "The program remembers",
+              "note": "longer than it may",
+              "color": "amber"
+            },
+            {
+              "label": "Search domains",
+              "note": "“db” became “db.corp.example”",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "`dig` asks only DNS. Your program asks the system."
+        }
+      ]
+    },
+    {
+      "title": "Without any server",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your printer is called printer.local. Who knows that?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The printer. Your laptop asks everyone on the local network, and the owner of the name answers. This is **mDNS**."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An **A** record holds an IPv4 address, **AAAA** an IPv6 address, **CNAME** another name, **MX** the mail server.",
+    "Each record says how long it may be remembered: its **TTL**.",
+    "Nothing “propagates”. Old copies just run out."
+  ]
+}

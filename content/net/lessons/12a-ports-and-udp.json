@@ -1,0 +1,307 @@
+{
+  "id": "net.udp",
+  "title": "Ports and UDP",
+  "minutes": 5,
+  "needs": [
+    "net.ipv6-life"
+  ],
+  "cards": [
+    {
+      "title": "For whom is this?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A packet reaches your laptop. But the browser, a video call and a game are all waiting for data."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The address names the machine. A second number, the **port**, names the program."
+        }
+      ]
+    },
+    {
+      "title": "Sorting the mail",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "k",
+                "label": "System",
+                "icon": "gear",
+                "color": "amber",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "d",
+                "label": "DNS",
+                "icon": "globe",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "port 53"
+              },
+              {
+                "id": "g",
+                "label": "Game",
+                "icon": "code",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "port 27015"
+              },
+              {
+                "id": "x",
+                "label": "Nobody",
+                "icon": "box",
+                "color": "grey",
+                "at": [
+                  2,
+                  2
+                ],
+                "text": "port 9999"
+              }
+            ],
+            "links": [
+              [
+                "k",
+                "d"
+              ],
+              [
+                "k",
+                "g"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "A packet for port 53.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "d",
+                    "label": "to :53"
+                  }
+                ]
+              },
+              {
+                "note": "One for port 27015.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "g",
+                    "label": "to :27015"
+                  }
+                ]
+              },
+              {
+                "note": "Nobody listens on port 9999.",
+                "move": [
+                  {
+                    "from": "k",
+                    "to": "x",
+                    "label": "to :9999",
+                    "color": "red",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "So the system answers with an error: “port unreachable”.",
+                "mark": [
+                  "k"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Which numbers?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Port",
+            "For"
+          ],
+          "rows": [
+            [
+              "22",
+              "SSH"
+            ],
+            [
+              "53",
+              "DNS"
+            ],
+            [
+              "80, 443",
+              "web"
+            ],
+            [
+              "32768 to 60999",
+              "Linux picks one for your side"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Ports below 1024 need special rights on Linux, so that no ordinary user can play the web server."
+        }
+      ]
+    },
+    {
+      "title": "UDP is hardly there",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "From port",
+              "note": "2 bytes",
+              "color": "green"
+            },
+            {
+              "label": "To port",
+              "note": "2",
+              "color": "green"
+            },
+            {
+              "label": "Length",
+              "note": "2",
+              "color": "green"
+            },
+            {
+              "label": "Checksum",
+              "note": "2",
+              "color": "green"
+            },
+            {
+              "label": "Your data",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "That’s all. The header is from 1980, and has never changed."
+        }
+      ]
+    },
+    {
+      "title": "What it doesn’t do",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "No connection",
+              "note": "the first packet can carry the question",
+              "color": "red"
+            },
+            {
+              "label": "No confirmation",
+              "note": "gone is gone",
+              "color": "red"
+            },
+            {
+              "label": "No order",
+              "color": "red"
+            },
+            {
+              "label": "No brakes",
+              "note": "it sends as fast as you tell it to",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "1,000 messages",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A program sends 1,000 messages to a slow reader on the same machine. How many arrive?"
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "output": true,
+          "code": [
+            "sent 1000, received 17"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The reader’s buffer was full. The rest was dropped, and every single send reported success."
+        }
+      ]
+    },
+    {
+      "title": "So who wants that?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "One question, one answer",
+              "note": "DNS: done before TCP has even said hello",
+              "color": "green"
+            },
+            {
+              "label": "Live sound and games",
+              "note": "late data is useless anyway",
+              "color": "green"
+            },
+            {
+              "label": "To many at once",
+              "note": "TCP can’t do that",
+              "color": "green"
+            },
+            {
+              "label": "Build your own",
+              "note": "QUIC does",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.udp-boundaries",
+            "type": "choice",
+            "prompt": "You send 100 bytes, then 200 bytes with UDP. The other side reads with a buffer of 4,096. What does its first read return?",
+            "options": [
+              "300 bytes",
+              "100 bytes",
+              "4,096 bytes"
+            ],
+            "answer": "B",
+            "explain": "One send is one message, and one read returns exactly one. TCP works differently, as you’ll see soon."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "IP delivers to a machine. A **port** says which program gets the data.",
+    "**UDP** adds ports, a length and a checksum: 8 bytes, and no promises.",
+    "One send is one message. It can disappear, and nobody tells you."
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "id": "net.framing",
+  "title": "There are no messages",
+  "minutes": 5,
+  "needs": [
+    "net.closing"
+  ],
+  "cards": [
+    {
+      "title": "The classic mistake",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "// sender",
+            "send(\"hello\"); send(\"world\");",
+            "",
+            "// receiver",
+            "read()   // ?"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "What does the first read return?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "“hello”. Or “helloworld”. Or “hel”. All of them are correct."
+        }
+      ]
+    },
+    {
+      "title": "Why it seems to work",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "On your own machine, each read usually returns one send."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Across a real network it breaks, now and then, at night."
+        }
+      ]
+    },
+    {
+      "title": "Mark the edges",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Length first",
+              "note": "4 bytes: 5, then “hello”",
+              "color": "green"
+            },
+            {
+              "label": "A sign at the end",
+              "note": "a line break, as in many old protocols",
+              "color": "green"
+            },
+            {
+              "label": "Always the same size",
+              "note": "simple, rarely possible",
+              "color": "grey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading properly",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "trace",
+          "config": {
+            "code": [
+              "while (got < len) {",
+              "  n = recv(fd, buf+got, len-got);",
+              "  if (n == 0) return CLOSED;",
+              "  got += n;",
+              "}"
+            ],
+            "steps": [
+              {
+                "line": 1,
+                "call": "read_all",
+                "vars": {
+                  "len": "5",
+                  "got": "0"
+                },
+                "note": "We want 5 bytes."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "n": "3"
+                },
+                "note": "Only 3 came."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "got": "3"
+                }
+              },
+              {
+                "line": 1,
+                "note": "3 is less than 5. Once more."
+              },
+              {
+                "line": 2,
+                "vars": {
+                  "n": "2"
+                },
+                "note": "The rest."
+              },
+              {
+                "line": 4,
+                "vars": {
+                  "got": "5"
+                }
+              },
+              {
+                "line": 1,
+                "note": "Now it is complete."
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "Sending needs the same loop."
+        }
+      ]
+    },
+    {
+      "title": "Never trust a length",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The first 4 bytes say: 4,000,000,000. Do you reserve 4 GB?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Set a maximum, and check before you reserve anything. The number comes from a stranger."
+        }
+      ]
+    },
+    {
+      "title": "“Sent” means what?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`send` returns success. Has the other side got it?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No. Your own system has accepted it. Only an answer from the other **program** proves that it arrived."
+        }
+      ]
+    },
+    {
+      "title": "Reading error messages",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "You see",
+            "It means"
+          ],
+          "rows": [
+            [
+              "Connection refused",
+              "machine is there, program isn’t"
+            ],
+            [
+              "Timed out",
+              "no answer at all: firewall, or wrong address"
+            ],
+            [
+              "Reset by peer",
+              "the other side slammed the door"
+            ],
+            [
+              "Broken pipe",
+              "you wrote after that"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.partial-read",
+            "type": "choice",
+            "prompt": "You send 1,000 bytes with one call. The other side’s first `recv(4096)` returns 600. What happened?",
+            "options": [
+              "400 bytes were lost",
+              "Nothing special: the rest comes with the next read",
+              "The buffer was too small"
+            ],
+            "answer": "B",
+            "explain": "A stream has no edges. TCP guarantees the order and the bytes, never the size of the pieces."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "TCP is a stream. It doesn’t remember where one send ended and the next began.",
+    "Mark the edges yourself: a length in front, or a line break at the end.",
+    "**Refused**: the machine answered. **Timed out**: nobody did."
+  ]
+}

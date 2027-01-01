@@ -1,0 +1,333 @@
+{
+  "id": "net.helpers",
+  "title": "Ping and traceroute",
+  "minutes": 5,
+  "needs": [
+    "net.bgp"
+  ],
+  "cards": [
+    {
+      "title": "IP drops your packet",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Who tells you why?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A second protocol, **ICMP**. It travels inside IP, as protocol 1."
+        }
+      ]
+    },
+    {
+      "title": "What it can say",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Are you there? Yes!",
+              "note": "echo, used by ping",
+              "color": "green"
+            },
+            {
+              "label": "I can’t reach that network",
+              "color": "green"
+            },
+            {
+              "label": "Nobody listens on this port",
+              "color": "green"
+            },
+            {
+              "label": "Too big, and I must not cut it",
+              "color": "green"
+            },
+            {
+              "label": "TTL has run out",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Which packet do you mean?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Every error quotes the beginning of the packet that caused it, ports included."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So your system finds the right program, and its next call fails: “connection refused”."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "There is never an error about an error. Otherwise two machines could complain about each other for ever."
+        }
+      ]
+    },
+    {
+      "title": "Ping",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "reply seq=1 ttl=61 time=0.066 ms",
+            "reply seq=2 ttl=61 time=0.005 ms"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It sent 64 and got 61: three routers on the way back."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No reply doesn’t mean that the host is down. Many simply don’t answer."
+        }
+      ]
+    },
+    {
+      "title": "A clever trick",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You want to know every router on the way. But routers don’t introduce themselves."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "You",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": [
+                  ""
+                ]
+              },
+              {
+                "id": "r1",
+                "label": "Router 1",
+                "icon": "router",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "r2",
+                "label": "Router 2",
+                "icon": "router",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "r1"
+              ],
+              [
+                "r1",
+                "r2"
+              ],
+              [
+                "r2",
+                "s"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Send a packet that may cross only one router.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r1",
+                    "label": "TTL 1"
+                  }
+                ]
+              },
+              {
+                "note": "Router 1 must drop it, and says so. Now you have its address.",
+                "move": [
+                  {
+                    "from": "r1",
+                    "to": "a",
+                    "label": "time exceeded",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "a": [
+                    "1: router 1"
+                  ]
+                }
+              },
+              {
+                "note": "The same with TTL 2.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r1",
+                    "label": "TTL 2"
+                  }
+                ]
+              },
+              {
+                "note": "Router 1 passes it on, with 1 left.",
+                "move": [
+                  {
+                    "from": "r1",
+                    "to": "r2",
+                    "label": "TTL 1"
+                  }
+                ]
+              },
+              {
+                "note": "Router 2 drops it.",
+                "move": [
+                  {
+                    "from": "r2",
+                    "to": "r1",
+                    "label": "exceeded",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "And its answer gives it away.",
+                "move": [
+                  {
+                    "from": "r1",
+                    "to": "a",
+                    "label": "exceeded",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "a": [
+                    "1: router 1",
+                    "2: router 2"
+                  ]
+                }
+              },
+              {
+                "note": "TTL 3 arrives. The server answers, and you can stop.",
+                "move": [
+                  {
+                    "from": "r2",
+                    "to": "s",
+                    "label": "TTL 1",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "a": [
+                    "1: router 1",
+                    "2: router 2",
+                    "3: server"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Reading the result",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "1  10.3.1.2  0.067 ms",
+            "2  * * *",
+            "3  10.3.3.2  0.080 ms",
+            "4  10.3.4.2  0.014 ms"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Is router 2 broken?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No. Packets get through it, or you would never see 3 and 4. It only doesn’t answer."
+        }
+      ]
+    },
+    {
+      "title": "Two more traps",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "You see only the way there",
+              "note": "the answers may come back another way",
+              "color": "amber"
+            },
+            {
+              "label": "A slow router in the middle",
+              "note": "answering is its least important job",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.block-icmp",
+            "type": "choice",
+            "prompt": "A company blocks **all** ICMP “for security”. What breaks?",
+            "options": [
+              "Nothing, only ping",
+              "Large transfers over links with a small MTU",
+              "All web pages"
+            ],
+            "answer": "B",
+            "explain": "The message “too big, max 1,400” is ICMP too. Without it, full-size packets disappear silently, and the transfer hangs."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**ICMP** is how the network reports problems: can’t reach it, TTL ran out, too big.",
+    "**Ping** asks “are you there?”. **Traceroute** uses TTL 1, 2, 3 … to make each router answer.",
+    "A star in a traceroute only means: no answer. The router may still work."
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "id": "net.ipv4",
+  "title": "What IP promises",
+  "minutes": 5,
+  "needs": [
+    "net.switches"
+  ],
+  "cards": [
+    {
+      "title": "The smallest promise",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "IP carries your packet to the other side of the world. What does it guarantee?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nothing. It tries. This is called **best effort**."
+        }
+      ]
+    },
+    {
+      "title": "What can go wrong",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Lost",
+              "note": "a router was full",
+              "color": "red"
+            },
+            {
+              "label": "Out of order",
+              "note": "two packets took different ways",
+              "color": "red"
+            },
+            {
+              "label": "Twice",
+              "note": "rare, after a repeat on Wi-Fi",
+              "color": "red"
+            },
+            {
+              "label": "Damaged inside",
+              "note": "IP checks only its own header",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Why promise so little?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Because the two ends must check everything anyway. Only they know whether the file arrived."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So the middle stays simple, fast and forgetful, and TCP adds the promises at the ends."
+        }
+      ]
+    },
+    {
+      "title": "The header, 20 bytes",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Version and length",
+              "note": "4, and 5 × 4 bytes",
+              "color": "green"
+            },
+            {
+              "label": "Total length",
+              "note": "up to 65,535",
+              "color": "green"
+            },
+            {
+              "label": "Fragment fields",
+              "note": "if the packet was cut",
+              "color": "green"
+            },
+            {
+              "label": "TTL",
+              "note": "how many routers are still allowed",
+              "color": "amber"
+            },
+            {
+              "label": "Protocol",
+              "note": "who gets the contents",
+              "color": "amber"
+            },
+            {
+              "label": "Checksum",
+              "note": "for the header only",
+              "color": "green"
+            },
+            {
+              "label": "From, to",
+              "note": "4 bytes each",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A real one",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "45 00 00 2a  65 06 40 00",
+            "40 11 b1 ba  0a 00 08 01",
+            "0a 00 08 02"
+          ]
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "45",
+              "note": "version 4, header 5 × 4 = 20 bytes",
+              "color": "green"
+            },
+            {
+              "label": "40",
+              "note": "TTL 64",
+              "color": "green"
+            },
+            {
+              "label": "11",
+              "note": "protocol 17: UDP",
+              "color": "green"
+            },
+            {
+              "label": "0a 00 08 01",
+              "note": "from 10.0.8.1",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The fuse",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two routers can each think that the other knows the way. What stops the packet?"
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Router A",
+                "icon": "router",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "p",
+                "label": "Packet",
+                "icon": "mail",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "TTL 3"
+              },
+              {
+                "id": "b",
+                "label": "Router B",
+                "icon": "router",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "b"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "A subtracts 1, and passes the packet to B.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "TTL 2"
+                  }
+                ],
+                "set": {
+                  "p": "TTL 2"
+                }
+              },
+              {
+                "note": "B thinks A is closer. It subtracts 1 and sends it back.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": "TTL 1",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "p": "TTL 1"
+                }
+              },
+              {
+                "note": "A would bring it to 0. The packet is thrown away.",
+                "set": {
+                  "p": "gone"
+                },
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "A tells the sender: “time exceeded”.",
+                "mark": [
+                  "a"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "Linux starts at 64, Windows at 128."
+        }
+      ]
+    },
+    {
+      "title": "Does IP know about TCP?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "No. To IP, everything after the header is just bytes. One number says whom to hand them to:"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Protocol",
+            "Contents"
+          ],
+          "rows": [
+            [
+              "1",
+              "ICMP, used by ping"
+            ],
+            [
+              "6",
+              "TCP"
+            ],
+            [
+              "17",
+              "UDP"
+            ],
+            [
+              "50",
+              "encrypted IPsec"
+            ]
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "In practice, firewalls and NAT do look at the ports inside. That is why packets with an unknown protocol number are often dropped on the Internet, and why QUIC travels inside UDP."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.ihl",
+            "type": "number",
+            "prompt": "A packet starts with the byte `46`. After how many bytes does the TCP header start?",
+            "answer": 24,
+            "explain": "The second digit counts words of 4 bytes: 6 × 4 = 24. Four of them are options. A program that always assumes 20 would read nonsense here.",
+            "unit": "bytes"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "IP moves one packet at a time from address to address. It promises to **try**, nothing more.",
+    "**TTL** limits how many routers a packet may cross, so nothing circles for ever.",
+    "The **protocol** number says who gets the contents: 6 is TCP, 17 is UDP."
+  ]
+}

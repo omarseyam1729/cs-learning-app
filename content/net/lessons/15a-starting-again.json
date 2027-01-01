@@ -1,0 +1,444 @@
+{
+  "id": "net.quic",
+  "title": "QUIC: starting again",
+  "minutes": 5,
+  "needs": [
+    "net.slow-tcp"
+  ],
+  "cards": [
+    {
+      "title": "Why not just improve TCP?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Devices on the way",
+              "note": "drop TCP options they don’t know",
+              "color": "red"
+            },
+            {
+              "label": "It is part of the system",
+              "note": "new versions take years to spread",
+              "color": "red"
+            },
+            {
+              "label": "One stream",
+              "note": "one loss stops everything",
+              "color": "red"
+            },
+            {
+              "label": "Two greetings",
+              "note": "first TCP, then TLS",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The new stack",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Before",
+            "md": [
+              "HTTP/2",
+              "TLS",
+              "TCP",
+              "IP"
+            ]
+          },
+          "right": {
+            "title": "Now",
+            "md": [
+              "HTTP/3",
+              "QUIC, with TLS inside",
+              "UDP",
+              "IP"
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "UDP because every router knows it, and because it stays out of the way."
+        }
+      ]
+    },
+    {
+      "title": "Two round trips",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Browser",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server"
+              }
+            ],
+            "steps": [
+              {
+                "note": "TCP says hello.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "SYN"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "SYN ACK"
+                  }
+                ]
+              },
+              {
+                "note": "Then TLS says hello.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "Hello, keys"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "Hello, certificate"
+                  }
+                ]
+              },
+              {
+                "note": "Only now: the question.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "GET /",
+                    "color": "green"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "One round trip",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Browser",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server"
+              }
+            ],
+            "steps": [
+              {
+                "note": "Both greetings in one.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "Hello, keys"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "Hello, certificate"
+                  }
+                ]
+              },
+              {
+                "note": "Already the question!",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "GET /",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "On mobile with 150 ms, you have saved 150 ms.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "the page",
+                    "color": "green"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "Streams",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Three pictures, packets 1 to 6. One packet of B is lost."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "q",
+                "label": "In transit",
+                "icon": "queue",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": [
+                  "A1 B1 C1",
+                  "A2 B2 C2"
+                ]
+              },
+              {
+                "id": "a",
+                "label": "Picture A",
+                "icon": "file",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "…"
+              },
+              {
+                "id": "b",
+                "label": "Picture B",
+                "icon": "file",
+                "color": "amber",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "…"
+              },
+              {
+                "id": "c",
+                "label": "Picture C",
+                "icon": "file",
+                "color": "green",
+                "at": [
+                  2,
+                  2
+                ],
+                "text": "…"
+              }
+            ],
+            "links": [
+              [
+                "q",
+                "a"
+              ],
+              [
+                "q",
+                "b"
+              ],
+              [
+                "q",
+                "c"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The first packet of each.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "a",
+                    "label": "A1"
+                  },
+                  {
+                    "from": "q",
+                    "to": "b",
+                    "label": "B1",
+                    "color": "amber",
+                    "lost": true
+                  },
+                  {
+                    "from": "q",
+                    "to": "c",
+                    "label": "C1",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "The second of each. B1 is still missing.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "a",
+                    "label": "A2"
+                  },
+                  {
+                    "from": "q",
+                    "to": "b",
+                    "label": "B2",
+                    "color": "amber"
+                  },
+                  {
+                    "from": "q",
+                    "to": "c",
+                    "label": "C2",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "a": "complete",
+                  "c": "complete",
+                  "b": "B2, waiting"
+                }
+              },
+              {
+                "note": "With TCP, A and C would have to wait too.",
+                "mark": [
+                  "a",
+                  "c"
+                ]
+              },
+              {
+                "note": "B1 comes again. Only B had to wait.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "b",
+                    "label": "B1",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "b": "complete"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The same in numbers",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "TCP: A, B and C",
+              "value": 151,
+              "display": "151 ms",
+              "color": "red"
+            },
+            {
+              "label": "QUIC: A",
+              "value": 56,
+              "display": "56 ms",
+              "color": "green"
+            },
+            {
+              "label": "QUIC: B",
+              "value": 151,
+              "display": "151 ms",
+              "color": "amber"
+            },
+            {
+              "label": "QUIC: C",
+              "value": 58,
+              "display": "58 ms",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A simulation with a round trip of 100 ms."
+        }
+      ]
+    },
+    {
+      "title": "“UDP, so it’s unreliable”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "No. UDP is only the envelope."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "QUIC confirms, repeats, puts in order and slows down, exactly as TCP does. It just does it in the program, not in the system."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.quic-loss",
+            "type": "choice",
+            "prompt": "One packet with data of stream 0 and stream 4 is lost. What happens to stream 8?",
+            "options": [
+              "It waits too",
+              "Nothing, it goes on",
+              "The connection ends"
+            ],
+            "answer": "B",
+            "explain": "Each stream has its own order. Only 0 and 4 wait for the repeat."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**QUIC** does TCP’s work and the encryption together, on top of UDP.",
+    "A new connection needs **one** round trip, not two.",
+    "A lost packet stops only the streams whose data it carried."
+  ]
+}

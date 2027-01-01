@@ -1,0 +1,335 @@
+{
+  "id": "net.calls",
+  "title": "Calls, films and light bulbs",
+  "minutes": 5,
+  "needs": [
+    "net.remote"
+  ],
+  "cards": [
+    {
+      "title": "Two kinds of moving pictures",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "A call",
+            "md": "Must be there in 150 ms. A lost piece is skipped. RTP over UDP."
+          },
+          "right": {
+            "title": "A film",
+            "md": "May be 10 seconds late, but never broken. Pieces over HTTP, from a CDN."
+          }
+        }
+      ]
+    },
+    {
+      "title": "How a call begins",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Anna",
+                "icon": "phone"
+              },
+              {
+                "id": "b",
+                "label": "Ben",
+                "icon": "phone",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "I’d like to talk. I can do these formats.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "INVITE"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": "ringing…",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Ben picks up.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": "200 OK",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "From now on sound, directly and by UDP.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "sound"
+                  },
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": "sound",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "BYE"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        },
+        {
+          "type": "text",
+          "md": "This part is called **signalling**."
+        }
+      ]
+    },
+    {
+      "title": "Why the film never stops",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The film is cut into pieces of a few seconds, each in several qualities."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Your player measures how fast the last piece came, and picks the next one to fit. In the tunnel, the picture gets blurry, but it goes on."
+        }
+      ]
+    },
+    {
+      "title": "A hundred sensors",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "s",
+                "label": "Sensor",
+                "icon": "chip",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Broker",
+                "icon": "server",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "p",
+                "label": "Phone",
+                "icon": "phone",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "h",
+                "label": "Heating",
+                "icon": "gear",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "s",
+                "b"
+              ],
+              [
+                "b",
+                "p"
+              ],
+              [
+                "b",
+                "h"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The phone wants to hear about the kitchen.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "b",
+                    "label": "kitchen/temp?",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "So does the heating.",
+                "move": [
+                  {
+                    "from": "h",
+                    "to": "b",
+                    "label": "kitchen/temp?",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "The sensor only knows the broker.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "b",
+                    "label": "21.5"
+                  }
+                ]
+              },
+              {
+                "note": "The broker passes it on.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "p",
+                    "label": "21.5",
+                    "color": "amber"
+                  },
+                  {
+                    "from": "b",
+                    "to": "h",
+                    "label": "21.5",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "If the phone is off, the sensor doesn’t care.",
+                "mark": [
+                  "s"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "**MQTT** works like this, with headers of only 2 bytes."
+        }
+      ]
+    },
+    {
+      "title": "Talking to Redis",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "*3",
+            "$3 SET",
+            "$4 city",
+            "$9 Melbourne"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "3 parts; each one says its length first. That is the whole protocol (every item on its own line)."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Databases, too, are just servers with a protocol. Never leave one open to the Internet without a login."
+        }
+      ]
+    },
+    {
+      "title": "A protocol you’ve never seen",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Who speaks first?",
+              "color": "green"
+            },
+            {
+              "label": "Where does a message end?",
+              "color": "green"
+            },
+            {
+              "label": "Which answer belongs to which question?",
+              "color": "green"
+            },
+            {
+              "label": "How are errors reported?",
+              "color": "green"
+            },
+            {
+              "label": "Where does the encryption begin?",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.rtp-udp",
+            "type": "choice",
+            "prompt": "Why doesn’t a video call simply use TCP?",
+            "options": [
+              "TCP is not encrypted",
+              "A repeated packet would come too late, and hold up the ones behind it",
+              "UDP has better sound"
+            ],
+            "answer": "B",
+            "explain": "Better a tiny gap than a frozen picture. TCP would wait for the missing piece and deliver everything after it late."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Live calls use UDP: a late sound is worthless. Films use HTTP: they can wait a few seconds.",
+    "Between devices, a **broker** passes messages on, so nobody must be online at the same time.",
+    "For any unknown protocol, ask the same five questions."
+  ]
+}

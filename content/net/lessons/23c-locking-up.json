@@ -1,0 +1,170 @@
+{
+  "id": "net.hardening",
+  "title": "Locking up",
+  "minutes": 5,
+  "needs": [
+    "net.attacks"
+  ],
+  "cards": [
+    {
+      "title": "Four rules for a web server",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Answers to known connections: yes",
+              "color": "green"
+            },
+            {
+              "label": "Port 443 from everyone: yes",
+              "color": "green"
+            },
+            {
+              "label": "Port 22 only from our own network",
+              "color": "green"
+            },
+            {
+              "label": "Everything else: no",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The first one that fits decides."
+        }
+      ]
+    },
+    {
+      "title": "Outwards, too?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Why should a server not be allowed to go out?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "An intruder wants to load tools and send data away. A database that can’t reach the Internet is a much worse catch."
+        }
+      ]
+    },
+    {
+      "title": "Rooms with doors",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Staff, servers, guests, cameras: each in a network of its own, with rules in between."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Then a hacked camera stays a hacked camera."
+        }
+      ]
+    },
+    {
+      "title": "Who is listening?",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "127.0.0.1:5432  only this machine",
+            "0.0.0.0:6379    everyone!"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "`ss -tlnp` shows it. A Redis open to all? Is that on purpose?"
+        }
+      ]
+    },
+    {
+      "title": "The boring things",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Updates",
+              "note": "quickly, above all for what faces the Internet",
+              "color": "green"
+            },
+            {
+              "label": "A second factor",
+              "note": "for everyone with power",
+              "color": "green"
+            },
+            {
+              "label": "No secrets in the code",
+              "note": "Git forgets nothing",
+              "color": "green"
+            },
+            {
+              "label": "A backup",
+              "note": "that you have restored once",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "At home",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Update the router, and change its password",
+              "color": "green"
+            },
+            {
+              "label": "WPA3, or WPA2 with a long passphrase",
+              "color": "green"
+            },
+            {
+              "label": "Switch off WPS and UPnP",
+              "color": "green"
+            },
+            {
+              "label": "TV and cameras on the guest Wi-Fi",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "If it happens anyway",
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.incident",
+            "type": "order",
+            "prompt": "You find an intruder on a server. What first, what then?",
+            "items": [
+              "Write down the time and what you saw",
+              "Cut the server off, but don’t wipe it",
+              "Save the logs",
+              "Close the hole and change all passwords",
+              "Watch closely, and tell those affected"
+            ],
+            "explain": "Whoever wipes first will never know how the intruder came in, and will soon have them back."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Forbid everything, then allow what is needed. In **both** directions.",
+    "Updates, a second factor and well-kept secrets prevent more than any clever device.",
+    "A VPN moves your trust to somebody else. It doesn’t make you anonymous."
+  ]
+}

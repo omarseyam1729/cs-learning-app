@@ -1,0 +1,376 @@
+{
+  "id": "net.fragments",
+  "title": "Too big for the link",
+  "minutes": 5,
+  "needs": [
+    "net.vlsm"
+  ],
+  "cards": [
+    {
+      "title": "4,000 bytes, please",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An Ethernet frame carries 1,500 bytes at most. Your packet has 4,028. What now?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "IPv4 can cut it into pieces, each a full packet with its own header."
+        }
+      ]
+    },
+    {
+      "title": "Cut and glued",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Sender",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "4,028 bytes"
+              },
+              {
+                "id": "r",
+                "label": "Router",
+                "icon": "router",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Receiver",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "r"
+              ],
+              [
+                "r",
+                "b"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The sender cuts the packet into three.",
+                "set": {
+                  "a": [
+                    "1,500",
+                    "1,500",
+                    "1,068"
+                  ]
+                },
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "Each piece travels alone, perhaps on its own way.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "1"
+                  }
+                ]
+              },
+              {
+                "note": "Routers don’t glue anything. They just pass it on.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "2"
+                  },
+                  {
+                    "from": "r",
+                    "to": "b",
+                    "label": "1"
+                  }
+                ]
+              },
+              {
+                "note": "The receiver collects them. Each one says where it belongs.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "3"
+                  },
+                  {
+                    "from": "r",
+                    "to": "b",
+                    "label": "2"
+                  }
+                ],
+                "set": {
+                  "b": [
+                    "1",
+                    "2 …"
+                  ]
+                }
+              },
+              {
+                "note": "The last one has no “more follows” flag. Now it is complete.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "b",
+                    "label": "3",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "b": "4,028 bytes"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The sums",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each fragment needs its own 20-byte header, so 1,480 bytes remain."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Piece",
+            "Bytes",
+            "Position",
+            "More?"
+          ],
+          "rows": [
+            [
+              "1",
+              "0 to 1,479",
+              "0",
+              "yes"
+            ],
+            [
+              "2",
+              "1,480 to 2,959",
+              "185",
+              "yes"
+            ],
+            [
+              "3",
+              "2,960 to 4,007",
+              "370",
+              "no"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The position counts in steps of 8 bytes."
+        }
+      ]
+    },
+    {
+      "title": "Why nobody likes this",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Lose one, lose all",
+              "note": "1% loss becomes 3%",
+              "color": "red"
+            },
+            {
+              "label": "Only the first piece has the ports",
+              "note": "so firewalls drop the others",
+              "color": "red"
+            },
+            {
+              "label": "The receiver must remember",
+              "note": "half packets, for up to 30 seconds",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Better: ask first",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Every packet says **don’t fragment**. Somewhere on the way, there is a narrow link."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "You",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "limit: 1,500"
+              },
+              {
+                "id": "r",
+                "label": "Router",
+                "icon": "router",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "next: 1,400"
+              },
+              {
+                "id": "b",
+                "label": "Server",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "r"
+              ],
+              [
+                "r",
+                "b"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "A full packet, with “don’t fragment”.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "1,500"
+                  }
+                ]
+              },
+              {
+                "note": "It doesn’t fit, and must not be cut. It is dropped.",
+                "mark": [
+                  "r"
+                ]
+              },
+              {
+                "note": "The router says what would fit.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "a",
+                    "label": "max 1,400",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "You remember it, for about ten minutes.",
+                "set": {
+                  "a": "limit: 1,400"
+                },
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "Now it fits.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "1,400"
+                  }
+                ]
+              },
+              {
+                "note": "And it arrives.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "b",
+                    "label": "1,400",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The black hole",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A firewall blocks the router’s message, “for security”. What do you see?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Small pages load. Large uploads hang, without any error."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If a VPN behaves like that, think of the MTU first."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.fragment-size",
+            "type": "number",
+            "prompt": "A link allows 1,006 bytes per packet. How many bytes of data fit into one fragment, if more follow?",
+            "answer": 984,
+            "explain": "1,006 − 20 = 986. But the position counts in steps of 8, so every piece but the last must be a multiple of 8: 984.",
+            "unit": "bytes"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A packet bigger than the link’s **MTU** must be cut into fragments, or dropped.",
+    "Lose one fragment, and the whole packet is lost. So everyone avoids fragments.",
+    "Today’s systems set **don’t fragment** and find out the smallest MTU on the way."
+  ]
+}

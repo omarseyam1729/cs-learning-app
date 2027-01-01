@@ -1,0 +1,231 @@
+{
+  "id": "net.tcp",
+  "title": "A stream from loose packets",
+  "minutes": 5,
+  "needs": [
+    "net.udp-own"
+  ],
+  "cards": [
+    {
+      "title": "The task",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "IP loses packets, mixes them up, sometimes doubles them. You want to send a file of 5 MB, exactly."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**TCP** does that. And only the two ends know about it: the routers in between notice nothing."
+        }
+      ]
+    },
+    {
+      "title": "The idea",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Number every byte",
+              "color": "green"
+            },
+            {
+              "label": "Confirm what has arrived",
+              "color": "green"
+            },
+            {
+              "label": "Send again what hasn’t",
+              "color": "green"
+            },
+            {
+              "label": "Put it in order",
+              "note": "before the program sees it",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The header",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Ports",
+              "note": "2 + 2 bytes",
+              "color": "green"
+            },
+            {
+              "label": "Sequence number",
+              "note": "where this piece belongs",
+              "color": "amber"
+            },
+            {
+              "label": "Acknowledgement",
+              "note": "what I want next",
+              "color": "amber"
+            },
+            {
+              "label": "Flags",
+              "note": "SYN, ACK, FIN, RST …",
+              "color": "green"
+            },
+            {
+              "label": "Window",
+              "note": "how much room I have",
+              "color": "green"
+            },
+            {
+              "label": "Checksum",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "20 bytes, and up to 40 more for options."
+        }
+      ]
+    },
+    {
+      "title": "Numbers in action",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Client",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "100 bytes, starting with number 1001.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "seq 1001, 100 B"
+                  }
+                ]
+              },
+              {
+                "note": "So 1001 to 1100 are here. I want 1101 next.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "ack 1101",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "The answer has its own numbers: 300 bytes from 5001.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "seq 5001, 300 B",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "And the client wants 5301 next.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "ack 5301"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why “next”, not “last”?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "“I want 5301” means: everything before it has arrived."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If one confirmation gets lost, it doesn’t matter. The next one includes it."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.ack-number",
+            "type": "number",
+            "prompt": "A segment has sequence number 2001 and carries 500 bytes. Which acknowledgement number comes back?",
+            "answer": 2501,
+            "explain": "Bytes 2001 to 2500 are here, so 2501 is wanted next."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Where is the connection?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "There is no wire, and no router knows about it. So what is “a connection”?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Two computers that remember the same numbers. If one restarts, its half is gone, and the other only notices when it sends something."
+        }
+      ]
+    },
+    {
+      "title": "How much fits into one piece?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "1,500 for the packet, minus 20 for IP, minus 20 for TCP: 1,460 bytes. This is the **MSS**."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "With the timestamp option, which most systems use, 1,448 bytes remain."
+        },
+        {
+          "type": "text",
+          "md": "The numbers have 32 bits and wrap round after 4 GB. On a fast line that takes seconds, and the timestamps tell old from new."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**TCP** turns IP’s loose packets into a reliable stream of bytes, one in each direction.",
+    "It numbers **bytes**, not packets.",
+    "The acknowledgement says which byte is wanted **next**."
+  ]
+}

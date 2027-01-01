@@ -1,0 +1,254 @@
+{
+  "id": "net.one-click-cost",
+  "title": "What it cost, and what nobody knew",
+  "minutes": 5,
+  "needs": [
+    "net.one-click"
+  ],
+  "cards": [
+    {
+      "title": "The same packet, before and after the router",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "Inside",
+            "Outside"
+          ],
+          "rows": [
+            [
+              "TTL",
+              "64",
+              "63"
+            ],
+            [
+              "From",
+              "192.168.50.10",
+              "203.0.113.1"
+            ],
+            [
+              "IP checksum",
+              "d6e6",
+              "8e97"
+            ],
+            [
+              "TCP checksum",
+              "e81f",
+              "9ed0"
+            ],
+            [
+              "Sequence number",
+              "same",
+              "same"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Why the TCP checksum too? It includes the addresses."
+        }
+      ]
+    },
+    {
+      "title": "75 bytes of meaning",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The question “GET /” with its headers has 75 bytes. On the cable, it’s 187."
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "The question",
+              "value": 75,
+              "display": "75",
+              "color": "green"
+            },
+            {
+              "label": "TLS",
+              "value": 22,
+              "display": "22",
+              "color": "blue"
+            },
+            {
+              "label": "TCP",
+              "value": 32,
+              "display": "32",
+              "color": "purple"
+            },
+            {
+              "label": "IP",
+              "value": 20,
+              "display": "20",
+              "color": "amber"
+            },
+            {
+              "label": "Ethernet",
+              "value": 38,
+              "display": "38",
+              "color": "grey"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "For a page of 18 bytes, 6,630 bytes went over the wire. For a large page, it’s only about 6% extra."
+        }
+      ]
+    },
+    {
+      "title": "The same across the world",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "150 ms round trip, 20 ms to DNS, 5 ms of work. Until the first byte:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "TCP + TLS 1.3",
+              "value": 475,
+              "display": "475 ms",
+              "color": "red"
+            },
+            {
+              "label": "QUIC, first visit",
+              "value": 325,
+              "display": "325 ms",
+              "color": "amber"
+            },
+            {
+              "label": "QUIC, 0-RTT",
+              "value": 175,
+              "display": "175 ms",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.faster-line",
+            "type": "number",
+            "prompt": "You replace a 50 Mbit/s line with 1 Gbit/s. The round trip stays at 150 ms. How many ms faster does a tiny page appear?",
+            "answer": 0,
+            "explain": "Bandwidth isn’t in the sum at all. Only fewer round trips, or shorter ones, help: a server nearby.",
+            "unit": "ms",
+            "tolerance": 3
+          }
+        }
+      ]
+    },
+    {
+      "title": "What they did, and never knew",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Layer",
+            "Did",
+            "Never knew"
+          ],
+          "rows": [
+            [
+              "HTTP",
+              "“GET /”",
+              "how many packets"
+            ],
+            [
+              "TLS",
+              "hid and proved",
+              "the route"
+            ],
+            [
+              "TCP",
+              "numbered bytes",
+              "that they’re secret"
+            ],
+            [
+              "IP",
+              "crossed networks",
+              "what belongs together"
+            ],
+            [
+              "Ethernet",
+              "one hop",
+              "where it ends up"
+            ],
+            [
+              "Cable",
+              "light, voltage",
+              "that it’s a frame"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The right-hand column",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "is the more important one."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Because Wi-Fi knows nothing about web pages, you can change to cable and the page doesn’t notice. Because IP knows nothing about TCP, somebody could invent QUIC."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That’s how something from the 1970s can carry things that nobody had thought of."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.whole-order",
+            "type": "order",
+            "prompt": "One click, nothing is known yet. What comes first?",
+            "items": [
+              "ARP: the router’s MAC address",
+              "DNS: the server’s address",
+              "TCP: SYN, SYN ACK, ACK",
+              "TLS: keys and certificate",
+              "HTTP: GET /"
+            ],
+            "explain": "When something fails, ask which of these steps was the last one to work. That is most of troubleshooting."
+          }
+        }
+      ]
+    },
+    {
+      "title": "You’ve seen it all",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "From the voltage on the wire to the page on the screen."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Next time a page takes a moment to load, you’ll know what it’s waiting for."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "For small pages, the round trips count, not the bandwidth.",
+    "Each new design removes a round trip: TLS 1.3, QUIC, 0-RTT.",
+    "Every layer works **because** it doesn’t know what the others do."
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "id": "net.stack-loss",
+  "title": "Cutting the cable",
+  "minutes": 4,
+  "needs": [
+    "net.stack-tcp"
+  ],
+  "cards": [
+    {
+      "title": "Now we get nasty",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Our program throws away every tenth frame that it sends. Then `curl` loads 512 KB."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Does the file arrive? Yes, every time, without one wrong byte."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nothing below TCP knew about the trouble. Nothing above it had to care."
+        }
+      ]
+    },
+    {
+      "title": "But how long?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Waiting for the timer after every loss:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "No loss",
+              "value": 0.02,
+              "display": "0.02 s",
+              "color": "green"
+            },
+            {
+              "label": "2%",
+              "value": 1.63,
+              "display": "1.63 s",
+              "color": "amber"
+            },
+            {
+              "label": "5%",
+              "value": 6.68,
+              "display": "6.68 s",
+              "color": "red"
+            },
+            {
+              "label": "10%",
+              "value": 8.7,
+              "display": "8.70 s",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "38 timeouts of at least 0.2 s. The line was nearly always idle."
+        }
+      ]
+    },
+    {
+      "title": "Three repeats",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Now with fast retransmit: if the same confirmation comes three times, send again at once."
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "2%",
+              "value": 0.82,
+              "display": "0.82 s",
+              "color": "green"
+            },
+            {
+              "label": "5%",
+              "value": 1.03,
+              "display": "1.03 s",
+              "color": "green"
+            },
+            {
+              "label": "10%",
+              "value": 2.04,
+              "display": "2.04 s",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Between 2 and 6.5 times faster, thanks to a few lines of code."
+        }
+      ]
+    },
+    {
+      "title": "Why not every time?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Even so, there were ten timeouts at 10% loss. Why?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Three repeats need three packets **after** the gap. Near the end, or with a small window, there aren’t any."
+        }
+      ]
+    },
+    {
+      "title": "What ours can’t do",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Measure the round trip",
+              "note": "it always waits 200 ms",
+              "color": "amber"
+            },
+            {
+              "label": "Keep early pieces",
+              "note": "they have to come again",
+              "color": "amber"
+            },
+            {
+              "label": "Wait after closing",
+              "note": "an old packet could confuse it",
+              "color": "amber"
+            },
+            {
+              "label": "Ask when the window is 0",
+              "note": "it would wait for ever",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Linux needs tens of thousands of lines for cases like these."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.refused-vs-silence",
+            "type": "choice",
+            "prompt": "`curl 10.25.0.2:81` fails at once. `curl 10.25.0.77` takes seconds. Why?",
+            "options": [
+              "77 is further away",
+              "For port 81 a RST comes back. Nobody answers the ARP question for .77",
+              "Port 81 is faster"
+            ],
+            "answer": "B",
+            "explain": "A “no” is quick. Silence can only be recognised by waiting."
+          }
+        }
+      ]
+    },
+    {
+      "title": "An evening each",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Would you like to build it yourself on Linux?"
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Add UDP",
+              "note": "about 15 lines",
+              "color": "green"
+            },
+            {
+              "label": "Keep early pieces",
+              "note": "in a dictionary",
+              "color": "green"
+            },
+            {
+              "label": "Measure the round trip",
+              "note": "and set the timer with it",
+              "color": "green"
+            },
+            {
+              "label": "Turn it into a router",
+              "note": "two cables, and “TTL minus 1”",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "With losses, the file still arrives byte for byte. Only slower.",
+    "Noticing a loss quickly is worth more than anything else.",
+    "TCP is easy as long as nothing goes wrong."
+  ]
+}

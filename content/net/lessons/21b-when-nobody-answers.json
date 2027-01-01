@@ -1,0 +1,266 @@
+{
+  "id": "net.failures",
+  "title": "When nobody answers",
+  "minutes": 5,
+  "needs": [
+    "net.programs"
+  ],
+  "cards": [
+    {
+      "title": "The worst failure",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An error message is easy. Silence isn’t: your program waits, holding a thread, a connection, and a person."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So set limits for everything: connecting, reading, the whole request."
+        }
+      ]
+    },
+    {
+      "title": "Refused or silent?",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "nothing listening:  refused, at once",
+            "hung server:        TimeoutError",
+            "                    TimeoutError",
+            "                    giving up"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "“No” costs a millisecond. Silence costs the whole limit, every time."
+        }
+      ]
+    },
+    {
+      "title": "Once more, but how?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Wait longer each time",
+              "note": "0.1 s, 0.2 s, 0.4 s …",
+              "color": "green"
+            },
+            {
+              "label": "Add chance",
+              "note": "or 1,000 clients come back at the same moment",
+              "color": "green"
+            },
+            {
+              "label": "Give up at some point",
+              "note": "three attempts are enough",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.retry-storm",
+            "type": "number",
+            "prompt": "A calls B, and B calls C. Each tries 3 times. C is down. How many requests reach C for one click?",
+            "answer": 9,
+            "explain": "3 × 3. With one more layer, 27. This is how retries kill a service that was just about to recover. Retry in one place only."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Which errors?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "You get",
+            "Then"
+          ],
+          "rows": [
+            [
+              "429 too many",
+              "wait as long as it says"
+            ],
+            [
+              "503, connection lost",
+              "try again with a pause"
+            ],
+            [
+              "400, 401",
+              "don’t: it will fail again"
+            ],
+            [
+              "timeout on a POST",
+              "only with a key"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The fuse",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "You",
+                "icon": "code",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "f",
+                "label": "Fuse",
+                "icon": "shield",
+                "color": "green",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "closed"
+              },
+              {
+                "id": "b",
+                "label": "Service",
+                "icon": "server",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "f"
+              ],
+              [
+                "f",
+                "b"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Everything works. Calls go through.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "f",
+                    "label": "call"
+                  },
+                  {
+                    "from": "f",
+                    "to": "b",
+                    "label": "call"
+                  }
+                ]
+              },
+              {
+                "note": "The service dies. Some calls fail.",
+                "move": [
+                  {
+                    "from": "f",
+                    "to": "b",
+                    "label": "call",
+                    "lost": true
+                  }
+                ],
+                "set": {
+                  "b": "down"
+                },
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "The fuse blows. Now you get an error at once.",
+                "set": {
+                  "f": "open"
+                },
+                "mark": [
+                  "f"
+                ]
+              },
+              {
+                "note": "The service gets some rest. After a while, one attempt.",
+                "set": {
+                  "f": "half open",
+                  "b": "back"
+                },
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "f",
+                    "to": "b",
+                    "label": "1 call",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "It worked. Closed again.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "f",
+                    "label": "ok",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "f": "closed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "Programmers call it a **circuit breaker**."
+        }
+      ]
+    },
+    {
+      "title": "Pass the limit on",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The user gives up after 2 seconds. Your service waits for the database for 30."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "28 seconds of work for nobody. Tell those behind you how much time is left."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Every network call needs a time limit.",
+    "Try again with growing pauses and a bit of chance. And only if it does no harm.",
+    "If something is down, stop calling it for a while."
+  ]
+}

@@ -1,0 +1,449 @@
+{
+  "id": "net.link-state",
+  "title": "Rumours or a map",
+  "minutes": 6,
+  "needs": [
+    "net.hop"
+  ],
+  "cards": [
+    {
+      "title": "How does the table fill itself?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Rumours",
+            "md": "Each router tells its neighbours: I can reach C at cost 2."
+          },
+          "right": {
+            "title": "A map",
+            "md": "Each router tells everyone about its own cables. All of them draw the same map."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Rumours",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "My cost to C = the cost to my neighbour + what they claim. I take the smallest."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The old protocol **RIP** works like this. It counts hops, and tells its neighbours every 30 seconds."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "What if the neighbour’s news is old?"
+        }
+      ]
+    },
+    {
+      "title": "Counting to infinity",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "C’s cable breaks. A hasn’t heard yet."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "A",
+                "icon": "router",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "C costs 2"
+              },
+              {
+                "id": "b",
+                "label": "B",
+                "icon": "router",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "C costs 1"
+              },
+              {
+                "id": "c",
+                "label": "C",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "b",
+                "c"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The cable breaks. B can’t reach C any more.",
+                "unlink": [
+                  [
+                    "b",
+                    "c"
+                  ]
+                ],
+                "set": {
+                  "b": "C: no way"
+                },
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "But A says: I can reach C at cost 2!",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "C costs 2",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "It doesn’t say that its way leads through B. B believes it.",
+                "set": {
+                  "b": "C costs 3"
+                },
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "A hears that B now needs 3. So A needs 4.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": "C costs 3",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "a": "C costs 4"
+                }
+              },
+              {
+                "note": "And B 5, and A 6 … Packets for C bounce between them.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "C costs 4",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "b": "C costs 5"
+                }
+              },
+              {
+                "note": "At 16 they give up: that counts as infinity.",
+                "set": {
+                  "a": "no way",
+                  "b": "no way"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two fixes",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Split horizon",
+              "note": "don’t tell a neighbour what you learned from them",
+              "color": "green"
+            },
+            {
+              "label": "A small infinity",
+              "note": "16 hops count as “no way”, so it ends soon",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The map",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Say hello",
+              "note": "to find the neighbours",
+              "color": "green"
+            },
+            {
+              "label": "Write down your cables",
+              "note": "and what each of them costs",
+              "color": "green"
+            },
+            {
+              "label": "Tell everyone",
+              "note": "each router passes it on, once",
+              "color": "green"
+            },
+            {
+              "label": "Calculate",
+              "note": "everybody has the same map now",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Finding the shortest ways",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "A–B 4   A–C 1   B–C 2   B–D 5",
+            "C–D 8   C–E 10  D–E 2"
+          ]
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "A",
+                "icon": "router",
+                "color": "green",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "0"
+              },
+              {
+                "id": "b",
+                "label": "B",
+                "icon": "router",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "?"
+              },
+              {
+                "id": "c",
+                "label": "C",
+                "icon": "router",
+                "at": [
+                  1,
+                  2
+                ],
+                "text": "?"
+              },
+              {
+                "id": "d",
+                "label": "D",
+                "icon": "router",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "?"
+              },
+              {
+                "id": "e",
+                "label": "E",
+                "icon": "router",
+                "at": [
+                  2,
+                  2
+                ],
+                "text": "?"
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "a",
+                "c"
+              ],
+              [
+                "b",
+                "c"
+              ],
+              [
+                "b",
+                "d"
+              ],
+              [
+                "c",
+                "d"
+              ],
+              [
+                "c",
+                "e"
+              ],
+              [
+                "d",
+                "e"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "From A: B costs 4, C costs 1.",
+                "set": {
+                  "b": "4?",
+                  "c": "1?"
+                }
+              },
+              {
+                "note": "C is the cheapest, so 1 is final. Nothing can beat it.",
+                "set": {
+                  "c": "1"
+                },
+                "mark": [
+                  "c"
+                ]
+              },
+              {
+                "note": "Via C: B costs 1 + 2 = 3. Better than 4! D 9, E 11.",
+                "set": {
+                  "b": "3?",
+                  "d": "9?",
+                  "e": "11?"
+                }
+              },
+              {
+                "note": "B is next: 3. Via B, D costs 8.",
+                "set": {
+                  "b": "3",
+                  "d": "8?"
+                },
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "D: 8. Via D, E costs 10.",
+                "set": {
+                  "d": "8",
+                  "e": "10?"
+                },
+                "mark": [
+                  "d"
+                ]
+              },
+              {
+                "note": "E: 10. Done. A sends everything to C first.",
+                "set": {
+                  "e": "10"
+                },
+                "mark": [
+                  "e"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Dijkstra",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Always fix the cheapest open one, and check whether the way through it is shorter for its neighbours."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Every router does this for itself, and keeps only the first step."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.dijkstra",
+            "type": "number",
+            "prompt": "The cable B–D breaks. What does A’s way to D cost now?",
+            "answer": 9,
+            "explain": "A to C costs 1, and C to D costs 8. The other way, via E, would cost 1 + 10 + 2 = 13."
+          }
+        }
+      ]
+    },
+    {
+      "title": "In real life",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "Type",
+            "Where"
+          ],
+          "rows": [
+            [
+              "OSPF",
+              "map",
+              "inside companies"
+            ],
+            [
+              "IS-IS",
+              "map",
+              "large providers"
+            ],
+            [
+              "RIP",
+              "rumours",
+              "old, small networks"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Between companies, nobody shows others their map. That needs something else: BGP."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Distance vector**: neighbours tell each other their costs. Simple, but bad news travels slowly.",
+    "**Link state**: everybody gets the whole map, and finds the shortest ways alone.",
+    "Inside a company, OSPF or IS-IS draws such a map."
+  ]
+}

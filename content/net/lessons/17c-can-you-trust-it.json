@@ -1,0 +1,288 @@
+{
+  "id": "net.dns-safe",
+  "title": "Can you trust the answer?",
+  "minutes": 5,
+  "needs": [
+    "net.dns-records"
+  ],
+  "cards": [
+    {
+      "title": "A postcard",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A DNS question is one small UDP packet, not encrypted and not signed."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Everyone on the way sees where you want to go. And whoever answers first is believed."
+        }
+      ]
+    },
+    {
+      "title": "Poison",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Everyone",
+                "icon": "person",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "r",
+                "label": "Resolver",
+                "icon": "gear",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "bank: ?"
+              },
+              {
+                "id": "e",
+                "label": "Real server",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "a",
+                "label": "Attacker",
+                "icon": "attacker",
+                "color": "red",
+                "at": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "p",
+                "r"
+              ],
+              [
+                "r",
+                "e"
+              ],
+              [
+                "a",
+                "r"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The resolver asks for the bank’s address.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "e",
+                    "label": "bank?"
+                  }
+                ]
+              },
+              {
+                "note": "The attacker answers faster, in the name of the real server.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "it’s 6.6.6.6",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "r": "bank: 6.6.6.6"
+                },
+                "mark": [
+                  "r"
+                ]
+              },
+              {
+                "note": "The true answer comes too late.",
+                "move": [
+                  {
+                    "from": "e",
+                    "to": "r",
+                    "label": "192.0.2.7",
+                    "color": "green",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "Now all its users go to the wrong place, until the TTL ends.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "p",
+                    "label": "6.6.6.6",
+                    "color": "red"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "A simple defence",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each question carries a random number and leaves from a random port. The answer must match both."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "An attacker who can’t see the question must guess about 1 in 4 billion, within milliseconds."
+        }
+      ]
+    },
+    {
+      "title": "Signed answers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "**DNSSEC**: every answer is signed. But who says that the key is genuine?"
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Root",
+              "note": "its key is built into the resolver",
+              "color": "blue"
+            },
+            {
+              "label": "The root vouches for com",
+              "color": "green"
+            },
+            {
+              "label": "com vouches for example.com",
+              "color": "green"
+            },
+            {
+              "label": "example.com signs the address",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The price",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One expired signature, and for everyone who checks, the whole domain is gone."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Signed doesn’t mean secret, either. Everybody can still read along."
+        }
+      ]
+    },
+    {
+      "title": "Hiding the question",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "How"
+          ],
+          "rows": [
+            [
+              "DoT",
+              "inside TLS, port 853"
+            ],
+            [
+              "DoH",
+              "looks like normal web traffic"
+            ],
+            [
+              "DoQ",
+              "inside QUIC"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "All three protect the way to your resolver. The resolver itself sees everything. You only choose whom you trust."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.doh-sees",
+            "type": "choice",
+            "prompt": "Your browser uses DNS over HTTPS. Who can still see all the names you look up?",
+            "options": [
+              "The café’s Wi-Fi",
+              "Your provider",
+              "The company that runs the resolver"
+            ],
+            "answer": "C",
+            "explain": "It has to read the question to answer it. The others only see that you talk to the resolver."
+          }
+        }
+      ]
+    },
+    {
+      "title": "When it goes wrong",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "You see",
+            "Think of"
+          ],
+          "rows": [
+            [
+              "NXDOMAIN",
+              "a typo, or a remembered “no”"
+            ],
+            [
+              "SERVFAIL",
+              "broken DNSSEC or delegation"
+            ],
+            [
+              "Timeout",
+              "the resolver can’t be reached"
+            ],
+            [
+              "Old address",
+              "the TTL"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Plain DNS can be read and forged by anyone on the way.",
+    "**DNSSEC** signs the data: it is genuine. It doesn’t hide anything.",
+    "**DNS over HTTPS** or TLS hides your question, but only on the way to the resolver."
+  ]
+}

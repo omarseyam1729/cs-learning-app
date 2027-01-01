@@ -1,0 +1,272 @@
+{
+  "id": "net.http-versions",
+  "title": "HTTP/1.1, 2 and 3",
+  "minutes": 5,
+  "needs": [
+    "net.caching"
+  ],
+  "cards": [
+    {
+      "title": "One page, eighty files",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "With HTTP/1.1, a connection does one thing at a time. A slow answer blocks all those behind it."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Browsers helped themselves: six connections per site. Each with its own greeting, each with its own slow start."
+        }
+      ]
+    },
+    {
+      "title": "HTTP/2: shuffled",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "b",
+                "label": "Browser",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "w",
+                "label": "On the line",
+                "icon": "queue",
+                "color": "grey",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": [
+                  ""
+                ]
+              }
+            ],
+            "links": [
+              [
+                "b",
+                "s"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Three questions at once.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "s",
+                    "label": "1, 3, 5"
+                  }
+                ]
+              },
+              {
+                "note": "The answers are cut into frames. Each has its number.",
+                "set": {
+                  "w": [
+                    "3 1 5"
+                  ]
+                },
+                "mark": [
+                  "s"
+                ]
+              },
+              {
+                "note": "5 is slow? Then 1 and 3 go first.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "b",
+                    "label": "3 1 3 1",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "w": [
+                    "3 1 3 1"
+                  ]
+                }
+              },
+              {
+                "note": "5 follows when it is ready.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "b",
+                    "label": "5 5",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "w": [
+                    "5 5"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Nine bytes",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "00 00 1f 01 05 00 00 00 01"
+          ]
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "00 00 1f",
+              "note": "31 bytes follow",
+              "color": "green"
+            },
+            {
+              "label": "01",
+              "note": "headers",
+              "color": "green"
+            },
+            {
+              "label": "05",
+              "note": "this is all of them",
+              "color": "green"
+            },
+            {
+              "label": "00 00 00 01",
+              "note": "stream 1",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "No more repetition",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Every request sends the same long headers. HTTP/2 numbers them: `82` means “GET”, and is just one byte."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "What you sent once gets a number too, for the next time."
+        }
+      ]
+    },
+    {
+      "title": "But below…",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "All streams share one TCP connection. One packet gets lost."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "TCP holds everything back until it has come again. On bad mobile networks, HTTP/2 can be slower than the six old connections."
+        }
+      ]
+    },
+    {
+      "title": "HTTP/3",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "1.1",
+            "2",
+            "3"
+          ],
+          "rows": [
+            [
+              "Format",
+              "text",
+              "frames",
+              "frames"
+            ],
+            [
+              "Runs on",
+              "TCP",
+              "TCP",
+              "QUIC"
+            ],
+            [
+              "At once",
+              "1",
+              "many",
+              "many"
+            ],
+            [
+              "One loss stops",
+              "all",
+              "all",
+              "one"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Same meaning",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "GET is GET, 404 is 404. Your program usually doesn’t notice which version it speaks."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Browser and server agree on it during the TLS greeting."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.h2-loss",
+            "type": "choice",
+            "prompt": "HTTP/2, one connection. A packet with data of stream 5 is lost. What does stream 7 do?",
+            "options": [
+              "It goes on",
+              "It waits as well"
+            ],
+            "answer": "B",
+            "explain": "TCP doesn’t know about streams. It sees one row of bytes with a hole in it. With HTTP/3, stream 7 would go on."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The meaning is always the same. Only the packing changes.",
+    "**HTTP/2**: many requests at once over one TCP connection, in small frames.",
+    "**HTTP/3**: the same over QUIC, so a lost packet stops only one of them."
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "id": "net.routing",
+  "title": "Which way now?",
+  "minutes": 5,
+  "needs": [
+    "net.fragments"
+  ],
+  "cards": [
+    {
+      "title": "Nobody knows the way",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your packet crosses 15 routers to Japan. Which of them knows the whole way?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "None. Each looks at the address, picks a neighbour, and forgets the packet."
+        }
+      ]
+    },
+    {
+      "title": "Two jobs",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Forwarding",
+            "md": "Move this packet to the right exit. In nanoseconds, in hardware."
+          },
+          "right": {
+            "title": "Routing",
+            "md": "Fill the table, by talking to other routers. In seconds, in software."
+          }
+        }
+      ]
+    },
+    {
+      "title": "The table",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "For",
+            "Send to"
+          ],
+          "rows": [
+            [
+              "0.0.0.0/0",
+              "router 1"
+            ],
+            [
+              "10.0.0.0/8",
+              "router 2"
+            ],
+            [
+              "10.1.0.0/16",
+              "router 3"
+            ],
+            [
+              "10.1.2.0/24",
+              "router 4"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A packet for 10.1.2.8 comes in. All four lines match!"
+        }
+      ]
+    },
+    {
+      "title": "The most exact line wins",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "10.1.2.8",
+                "icon": "mail",
+                "color": "amber",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "r1",
+                "label": "any",
+                "icon": "router",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "/0"
+              },
+              {
+                "id": "r3",
+                "label": "10.1…",
+                "icon": "router",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "/16"
+              },
+              {
+                "id": "r4",
+                "label": "10.1.2…",
+                "icon": "router",
+                "at": [
+                  2,
+                  2
+                ],
+                "text": "/24"
+              },
+              {
+                "id": "r",
+                "label": "Router",
+                "icon": "router",
+                "color": "green",
+                "at": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "p",
+                "r"
+              ],
+              [
+                "r",
+                "r1"
+              ],
+              [
+                "r",
+                "r3"
+              ],
+              [
+                "r",
+                "r4"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Where to?",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "r",
+                    "label": "10.1.2.8"
+                  }
+                ]
+              },
+              {
+                "note": "/0 fits everything. Anything better?",
+                "mark": [
+                  "r1"
+                ]
+              },
+              {
+                "note": "/16 fits too, and says more.",
+                "mark": [
+                  "r3"
+                ]
+              },
+              {
+                "note": "/24 is the most exact.",
+                "mark": [
+                  "r4"
+                ]
+              },
+              {
+                "note": "So it goes there.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "r4",
+                    "label": "10.1.2.8",
+                    "color": "green"
+                  }
+                ],
+                "mark": [
+                  "r4"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "This is called **longest prefix match**."
+        }
+      ]
+    },
+    {
+      "title": "The line of last resort",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`0.0.0.0/0` fits every address, but says nothing about it. So it wins only if nothing else matches."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "At home, your laptop’s table is nearly empty: my own network, and “everything else to the router”."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.lpm",
+            "type": "choice",
+            "prompt": "Which line does `172.16.65.1` use?",
+            "options": [
+              "0.0.0.0/0",
+              "172.16.0.0/12",
+              "172.16.64.0/18",
+              "172.16.64.0/24"
+            ],
+            "answer": "C",
+            "explain": "/24 covers only 172.16.64.x, so it doesn’t match. /18 covers 172.16.64.0 to 172.16.127.255, and is longer than /12."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two offers for the same line",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If two sources offer exactly the same prefix, the router asks two more questions."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Whom do I trust more?",
+              "note": "a cable of my own, then typed-in routes, then other protocols",
+              "color": "green"
+            },
+            {
+              "label": "Which is cheaper?",
+              "note": "the **metric**: hops, or the sum of link costs",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A million lines, a few nanoseconds",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A router in the middle of the Internet knows about a million networks."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Special memory compares an address with **all** entries at once. It is expensive and power-hungry, so its size is limited."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "In software, the table is a tree that asks for one bit at a time. You walk down and remember the last entry you passed. That takes at most 32 steps, however long the table is."
+        },
+        {
+          "type": "text",
+          "md": "The special memory is called TCAM. Each of its bits can be 0, 1 or “don’t care”."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "No router knows the whole way. Each one chooses the next neighbour.",
+    "Several entries can match. The **longest prefix**, the most exact one, wins.",
+    "`0.0.0.0/0` matches everything: the **default route**."
+  ]
+}

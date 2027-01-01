@@ -1,0 +1,173 @@
+{
+  "id": "net.certificates",
+  "title": "Who are you, really?",
+  "minutes": 5,
+  "needs": [
+    "net.tls-keys"
+  ],
+  "cards": [
+    {
+      "title": "A key without a name",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The server signs with its key. But is it the bank’s key? Anyone can make one."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A **certificate** connects key and name, and someone you already trust has signed it."
+        }
+      ]
+    },
+    {
+      "title": "The chain",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Root",
+              "note": "its key is in your phone already",
+              "color": "blue"
+            },
+            {
+              "label": "Intermediate",
+              "note": "signed by the root",
+              "color": "purple"
+            },
+            {
+              "label": "www.bank.example",
+              "note": "signed by the intermediate",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Why the middle one? The root’s key lies in a safe, and is almost never used."
+        }
+      ]
+    },
+    {
+      "title": "What your browser checks",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Does the chain end at a root I know?",
+              "color": "green"
+            },
+            {
+              "label": "Is the name right?",
+              "color": "green"
+            },
+            {
+              "label": "Is it still valid today?",
+              "color": "green"
+            },
+            {
+              "label": "Can the server sign with this key?",
+              "note": "otherwise it is only a copy",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.copied-cert",
+            "type": "choice",
+            "prompt": "A certificate is public. An attacker copies the bank’s and shows it to you. What happens?",
+            "options": [
+              "You are fooled",
+              "The attacker can’t sign your greeting, and the connection fails",
+              "Your browser asks the bank"
+            ],
+            "answer": "B",
+            "explain": "For the signature you need the private key, and that never leaves the bank. The certificate alone is like a photo of somebody else’s passport."
+          }
+        }
+      ]
+    },
+    {
+      "title": "How do I get one?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Free, in seconds, without a human: you show that the name is yours."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The authority says: put this code at http://your-name/… You do, it looks, it signs. The protocol is called **ACME**, and Let’s Encrypt made it popular."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "By March 2029, certificates may last only 47 days. Nobody will renew them by hand."
+        }
+      ]
+    },
+    {
+      "title": "“It works in the browser”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "But your Python script says: unable to get local issuer certificate."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The server forgot to send the intermediate. Browsers often know it from elsewhere. Scripts don’t."
+        }
+      ]
+    },
+    {
+      "title": "verify=False",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The tempting cure: switch off the check."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Then it is still encrypted, but with anyone. The man in the middle is back."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Is it your own company’s authority? Then add **its** root to your program."
+        }
+      ]
+    },
+    {
+      "title": "What the lock doesn’t say",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "bank-login-secure.example has a valid certificate. Is it your bank?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No. It only says: you are talking to the owner of **that name**. Read the name."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **certificate** says: this public key belongs to this name. An authority has signed it.",
+    "Your device trusts about a hundred roots. They vouch for everyone else.",
+    "Never switch the check off. Repair the chain, the name or the clock."
+  ]
+}

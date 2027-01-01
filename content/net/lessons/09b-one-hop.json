@@ -1,0 +1,320 @@
+{
+  "id": "net.hop",
+  "title": "What a router does to your packet",
+  "minutes": 5,
+  "needs": [
+    "net.routing"
+  ],
+  "cards": [
+    {
+      "title": "First, you decide",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your laptop has one question for each packet: is the other one on my own network?"
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Yes",
+              "note": "send it directly to their MAC address",
+              "color": "green"
+            },
+            {
+              "label": "No",
+              "note": "send it to the router’s MAC address",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Across one router",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The IP addresses are on the outside of the trip, the MAC addresses only on this hop."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Laptop",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": [
+                  "10.1.0.2",
+                  "MAC 1:02"
+                ]
+              },
+              {
+                "id": "r",
+                "label": "Router",
+                "icon": "router",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": [
+                  "MAC 1:01",
+                  "MAC 2:01"
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Server",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": [
+                  "10.2.0.2",
+                  "MAC 2:02"
+                ]
+              },
+              {
+                "id": "p",
+                "label": "The packet",
+                "icon": "mail",
+                "color": "grey",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": [
+                  "to 10.2.0.2"
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "r"
+              ],
+              [
+                "r",
+                "b"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "10.2.0.2 isn’t my network. So: to the router.",
+                "set": {
+                  "p": [
+                    "IP to 10.2.0.2",
+                    "MAC to 1:01",
+                    "TTL 64"
+                  ]
+                },
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "The frame is addressed to the router, the packet to the server.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "TTL 64"
+                  }
+                ]
+              },
+              {
+                "note": "The router throws the frame away and keeps the packet.",
+                "set": {
+                  "p": [
+                    "IP to 10.2.0.2",
+                    "MAC ?",
+                    "TTL 63"
+                  ]
+                },
+                "mark": [
+                  "r"
+                ]
+              },
+              {
+                "note": "It makes a new frame for the next hop.",
+                "set": {
+                  "p": [
+                    "IP to 10.2.0.2",
+                    "MAC to 2:02",
+                    "TTL 63"
+                  ]
+                },
+                "mark": [
+                  "p"
+                ]
+              },
+              {
+                "note": "Delivered.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "b",
+                    "label": "TTL 63",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Before and after",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "Before",
+            "After"
+          ],
+          "rows": [
+            [
+              "IP from, to",
+              "10.1.0.2, 10.2.0.2",
+              "the same"
+            ],
+            [
+              "MAC from",
+              "1:02",
+              "2:01"
+            ],
+            [
+              "MAC to",
+              "1:01",
+              "2:02"
+            ],
+            [
+              "TTL",
+              "64",
+              "63"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Everything it does",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Check the frame",
+              "note": "is it for me, and undamaged?",
+              "color": "green"
+            },
+            {
+              "label": "Look up the address",
+              "note": "longest prefix",
+              "color": "green"
+            },
+            {
+              "label": "TTL minus 1",
+              "note": "at 0: drop it and say so",
+              "color": "green"
+            },
+            {
+              "label": "Does it fit?",
+              "note": "if not: cut it, or drop it and say so",
+              "color": "green"
+            },
+            {
+              "label": "Find the next MAC address",
+              "note": "with ARP",
+              "color": "green"
+            },
+            {
+              "label": "Send a new frame",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.ttl-hops",
+            "type": "number",
+            "prompt": "A packet was sent with TTL 64 and arrives with 57. How many routers did it cross?",
+            "answer": 7,
+            "explain": "Each router takes 1. You can see this in the output of `ping`.",
+            "unit": "routers"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Typed in by hand",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A **static route** is one that a person typed in. Good for a small office with one way out."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "But it doesn’t notice when the other end dies."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.no-reply",
+            "type": "choice",
+            "prompt": "Your ping reaches the server. The server answers. You see nothing. What is likely?",
+            "options": [
+              "The server has no route back to you",
+              "Your TTL was too low",
+              "The MTU is too small"
+            ],
+            "answer": "A",
+            "explain": "Every direction is decided separately. Somebody added the route there and forgot the route back."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two equally good ways",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Then the router uses both. But packet by packet would mix up their order."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So it calculates a number from addresses and ports. One connection always takes the same way."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The **IP addresses stay**, the **MAC addresses change** at every router.",
+    "Each router takes 1 from the TTL.",
+    "The answer needs a way back too. That is the part people forget."
+  ]
+}

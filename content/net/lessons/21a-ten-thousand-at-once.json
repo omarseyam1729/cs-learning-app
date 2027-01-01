@@ -1,0 +1,332 @@
+{
+  "id": "net.programs",
+  "title": "Ten thousand at once",
+  "minutes": 6,
+  "needs": [
+    "net.calls"
+  ],
+  "cards": [
+    {
+      "title": "The first server",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Accept a connection, read, answer, next. It works, until someone types slowly."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Everybody else waits behind them."
+        }
+      ]
+    },
+    {
+      "title": "200 slow clients",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each sends a line, pauses for 50 ms, and sends another. How long does it take?"
+        },
+        {
+          "type": "bars",
+          "wait": true,
+          "rows": [
+            {
+              "label": "One after the other",
+              "value": 10.15,
+              "display": "10.15 s",
+              "color": "red"
+            },
+            {
+              "label": "A thread for each",
+              "value": 0.08,
+              "display": "0.08 s",
+              "color": "green"
+            },
+            {
+              "label": "Event loop",
+              "value": 0.07,
+              "display": "0.07 s",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The pauses overlap. And C was no faster than Python here: nobody was calculating."
+        }
+      ]
+    },
+    {
+      "title": "Three ways",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "A thread for each",
+              "note": "easy to read, but each needs its own stack",
+              "color": "green"
+            },
+            {
+              "label": "A pool of threads",
+              "note": "limited, the rest queues",
+              "color": "amber"
+            },
+            {
+              "label": "Event loop",
+              "note": "one thread for all, but it must never wait",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "An event loop",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Anna",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Ben",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "c",
+                "label": "Cem",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "id": "e",
+                "label": "epoll",
+                "icon": "bell",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "sleeps"
+              },
+              {
+                "id": "p",
+                "label": "Loop",
+                "icon": "gear",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "e"
+              ],
+              [
+                "b",
+                "e"
+              ],
+              [
+                "c",
+                "e"
+              ],
+              [
+                "e",
+                "p"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "10,000 connections. The loop asks: who has something?",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "e",
+                    "label": "who?",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Nobody. It sleeps, and costs nothing.",
+                "mark": [
+                  "e"
+                ]
+              },
+              {
+                "note": "Ben sends half a line.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "e",
+                    "label": "hel"
+                  }
+                ],
+                "set": {
+                  "e": "Ben!"
+                }
+              },
+              {
+                "note": "The loop reads it, notes how far Ben is, and goes on.",
+                "move": [
+                  {
+                    "from": "e",
+                    "to": "p",
+                    "label": "Ben",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "p": "Ben: hel"
+                }
+              },
+              {
+                "note": "Anna is next. Nobody waits for Ben.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "e",
+                    "label": "hi"
+                  }
+                ],
+                "set": {
+                  "e": "Anna!"
+                }
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "e",
+                    "to": "p",
+                    "label": "Anna",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "p": [
+                    "Ben: hel",
+                    "Anna: hi"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Never stop the loop",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One `sleep`, one slow database call, one long calculation, and **all** 10,000 stand still."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Such work belongs in a thread or a process beside it."
+        }
+      ]
+    },
+    {
+      "title": "How many at once?",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "in progress = rate × time"
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "200 per second × 50 ms",
+              "note": "10 at once. A few threads are enough.",
+              "color": "green"
+            },
+            {
+              "label": "200 per second × 20 s",
+              "note": "4,000. An event loop!",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.littles-law",
+            "type": "number",
+            "prompt": "100 requests per second, each takes 0.2 s. Then the database gets slow, and each takes 3 s. How many are now in progress?",
+            "answer": 300,
+            "explain": "100 × 3 = 300 instead of 20. That is how one slow service fills up all the threads of another."
+          }
+        }
+      ]
+    },
+    {
+      "title": "You use it already",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            ""
+          ],
+          "rows": [
+            [
+              "Python asyncio",
+              "event loop, `await` gives way"
+            ],
+            [
+              "Node.js",
+              "event loop, one thread"
+            ],
+            [
+              "Go",
+              "looks like threads, epoll underneath"
+            ],
+            [
+              "nginx",
+              "one loop per core"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "One connection after the other is hopeless. Most of the time, a server only waits.",
+    "Threads are simple, and fine for hundreds. An **event loop** watches thousands with one thread.",
+    "In progress = requests per second × time each one takes."
+  ]
+}

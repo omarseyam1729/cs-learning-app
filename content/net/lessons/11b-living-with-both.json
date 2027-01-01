@@ -1,0 +1,396 @@
+{
+  "id": "net.ipv6-life",
+  "title": "Living with both",
+  "minutes": 5,
+  "needs": [
+    "net.ipv6"
+  ],
+  "cards": [
+    {
+      "title": "No more shouting",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "ARP wakes up everyone: who has this address? IPv6 has no broadcast at all."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It asks a small **group**, made from the last 24 bits of the address. Usually only the right one is listening."
+        }
+      ]
+    },
+    {
+      "title": "An address without a server",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "l",
+                "label": "Laptop",
+                "icon": "laptop"
+              },
+              {
+                "id": "r",
+                "label": "Router",
+                "icon": "router",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "I take fe80:: and a random end. Is anybody using it?",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "l",
+                    "label": "mine?",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "Silence: it is free. Are there routers here?",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "r",
+                    "label": "any routers?"
+                  }
+                ]
+              },
+              {
+                "note": "Yes. This network is 2001:db8:1:2::/64.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "l",
+                    "label": "prefix, DNS",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Prefix + my own random end = my address. Anyone using it?",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "l",
+                    "label": "mine?",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "Done. The router is my way out.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "r",
+                    "label": "data"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        },
+        {
+          "type": "text",
+          "md": "This is **SLAAC**."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.icmpv6",
+            "type": "choice",
+            "prompt": "An old rule blocks all ICMP. What happens to IPv6?",
+            "options": [
+              "Only ping stops",
+              "Almost everything stops",
+              "It gets safer"
+            ],
+            "answer": "B",
+            "explain": "Finding neighbours, finding the router, choosing an address, “packet too big”: all of it is ICMPv6. Filter by type, never the whole protocol."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Which one should I use?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A site has both kinds of address. IPv6 is there, but broken somewhere on the way. Does your browser hang?"
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Browser",
+                "icon": "laptop"
+              },
+              {
+                "id": "6",
+                "label": "IPv6",
+                "icon": "server",
+                "color": "purple"
+              },
+              {
+                "id": "4",
+                "label": "IPv4",
+                "icon": "server",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "IPv6 first.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "6",
+                    "label": "hello?",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "After 250 ms without an answer, IPv4 as well.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "4",
+                    "label": "hello?"
+                  }
+                ]
+              },
+              {
+                "note": "The first answer wins.",
+                "move": [
+                  {
+                    "from": "4",
+                    "to": "c",
+                    "label": "hello!",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "You noticed nothing.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "4",
+                    "label": "GET /"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        },
+        {
+          "type": "text",
+          "md": "**Happy Eyeballs**: nobody should have to stare at a blank page."
+        }
+      ]
+    },
+    {
+      "title": "Only IPv6, but the site is old",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Many mobile networks run only IPv6 inside. How do you reach a site that has only IPv4?"
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Phone",
+                "icon": "phone",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "only IPv6"
+              },
+              {
+                "id": "d",
+                "label": "DNS64",
+                "icon": "code",
+                "color": "purple",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "n",
+                "label": "NAT64",
+                "icon": "gear",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Old site",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "192.0.2.1"
+              }
+            ],
+            "links": [
+              [
+                "p",
+                "d"
+              ],
+              [
+                "p",
+                "n"
+              ],
+              [
+                "n",
+                "s"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Which address does the old site have?",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "d",
+                    "label": "site?"
+                  }
+                ]
+              },
+              {
+                "note": "The name server makes one up, with the IPv4 address inside.",
+                "move": [
+                  {
+                    "from": "d",
+                    "to": "p",
+                    "label": "64:ff9b::…",
+                    "color": "purple"
+                  }
+                ]
+              },
+              {
+                "note": "The phone sends IPv6, as always.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "n",
+                    "label": "IPv6"
+                  }
+                ]
+              },
+              {
+                "note": "The translator takes the IPv4 address out again.",
+                "move": [
+                  {
+                    "from": "n",
+                    "to": "s",
+                    "label": "IPv4",
+                    "color": "green"
+                  }
+                ],
+                "mark": [
+                  "n"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Without NAT, am I exposed?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Every device has a public address now. Can anyone reach your printer?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "They can send a packet. Whether it gets in is decided by the **firewall** in your router, and it should say no."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It was never NAT’s job."
+        }
+      ]
+    },
+    {
+      "title": "More myths",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "“It’s safer, it has IPsec”",
+              "note": "nothing is encrypted unless someone sets it up",
+              "color": "amber"
+            },
+            {
+              "label": "“It’s faster”",
+              "note": "the way may be better, but the protocol isn’t",
+              "color": "amber"
+            },
+            {
+              "label": "“A /64 is a waste”",
+              "note": "there are 2^64 networks as well",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "For your own programs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Never assume that an address has dots, or fits into 32 bits."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "**One packet for many.** Both IP versions can send to a group: the network copies the packet only where members are. Devices join with IGMP (or MLD in IPv6), and switches listen in. It is used for finding printers, for TV inside a provider’s network, and for share prices. Across the public Internet, it hardly exists."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Neighbour Discovery** replaces ARP. The router announces the network, and devices choose their own address.",
+    "Never block all ICMPv6: without it, nothing works.",
+    "**Happy Eyeballs** tries IPv6 first, and IPv4 a quarter of a second later."
+  ]
+}

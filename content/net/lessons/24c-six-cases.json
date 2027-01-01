@@ -1,0 +1,158 @@
+{
+  "id": "net.cases",
+  "title": "Six cases",
+  "minutes": 6,
+  "needs": [
+    "net.symptoms"
+  ],
+  "cards": [
+    {
+      "title": "The large download",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The connection opens. Status 200 arrives. Small pages work. Large ones stand still, without an error."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A ping with 1,400 bytes gets through, one with 1,500 disappears."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "A narrow link, and the message “too big” is being blocked. Allow ICMP again."
+        }
+      ]
+    },
+    {
+      "title": "Only from the container",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "From the laptop it works. From the container: timeout. The name leads to the same address."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So not DNS. Silence means: somebody throws it away."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "Containers leave through another address, and the service doesn’t have it on its list."
+        }
+      ]
+    },
+    {
+      "title": "After the break",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The first request after lunch fails. The second works."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "A device on the way forgot the sleeping connection. Close it yourself, earlier."
+        }
+      ]
+    },
+    {
+      "title": "Every other time",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Half of all visitors get a certificate error."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "`openssl s_client`, several times: two different expiry dates!"
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "Two servers behind one name. The new certificate reached only one of them."
+        }
+      ]
+    },
+    {
+      "title": "The new machine",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It has no connection at all. Its address is 169.254.8.1."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "It made that up itself. DHCP doesn’t answer: wrong VLAN?"
+        }
+      ]
+    },
+    {
+      "title": "One stream, a tenth of the speed",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "1 Gbit/s line, 100 ms. One transfer reaches 90 Mbit/s, eight at once reach eight times as much."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So the line is fine. What limits a **single** one?"
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "key",
+          "md": "Its window, or loss. To fill the line, 12.5 MB must be on the way."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.case-loopback",
+            "type": "choice",
+            "prompt": "On the server, `ss` shows your program on `127.0.0.1:8000`. Others get “refused”. Why?",
+            "options": [
+              "The firewall",
+              "It only accepts connections from the same machine",
+              "Port 8000 is forbidden"
+            ],
+            "answer": "B",
+            "explain": "Let it listen on 0.0.0.0 or on the right address. And think first about who will then be able to reach it."
+          }
+        }
+      ]
+    },
+    {
+      "title": "For the next one",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Write down: the exact command and error, the time, from where to where, what **does** work, and what you changed."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "And take the passwords out first."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Find what the failing cases have in common, and what the working ones have.",
+    "A round number of seconds is a time limit.",
+    "Write down what you found. The next one may be you."
+  ]
+}

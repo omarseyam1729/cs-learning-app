@@ -1,0 +1,299 @@
+{
+  "id": "net.udp-own",
+  "title": "Building on UDP",
+  "minutes": 5,
+  "needs": [
+    "net.udp"
+  ],
+  "cards": [
+    {
+      "title": "What you must add yourself",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your program asks a question over UDP, and waits. And waits …"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The question is lost, or the answer. Without a time limit, it waits for ever."
+        }
+      ]
+    },
+    {
+      "title": "Ask again. But careful!",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Client",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "“Add 10 euros”, number 7.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "#7: +10"
+                  }
+                ]
+              },
+              {
+                "note": "The server does it. Its answer gets lost.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "#7: ok",
+                    "color": "green",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "The time is up. The client asks again.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "#7: +10",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "Number 7? Already done. Only the answer is repeated.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "#7: ok",
+                    "color": "green"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        },
+        {
+          "type": "text",
+          "md": "Without the number, it would now be 20 euros."
+        }
+      ]
+    },
+    {
+      "title": "The usual extras",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "A version",
+              "note": "so that you can change the format later",
+              "color": "green"
+            },
+            {
+              "label": "A number for each question",
+              "note": "and the answer repeats it",
+              "color": "green"
+            },
+            {
+              "label": "Time limits that grow",
+              "note": "wait 1, 2, 4 seconds",
+              "color": "green"
+            },
+            {
+              "label": "A maximum size",
+              "note": "about 1,200 bytes is safe",
+              "color": "green"
+            },
+            {
+              "label": "Encryption",
+              "note": "if it matters",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The trap with numbers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Port 20007 is `4E 27` in hex. Networks send the big end first. Your processor stores the small end first."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Forget to convert it (`htons`), and your server listens on `27 4E`: port 10062. Nobody finds it."
+        }
+      ]
+    },
+    {
+      "title": "The forged letter",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "UDP has no greeting. Anyone can write somebody else’s address as the sender."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Attacker",
+                "icon": "attacker",
+                "color": "red",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "v",
+                "label": "Victim",
+                "icon": "laptop",
+                "at": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "s"
+              ],
+              [
+                "s",
+                "v"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "“Send me the long list!” Sender: the victim’s address.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "s",
+                    "label": "60 bytes",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "The server believes it.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "v",
+                    "label": "3,000 bytes",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "The attacker’s traffic has become 50 times as much.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "v",
+                    "label": "3,000 bytes",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "v": "flooded"
+                },
+                "mark": [
+                  "v"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.amplification",
+            "type": "choice",
+            "prompt": "How do you design a protocol so that it can’t be used like this?",
+            "options": [
+              "Encrypt the answer",
+              "First send a short code to that address, and ask for it back",
+              "Limit the number of users"
+            ],
+            "answer": "B",
+            "explain": "If the address is forged, the code goes to the victim, and the attacker never sees it. Until then, answer with no more than a little. QUIC allows three times what came in."
+          }
+        }
+      ]
+    },
+    {
+      "title": "“All my checksums are wrong!”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You record your own traffic, and every packet that you **send** has a wrong checksum."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nothing is broken. The network card fills them in later, after the recording."
+        }
+      ]
+    },
+    {
+      "title": "On the same machine",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two programs on one computer can use the same functions without any network: a **Unix socket**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It has a file name instead of a port, is faster, and file permissions decide who may talk. Docker and many databases use one."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Always set a **time limit**, and number your questions.",
+    "An answer can get lost too. So a repeated question must do no harm.",
+    "Never send a stranger more than they sent you: the sender’s address may be forged."
+  ]
+}

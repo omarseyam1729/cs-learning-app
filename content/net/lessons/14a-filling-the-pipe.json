@@ -1,0 +1,168 @@
+{
+  "id": "net.tcp-speed",
+  "title": "Filling the pipe",
+  "minutes": 5,
+  "needs": [
+    "net.framing"
+  ],
+  "cards": [
+    {
+      "title": "One at a time",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Send 1,460 bytes. Wait for the answer, 100 ms. Send the next 1,460."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That makes 117 kbit/s. And on a line 1,000 times faster? Exactly the same."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It isn’t the line. It’s the waiting."
+        }
+      ]
+    },
+    {
+      "title": "Many at a time",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The **window** says how many may be on the way. Try 1, then 4, then 8."
+        },
+        {
+          "type": "sim",
+          "sim": "tcp",
+          "config": {
+            "packets": 8,
+            "window": 4,
+            "delay": 3,
+            "controls": [
+              "window"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "It slides",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Every confirmation moves the window on, and allows the next packet."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If the window is big enough, the first confirmation is back before you have used it up. You never stop."
+        }
+      ]
+    },
+    {
+      "title": "The one formula",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "speed = window / round trip"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "65,535 bytes in 100 ms: 5.2 Mbit/s. That was the limit of the original TCP, on any line."
+        }
+      ]
+    },
+    {
+      "title": "How big must it be?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Line",
+            "Round trip",
+            "Window"
+          ],
+          "rows": [
+            [
+              "1 Gbit/s, in town",
+              "2 ms",
+              "250 kB"
+            ],
+            [
+              "1 Gbit/s, across a continent",
+              "100 ms",
+              "12.5 MB"
+            ],
+            [
+              "10 Gbit/s, overseas",
+              "200 ms",
+              "250 MB"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "This is how much fits “into the pipe”: the bandwidth-delay product."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.bdp-window",
+            "type": "number",
+            "prompt": "A line with 500 Mbit/s and a round trip of 40 ms. How many MB must be on the way to fill it?",
+            "answer": 2.5,
+            "explain": "500,000,000 × 0.04 = 20,000,000 bits = 2.5 MB. With the original limit of 64 kB, you would get 13 Mbit/s.",
+            "unit": "MB",
+            "tolerance": 0.05
+          }
+        }
+      ]
+    },
+    {
+      "title": "The receiver has a say",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The reading program may be slow. So each confirmation also says: I have room for this much."
+        },
+        {
+          "type": "sim",
+          "sim": "tcp",
+          "config": {
+            "packets": 8,
+            "window": 4,
+            "delay": 2,
+            "buffer": 3,
+            "readEvery": 5
+          }
+        }
+      ]
+    },
+    {
+      "title": "Room for nothing",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The window can shrink to 0. Then the sender stops, and asks now and then: is there room now?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Without these questions, a lost “I have room again” would leave both waiting for ever."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Waiting for a confirmation after every packet is hopelessly slow.",
+    "A **window** allows many packets on the way at once. Speed is at most **window / round trip**.",
+    "To fill a line, the window must be as big as speed × round trip."
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "id": "net.tls",
+  "title": "Three promises",
+  "minutes": 5,
+  "needs": [
+    "net.dns-safe"
+  ],
+  "cards": [
+    {
+      "title": "In the café",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You log in to your bank. Your bytes pass through the café’s Wi-Fi and five companies."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Each of them could read or change them. So we assume the worst: the attacker sits **on the way**."
+        }
+      ]
+    },
+    {
+      "title": "Three dangers, three promises",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Someone reads along",
+              "note": "so: encrypt",
+              "color": "green"
+            },
+            {
+              "label": "Someone changes bytes",
+              "note": "so: protect against changes",
+              "color": "green"
+            },
+            {
+              "label": "Someone pretends to be the bank",
+              "note": "so: prove who you are",
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Without the third, the other two are worthless: you’d be talking secretly to a thief."
+        }
+      ]
+    },
+    {
+      "title": "A fingerprint",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A **hash** turns any amount of data into 32 bytes. Change one letter, and half of the bits change."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nobody can calculate backwards, and nobody finds two texts with the same fingerprint."
+        }
+      ]
+    },
+    {
+      "title": "Is that enough?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You send “pay 10 to Priya” with its hash. An attacker makes it 99. Do you notice?"
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "You",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "pay 10"
+              },
+              {
+                "id": "m",
+                "label": "Attacker",
+                "icon": "attacker",
+                "color": "red",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Bank",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "m"
+              ],
+              [
+                "m",
+                "b"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Text and hash.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "m",
+                    "label": "pay 10, #a1"
+                  }
+                ]
+              },
+              {
+                "note": "The attacker changes the text, and calculates a new hash.",
+                "set": {
+                  "m": "pay 99, #c7"
+                },
+                "mark": [
+                  "m"
+                ]
+              },
+              {
+                "note": "Everything fits. The bank pays 99.",
+                "move": [
+                  {
+                    "from": "m",
+                    "to": "b",
+                    "label": "pay 99, #c7",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "b": "hash ok!"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "With a key",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Mix a secret into the fingerprint that only you and the bank know. This is a **MAC**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The attacker can change the text, but can’t calculate the new fingerprint."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.hash-mac",
+            "type": "choice",
+            "prompt": "A website offers a file and its SHA-256 hash on the same page. What does the hash protect against?",
+            "options": [
+              "Broken downloads",
+              "A hacked website",
+              "Both"
+            ],
+            "answer": "A",
+            "explain": "Whoever can change the file can change the hash beside it. Against people you need a secret or a signature."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Encryption today",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The methods in TLS 1.3 encrypt **and** protect in one step. If a single bit was changed, you get an error and no data."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "They are called AEAD. The two usual ones are AES-GCM and ChaCha20-Poly1305. Each message needs a number that is never used twice with the same key. TLS simply counts."
+        }
+      ]
+    },
+    {
+      "title": "One problem left",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Both sides need the same secret key. But you’ve never met your bank’s server, and everyone is listening."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "How do you agree on a secret in public? That’s the next lesson."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "TLS promises: nobody can **read** it, nobody can **change** it, and you talk to the **right one**.",
+    "A **hash** is a fingerprint. With a secret key it becomes proof.",
+    "Modern encryption does both at once: hide and protect."
+  ]
+}

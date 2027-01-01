@@ -1,0 +1,325 @@
+{
+  "id": "net.apps",
+  "title": "How mail travels",
+  "minutes": 5,
+  "needs": [
+    "net.streaming"
+  ],
+  "cards": [
+    {
+      "title": "Write and read",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Alice",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Alice’s server",
+                "icon": "server",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "t",
+                "label": "Bob’s server",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "mailbox"
+              },
+              {
+                "id": "b",
+                "label": "Bob",
+                "icon": "phone",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "s"
+              ],
+              [
+                "s",
+                "t"
+              ],
+              [
+                "b",
+                "t"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Alice logs in and hands over her mail.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "s",
+                    "label": "SMTP 587"
+                  }
+                ]
+              },
+              {
+                "note": "Who takes mail for Bob’s domain? DNS knows: the MX record.",
+                "mark": [
+                  "s"
+                ]
+              },
+              {
+                "note": "The servers talk directly.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "t",
+                    "label": "SMTP 25"
+                  }
+                ]
+              },
+              {
+                "note": "Is Bob’s server down? Then Alice’s tries again, for days.",
+                "mark": [
+                  "s"
+                ]
+              },
+              {
+                "note": "Bob picks it up at any time.",
+                "move": [
+                  {
+                    "from": "t",
+                    "to": "b",
+                    "label": "IMAP 993",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "They talk in sentences",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Sender",
+                "icon": "server"
+              },
+              {
+                "id": "s",
+                "label": "Receiver",
+                "icon": "server",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "The server speaks first.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "220 hello",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "EHLO laptop…"
+                  }
+                ]
+              },
+              {
+                "note": "Who is it from?",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "MAIL FROM: bounces@…"
+                  }
+                ]
+              },
+              {
+                "note": "Not one of my people.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "RCPT TO: stranger@…"
+                  }
+                ]
+              },
+              {
+                "note": "So: no.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "550 denied",
+                    "color": "red"
+                  }
+                ]
+              },
+              {
+                "note": "But this one is.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "RCPT TO: priya@…"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "250 ok",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "And now the letter itself.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "DATA …"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "Envelope and letter",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "On the envelope: `bounces@news.example`. In the letter: “From: the boss”. Which one do you see?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The letter. And SMTP never compares the two. So anyone can be your boss."
+        }
+      ]
+    },
+    {
+      "title": "Three remedies, all in DNS",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "SPF",
+              "note": "these machines may send for us",
+              "color": "green"
+            },
+            {
+              "label": "DKIM",
+              "note": "our mails carry this signature",
+              "color": "green"
+            },
+            {
+              "label": "DMARC",
+              "note": "one of both must fit the visible sender, or throw it away",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.dmarc",
+            "type": "choice",
+            "prompt": "The envelope says evil.example, and its SPF is fine. The letter says “From: ceo@yourco.com”, unsigned. What does DMARC of yourco.com say?",
+            "options": [
+              "Pass",
+              "Fail"
+            ],
+            "answer": "B",
+            "explain": "SPF did pass, but for evil.example. It doesn’t fit the visible sender, and there is no signature from yourco.com."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Phishing goes on",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "yourc0.com, with a zero, has a perfect SPF, DKIM and DMARC of its own."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "These checks prove the domain, not good intentions."
+        }
+      ]
+    },
+    {
+      "title": "IMAP or POP3?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "IMAP",
+            "md": "The mail stays on the server. All your devices see the same."
+          },
+          "right": {
+            "title": "POP3",
+            "md": "Fetches it, and often deletes it there. Your other devices see nothing."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**SMTP** pushes mail from server to server. **IMAP** lets you read it.",
+    "The visible sender is just text. Anyone can write anything there.",
+    "**SPF**, **DKIM** and **DMARC** let a domain say which mail is really its own."
+  ]
+}

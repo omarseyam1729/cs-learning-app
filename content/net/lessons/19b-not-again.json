@@ -1,0 +1,241 @@
+{
+  "id": "net.caching",
+  "title": "Not again! Caching and cookies",
+  "minutes": 5,
+  "needs": [
+    "net.http"
+  ],
+  "cards": [
+    {
+      "title": "The fastest request",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "is the one that you don’t send."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So answers say how long they stay good: `Cache-Control: max-age=3600`."
+        }
+      ]
+    },
+    {
+      "title": "Has it changed?",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "b",
+                "label": "Browser",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "First visit.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "s",
+                    "label": "GET /app.css"
+                  }
+                ]
+              },
+              {
+                "note": "Version v7, good for a minute.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "b",
+                    "label": "200, v7, 80 kB",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Within the minute: nothing is sent at all.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "b",
+                    "label": "from the cache",
+                    "color": "grey"
+                  }
+                ]
+              },
+              {
+                "note": "Later: I have v7. Is it still right?",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "s",
+                    "label": "GET, have v7"
+                  }
+                ]
+              },
+              {
+                "note": "Yes. No content, only a yes.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "b",
+                    "label": "304",
+                    "color": "green"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "The words are confusing",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Says",
+            "Means"
+          ],
+          "rows": [
+            [
+              "no-cache",
+              "keep it, but ask each time"
+            ],
+            [
+              "no-store",
+              "don’t keep it"
+            ],
+            [
+              "private",
+              "only in this person’s browser"
+            ],
+            [
+              "immutable",
+              "never changes, never ask"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The trick everyone uses",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`app.css` is kept for a year. You repair it. Who sees the change?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nobody. And you can’t call it back."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So name it `app.3f9a.css`, made from its content. New content, new name, and the page points to it."
+        }
+      ]
+    },
+    {
+      "title": "One copy for many",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A **CDN** keeps copies near your users."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Careful: a page that says “Hello Asha” must not be stored there. Otherwise everybody is Asha. Mark it `private`."
+        }
+      ]
+    },
+    {
+      "title": "It forgets you",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "HTTP remembers nothing. So the server gives your browser a small note, and the browser shows it each time: a **cookie**."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Secure",
+              "note": "only over HTTPS",
+              "color": "green"
+            },
+            {
+              "label": "HttpOnly",
+              "note": "scripts can’t read it",
+              "color": "green"
+            },
+            {
+              "label": "SameSite",
+              "note": "other sites can’t use it",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "“CORS error”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A page at app.example wants data from api.example. The browser refuses. `curl` can do it."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The browser protects you: another page must not read your data with your cookies. The **server** must allow it, with a header."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It doesn’t protect the server. curl doesn’t care."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.no-cache",
+            "type": "choice",
+            "prompt": "A page comes with `no-cache` and an ETag. What happens on the next visit?",
+            "options": [
+              "It is loaded again completely",
+              "The browser asks, and usually gets a short 304",
+              "It comes from the cache without a question"
+            ],
+            "answer": "B",
+            "explain": "no-cache means “ask first”, in spite of its name. To forbid storing, use no-store."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "`Cache-Control` says how long a copy is good. An **ETag** asks: has it changed?",
+    "For files: a new name for each version, and keep them for ever.",
+    "A **cookie** is how a site recognises you. Protect it."
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "id": "net.quic-move",
+  "title": "From Wi-Fi to mobile",
+  "minutes": 5,
+  "needs": [
+    "net.quic"
+  ],
+  "cards": [
+    {
+      "title": "You leave the house",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your download runs over Wi-Fi. At the door, the phone switches to mobile data."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It gets a new address. For TCP, an address is part of the connection. So it is dead."
+        }
+      ]
+    },
+    {
+      "title": "With QUIC",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "p",
+                "label": "Phone",
+                "icon": "phone",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "Wi-Fi"
+              },
+              {
+                "id": "w",
+                "label": "Wi-Fi",
+                "icon": "wifi",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "m",
+                "label": "Mobile",
+                "icon": "tower",
+                "color": "amber",
+                "at": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "knows #7"
+              }
+            ],
+            "links": [
+              [
+                "p",
+                "w"
+              ],
+              [
+                "w",
+                "s"
+              ],
+              [
+                "p",
+                "m"
+              ],
+              [
+                "m",
+                "s"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The connection is called #7.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "w",
+                    "label": "#7: data"
+                  }
+                ]
+              },
+              {
+                "note": "You go out. Another address, and the next spare number.",
+                "set": {
+                  "p": "mobile"
+                },
+                "unlink": [
+                  [
+                    "p",
+                    "w"
+                  ]
+                ],
+                "mark": [
+                  "p"
+                ]
+              },
+              {
+                "note": "“Hello, it’s me.”",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "m",
+                    "label": "#8: data",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "The server knows that #8 belongs to #7.",
+                "move": [
+                  {
+                    "from": "m",
+                    "to": "s",
+                    "label": "#8: data",
+                    "color": "amber"
+                  }
+                ],
+                "set": {
+                  "s": "#7 = #8"
+                }
+              },
+              {
+                "note": "But first it checks: can you read this at the new address?",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "m",
+                    "label": "check",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Yes. The download goes on.",
+                "move": [
+                  {
+                    "from": "m",
+                    "to": "p",
+                    "label": "check, data",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Why a new number? An observer who sees both networks should not be able to tell that it is the same person."
+        }
+      ]
+    },
+    {
+      "title": "Zero round trips",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You were here yesterday and kept a key. So your first packet can already contain the question."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Faster is impossible. Where is the catch?"
+        }
+      ]
+    },
+    {
+      "title": "The catch",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Someone records this first packet, and sends it once more. The server can’t tell."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Loading a page twice: harmless. Paying twice: not."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So 0-RTT is only for questions that change nothing."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.zero-rtt",
+            "type": "choice",
+            "prompt": "What may be sent as 0-RTT?",
+            "options": [
+              "GET /news",
+              "POST /order",
+              "Both"
+            ],
+            "answer": "A",
+            "explain": "A repeated order would be ordered twice. The server may refuse with “425 Too Early”, and the browser asks again after the greeting."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Not used for attacks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The first packet must have at least 1,200 bytes. Until your address is confirmed, the server sends back at most three times as much."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "You know why: the forged sender."
+        }
+      ]
+    },
+    {
+      "title": "How does the browser know?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An address such as https://… doesn’t say “QUIC”."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "The server mentions it",
+              "note": "over TCP: next time, try h3",
+              "color": "green"
+            },
+            {
+              "label": "DNS mentions it",
+              "note": "then even the first visit can use it",
+              "color": "green"
+            },
+            {
+              "label": "If nothing comes back",
+              "note": "TCP is always ready",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Is TCP dead?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "QUIC wins",
+            "md": "on mobile, over long ways, with many things at once"
+          },
+          "right": {
+            "title": "TCP wins",
+            "md": "inside data centres: the hardware helps it, and it costs less CPU"
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "About a fifth of web requests used QUIC in 2026, as measured by Cloudflare."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A QUIC connection has a **number**, not an address. It survives a change of network.",
+    "Returning visitors can send data at once (**0-RTT**). But someone may play it back.",
+    "If UDP is blocked, the browser falls back to TCP."
+  ]
+}

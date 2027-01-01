@@ -1,0 +1,300 @@
+{
+  "id": "net.infra",
+  "title": "Sharing the work",
+  "minutes": 5,
+  "needs": [
+    "net.backpressure"
+  ],
+  "cards": [
+    {
+      "title": "The head of the queue",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "In a bank, one person at the front says: counter 3, please. Nobody needs to know how many counters there are."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This is a **load balancer**: one address, many servers behind it."
+        }
+      ]
+    },
+    {
+      "title": "One falls over",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Clients",
+                "icon": "person",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "l",
+                "label": "Balancer",
+                "icon": "gear",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "a",
+                "label": "Server A",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Server B",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ]
+              },
+              {
+                "id": "d",
+                "label": "Server C",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  2
+                ]
+              }
+            ],
+            "links": [
+              [
+                "c",
+                "l"
+              ],
+              [
+                "l",
+                "a"
+              ],
+              [
+                "l",
+                "b"
+              ],
+              [
+                "l",
+                "d"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "In turns.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "l",
+                    "label": "1, 2, 3"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "a",
+                    "label": "1"
+                  },
+                  {
+                    "from": "l",
+                    "to": "b",
+                    "label": "2"
+                  },
+                  {
+                    "from": "l",
+                    "to": "d",
+                    "label": "3"
+                  }
+                ]
+              },
+              {
+                "note": "Every few seconds, it asks: are you well?",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "b",
+                    "label": "ok?",
+                    "color": "grey"
+                  }
+                ]
+              },
+              {
+                "note": "B doesn’t answer.",
+                "set": {
+                  "b": "down"
+                },
+                "unlink": [
+                  [
+                    "l",
+                    "b"
+                  ]
+                ],
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "The others take over. The clients notice nothing.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "l",
+                    "label": "4, 5"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "a",
+                    "label": "4"
+                  },
+                  {
+                    "from": "l",
+                    "to": "d",
+                    "label": "5"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Who’s next?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "In turns",
+              "note": "if all requests are about equal",
+              "color": "green"
+            },
+            {
+              "label": "The least busy",
+              "note": "if some take much longer",
+              "color": "green"
+            },
+            {
+              "label": "The better of two",
+              "note": "pick two at random: nearly as good, much cheaper",
+              "color": "green"
+            },
+            {
+              "label": "Always the same",
+              "note": "if the server remembers something about you",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How deep does it look?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "Layer 4",
+            "Layer 7"
+          ],
+          "rows": [
+            [
+              "Sees",
+              "addresses, ports",
+              "the whole request"
+            ],
+            [
+              "Spreads",
+              "connections",
+              "requests"
+            ],
+            [
+              "TLS",
+              "passes through",
+              "ends here"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.grpc-balance",
+            "type": "choice",
+            "prompt": "Your gRPC service gets 4 more servers, but the 2 old ones still do all the work. Why?",
+            "options": [
+              "The new ones are too slow",
+              "A layer 4 balancer spread the connections once, and they stay open",
+              "DNS is broken"
+            ],
+            "answer": "B",
+            "explain": "gRPC puts all requests on one long connection. You need a balancer on layer 7, or clients that reconnect now and then."
+          }
+        }
+      ]
+    },
+    {
+      "title": "A dangerous health check",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The check also asks the database. The database hiccups for 10 seconds."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**All** servers report sick, all are removed, and your whole site is gone. Check what the server itself can do."
+        }
+      ]
+    },
+    {
+      "title": "And if the balancer dies?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Then a second one takes over its address. Or several have the same address at once, and the routers spread the traffic."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Cloud providers do this for you."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **load balancer** spreads requests over several servers, and leaves out the sick ones.",
+    "Layer 4 spreads **connections**, layer 7 spreads **requests**.",
+    "With HTTP/2, that difference matters."
+  ]
+}

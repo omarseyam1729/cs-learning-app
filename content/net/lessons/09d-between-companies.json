@@ -1,0 +1,352 @@
+{
+  "id": "net.bgp",
+  "title": "Between companies: BGP",
+  "minutes": 6,
+  "needs": [
+    "net.link-state"
+  ],
+  "cards": [
+    {
+      "title": "A network of networks",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An **autonomous system** (AS) is one network under one management: a provider, a cloud, a university."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Each has a number. They tell each other: I can deliver to these addresses."
+        }
+      ]
+    },
+    {
+      "title": "An announcement travels",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "c",
+                "label": "AS 30",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "owns 203.0…"
+              },
+              {
+                "id": "p",
+                "label": "AS 20",
+                "icon": "cloud",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "q",
+                "label": "AS 10",
+                "icon": "cloud",
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              [
+                "c",
+                "p"
+              ],
+              [
+                "p",
+                "q"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "AS 30 says: these addresses are mine.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "p",
+                    "label": "path: 30"
+                  }
+                ]
+              },
+              {
+                "note": "AS 20 passes it on, and adds its own number.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "q",
+                    "label": "path: 20 30"
+                  }
+                ],
+                "set": {
+                  "p": "path: 30"
+                }
+              },
+              {
+                "note": "Now AS 10 knows a way.",
+                "set": {
+                  "q": "path: 20 30"
+                }
+              },
+              {
+                "note": "If AS 20 hears its own number in a path, it ignores it. So there are no loops.",
+                "move": [
+                  {
+                    "from": "q",
+                    "to": "p",
+                    "label": "10 20 30",
+                    "color": "red"
+                  }
+                ],
+                "mark": [
+                  "p"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "It is about money",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Customer",
+              "note": "they pay you",
+              "color": "green"
+            },
+            {
+              "label": "Peer",
+              "note": "you swap traffic, for free",
+              "color": "blue"
+            },
+            {
+              "label": "Provider",
+              "note": "you pay them",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Which way do you choose?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You can reach the same address in three ways."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Through a customer, if possible: that earns money. Then a peer. A provider last."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Only among equals does the shorter path count."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.bgp-policy",
+            "type": "choice",
+            "prompt": "An offer from a customer has 4 networks in its path, one from a provider has 2. Which is normally used?",
+            "options": [
+              "The customer’s",
+              "The provider’s, it is shorter",
+              "Both, half and half"
+            ],
+            "answer": "A",
+            "explain": "Your own preference is compared first, and customers pay. The length of the path comes later."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Whom do you tell?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You are a customer of two providers. Should you tell each what you learned from the other?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No! Then the traffic between two giants would flow through your small cable, at your cost."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "When it happens by mistake, it is called a **route leak**."
+        }
+      ]
+    },
+    {
+      "title": "February 2008",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Pakistan wanted to block YouTube at home. Its telecom announced 208.65.153.0/24. The news got out."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "y",
+                "label": "YouTube",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "208.65.152.0/22"
+              },
+              {
+                "id": "p",
+                "label": "Pakistan",
+                "icon": "tower",
+                "color": "red",
+                "at": [
+                  2,
+                  2
+                ]
+              },
+              {
+                "id": "w",
+                "label": "The world",
+                "icon": "globe",
+                "at": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "w",
+                "y"
+              ],
+              [
+                "w",
+                "p"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "YouTube announces a /22. The world sends its requests there.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "y",
+                    "label": "video?",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Pakistan announces a /24 inside it. The provider passes it on.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "w",
+                    "label": "/24 is mine",
+                    "color": "red"
+                  }
+                ],
+                "set": {
+                  "p": "208.65.153.0/24"
+                }
+              },
+              {
+                "note": "The longest prefix wins. Everywhere.",
+                "mark": [
+                  "w"
+                ]
+              },
+              {
+                "note": "For two hours, the world asked Pakistan for videos.",
+                "move": [
+                  {
+                    "from": "w",
+                    "to": "p",
+                    "label": "video?",
+                    "color": "red"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Is there no check?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "BGP believes what it is told. Since then, owners can sign: only this AS may announce my addresses. That is **RPKI**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It catches mistakes well. But a liar can still put the right owner at the end of an invented path."
+        }
+      ]
+    },
+    {
+      "title": "October 2021",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A command cuts Facebook’s own backbone. Its name servers notice that they are alone, and withdraw their BGP announcements."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nobody can look up “facebook.com” any more. It took six hours to come back."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "misconception",
+          "md": "BGP finds the fastest way."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It knows nothing about speed. It counts networks, and one of them may be a building or a continent."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The Internet is made of tens of thousands of **autonomous systems**. **BGP** connects them.",
+    "An announcement carries the list of networks that it has crossed.",
+    "BGP follows contracts, not speed: customers first, then peers, then providers."
+  ]
+}

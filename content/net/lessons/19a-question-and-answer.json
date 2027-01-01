@@ -1,0 +1,306 @@
+{
+  "id": "net.http",
+  "title": "Question and answer",
+  "minutes": 6,
+  "needs": [
+    "net.tls-handshake"
+  ],
+  "cards": [
+    {
+      "title": "It’s just text",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "GET /v1/users HTTP/1.1",
+            "Host: api.example.com",
+            "Accept: application/json"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "What, and from whom. An empty line says: that was all."
+        }
+      ]
+    },
+    {
+      "title": "The answer",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "HTTP/1.1 200 OK",
+            "Content-Type: application/json",
+            "Content-Length: 13",
+            "",
+            "{\"users\": []}"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "How it went, what it is, how long it is, and the thing itself."
+        }
+      ]
+    },
+    {
+      "title": "An address, taken apart",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "https://api.example.com",
+            "  /users?sort=name#top"
+          ]
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "https",
+              "note": "port 443, with TLS",
+              "color": "green"
+            },
+            {
+              "label": "api.example.com",
+              "note": "asked from DNS",
+              "color": "green"
+            },
+            {
+              "label": "/users?sort=name",
+              "note": "goes to the server",
+              "color": "green"
+            },
+            {
+              "label": "#top",
+              "note": "stays in the browser",
+              "color": "grey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What do you want to do?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "",
+            "Does",
+            "Twice?"
+          ],
+          "rows": [
+            [
+              "GET",
+              "fetch",
+              "fine"
+            ],
+            [
+              "PUT",
+              "replace",
+              "fine"
+            ],
+            [
+              "DELETE",
+              "remove",
+              "fine"
+            ],
+            [
+              "POST",
+              "create, act",
+              "careful!"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Did it work?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You order something. The connection breaks before the answer. Was it ordered?"
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "App",
+                "icon": "phone"
+              },
+              {
+                "id": "s",
+                "label": "Shop",
+                "icon": "server",
+                "color": "green",
+                "text": "orders: 0"
+              }
+            ],
+            "steps": [
+              {
+                "note": "Order, with a number that the app made up.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "POST, key 7f3"
+                  }
+                ]
+              },
+              {
+                "note": "The shop does it. The answer gets lost.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "201 Created",
+                    "color": "green",
+                    "lost": true
+                  }
+                ],
+                "set": {
+                  "s": "orders: 1"
+                }
+              },
+              {
+                "note": "The app tries again, with the same number.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "POST, key 7f3",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "The shop knows 7f3, and orders nothing new.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "201 Created",
+                    "color": "green"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        },
+        {
+          "type": "text",
+          "md": "Such a number is called an **idempotency key**."
+        }
+      ]
+    },
+    {
+      "title": "The answer in one number",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Code",
+            "Means"
+          ],
+          "rows": [
+            [
+              "200",
+              "here you are"
+            ],
+            [
+              "301, 302",
+              "go there instead"
+            ],
+            [
+              "304",
+              "your copy is still good"
+            ],
+            [
+              "401",
+              "who are you?"
+            ],
+            [
+              "403",
+              "I know you, but no"
+            ],
+            [
+              "404",
+              "no such thing"
+            ],
+            [
+              "429",
+              "slow down"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "And when the server is ill",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "500",
+              "note": "the program crashed",
+              "color": "red"
+            },
+            {
+              "label": "502",
+              "note": "someone behind me talked nonsense",
+              "color": "red"
+            },
+            {
+              "label": "503",
+              "note": "overloaded, or closed for now",
+              "color": "red"
+            },
+            {
+              "label": "504",
+              "note": "someone behind me didn’t answer",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "502 and 504 come from a server in front. Look behind it."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.retry-post",
+            "type": "choice",
+            "prompt": "A `POST` to create an order runs into a timeout. May your program just try again?",
+            "options": [
+              "Yes",
+              "Only with an idempotency key",
+              "Never"
+            ],
+            "answer": "B",
+            "explain": "You can’t know whether the first one arrived. With the same key, the server can recognise the second."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "HTTP is a question and an answer. Each question stands alone.",
+    "**GET** changes nothing. **PUT** and **DELETE** may be repeated. **POST** may not.",
+    "4xx: your mistake. 5xx: the server’s."
+  ]
+}

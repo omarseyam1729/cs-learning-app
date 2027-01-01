@@ -1,0 +1,279 @@
+{
+  "id": "net.tunnels",
+  "title": "Packets inside packets",
+  "minutes": 5,
+  "needs": [
+    "net.nat"
+  ],
+  "cards": [
+    {
+      "title": "A letter in a letter",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your office network uses private addresses. At home, nobody can forward a packet to 10.0.0.5."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So put it inside another packet that is addressed to the office."
+        }
+      ]
+    },
+    {
+      "title": "Through the tunnel",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Laptop",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "to 10.0.0.5"
+              },
+              {
+                "id": "i",
+                "label": "Internet",
+                "icon": "cloud",
+                "color": "grey",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "g",
+                "label": "Office",
+                "icon": "shield",
+                "color": "amber",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "s",
+                "label": "10.0.0.5",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "i"
+              ],
+              [
+                "i",
+                "g"
+              ],
+              [
+                "g",
+                "s"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "A route sends 10.0.0.0/8 into a virtual network card.",
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "The tunnel wraps the packet, and addresses it to the office.",
+                "set": {
+                  "a": [
+                    "to the office",
+                    "(to 10.0.0.5)"
+                  ]
+                },
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "The Internet sees only the outside.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "i",
+                    "label": "to the office"
+                  }
+                ]
+              },
+              {
+                "note": "And delivers it, like any other packet.",
+                "move": [
+                  {
+                    "from": "i",
+                    "to": "g",
+                    "label": "to the office"
+                  }
+                ]
+              },
+              {
+                "note": "The office unwraps it.",
+                "set": {
+                  "g": "to 10.0.0.5"
+                },
+                "mark": [
+                  "g"
+                ]
+              },
+              {
+                "note": "Ordinary programs know nothing of the tunnel.",
+                "move": [
+                  {
+                    "from": "g",
+                    "to": "s",
+                    "label": "to 10.0.0.5",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What it costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each wrapper takes some of the 1,500 bytes:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Plain IP",
+              "value": 1500,
+              "display": "1,500",
+              "color": "grey"
+            },
+            {
+              "label": "IP in IP",
+              "value": 1480,
+              "display": "1,480",
+              "color": "green"
+            },
+            {
+              "label": "VXLAN",
+              "value": 1450,
+              "display": "1,450",
+              "color": "amber"
+            },
+            {
+              "label": "WireGuard (IPv6 outside)",
+              "value": 1420,
+              "display": "1,420",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Forget it, and you get the classic: small requests work, large ones hang."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.vxlan-mtu",
+            "type": "number",
+            "prompt": "VXLAN over IPv4 adds: outer IP 20, UDP 8, VXLAN 8, inner Ethernet 14. How big may the inner packet be, with 1,500 outside?",
+            "answer": 1450,
+            "explain": "1,500 − 50 = 1,450. Over IPv6, the outer header has 40 bytes, and 1,430 remain.",
+            "unit": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Which tunnel for what?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "GRE",
+              "note": "simple: carries nearly anything",
+              "color": "grey"
+            },
+            {
+              "label": "VXLAN",
+              "note": "one big virtual LAN across a data centre",
+              "color": "amber"
+            },
+            {
+              "label": "IPsec",
+              "note": "encrypted, standard between companies",
+              "color": "blue"
+            },
+            {
+              "label": "WireGuard",
+              "note": "encrypted, small and modern",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "WireGuard in one card",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each side knows the public keys of the others, and which inside addresses belong to each key."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If a packet isn’t signed correctly, it stays silent. A stranger can’t even tell that something is there."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If your phone moves from Wi-Fi to mobile, the next signed packet shows its new address."
+        }
+      ]
+    },
+    {
+      "title": "What a VPN is, and isn’t",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "It does",
+            "md": "hide your traffic from the café’s Wi-Fi and from your provider."
+          },
+          "right": {
+            "title": "It doesn’t",
+            "md": "make you anonymous. Now the VPN’s owner sees what your provider saw."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A **tunnel** puts a whole packet inside another one. The network in between sees only the outside.",
+    "Every extra header makes the room inside smaller.",
+    "WireGuard and IPsec also encrypt. That is what a **VPN** is."
+  ]
+}

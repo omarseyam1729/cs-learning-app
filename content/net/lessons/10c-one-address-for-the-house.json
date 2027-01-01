@@ -1,0 +1,405 @@
+{
+  "id": "net.nat",
+  "title": "One address for the whole house",
+  "minutes": 6,
+  "needs": [
+    "net.dhcp"
+  ],
+  "cards": [
+    {
+      "title": "Thirty devices, one address",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your provider gives you one public address. Yet phones, TV and laptop are all online at once."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The router cheats: it rewrites every packet."
+        }
+      ]
+    },
+    {
+      "title": "Watch the table",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Laptop and phone have even picked the same port, 51000."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "l",
+                "label": "Laptop",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": ".10 : 51000"
+              },
+              {
+                "id": "p",
+                "label": "Phone",
+                "icon": "phone",
+                "at": [
+                  0,
+                  2
+                ],
+                "text": ".11 : 51000"
+              },
+              {
+                "id": "r",
+                "label": "Router",
+                "icon": "router",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": [
+                  "table: empty"
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Web server",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "l",
+                "r"
+              ],
+              [
+                "p",
+                "r"
+              ],
+              [
+                "r",
+                "s"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "The laptop asks for a page.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "r",
+                    "label": "from .10:51000"
+                  }
+                ]
+              },
+              {
+                "note": "The router writes its own address and a free port.",
+                "set": {
+                  "r": [
+                    "40000: .10:51000"
+                  ]
+                },
+                "mark": [
+                  "r"
+                ]
+              },
+              {
+                "note": "The server sees only the router.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "s",
+                    "label": ":40000"
+                  }
+                ]
+              },
+              {
+                "note": "The phone uses the same port. It gets another number.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "r",
+                    "label": "from .11:51000"
+                  }
+                ],
+                "set": {
+                  "r": [
+                    "40000: .10:51000",
+                    "40001: .11:51000"
+                  ]
+                }
+              },
+              {
+                "note": "The server answers to port 40000.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "r",
+                    "label": "to :40000",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "The table says: that is the laptop.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "l",
+                    "label": "to .10:51000",
+                    "color": "green"
+                  }
+                ],
+                "mark": [
+                  "r"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Nobody gets in",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A stranger sends a packet to port 40999. What does the router do?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "There is no such entry, so it doesn’t know for whom it is. It drops it."
+        },
+        {
+          "type": "callout",
+          "wait": true,
+          "style": "misconception",
+          "md": "So NAT is a firewall."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It is a side effect, and it doesn’t stop anything that goes **out**. Use a real firewall."
+        }
+      ]
+    },
+    {
+      "title": "Entries expire",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "UDP has no goodbye. After a minute or so of silence, the entry is deleted."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is why chat apps send a small packet now and then: it keeps the door open."
+        }
+      ]
+    },
+    {
+      "title": "Two players, two NATs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You want to play with a friend, without a server in between. Each router drops the other’s packets."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "You",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "s",
+                "label": "Helper",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "label": "Friend",
+                "icon": "laptop",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "s"
+              ],
+              [
+                "b",
+                "s"
+              ],
+              [
+                "a",
+                "b"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Both say hello to a helper. It sees their public addresses.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "s",
+                    "label": "hello"
+                  },
+                  {
+                    "from": "b",
+                    "to": "s",
+                    "label": "hello"
+                  }
+                ]
+              },
+              {
+                "note": "And tells each of them the other’s.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "a",
+                    "label": "friend: …",
+                    "color": "green"
+                  },
+                  {
+                    "from": "s",
+                    "to": "b",
+                    "label": "you: …",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "You send first. Your friend’s router drops it.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "hi",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "But now your own router expects answers from there.",
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "Your friend’s packet gets through.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "a",
+                    "label": "hi",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "From now on, it works both ways.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "data",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "This is **hole punching**."
+        }
+      ]
+    },
+    {
+      "title": "When it doesn’t work",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Some NATs take a new port for every destination. Then the helper saw the wrong number."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The last resort: everything goes through a server in the middle. Video calls try all ways, and keep the best."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "The names: **STUN** tells you your public address, **TURN** passes everything on, and **ICE** tries all the ways."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.nat-same-port",
+            "type": "choice",
+            "prompt": "Two devices use the same port to the same server. How does the router tell the answers apart?",
+            "options": [
+              "By the MAC address",
+              "By the public port it gave each of them",
+              "It can’t"
+            ],
+            "answer": "B",
+            "explain": "The server answers to 40000 or 40001. Each number has its own line in the table."
+          }
+        }
+      ]
+    },
+    {
+      "title": "NAT behind NAT",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Many mobile providers put hundreds of customers behind one address."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Then you can’t open a door from outside at all, and if one customer misbehaves, a website may lock out all of them."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**NAT** replaces your private address and port with the router’s public ones, and remembers the pair.",
+    "From outside, nobody gets in: there is no entry in the table.",
+    "Two devices behind NAT need help to meet: **hole punching**."
+  ]
+}

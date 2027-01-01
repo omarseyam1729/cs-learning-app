@@ -1,0 +1,367 @@
+{
+  "id": "net.containers",
+  "title": "A container network by hand",
+  "minutes": 5,
+  "needs": [
+    "net.cdn"
+  ],
+  "cards": [
+    {
+      "title": "What does a container see?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Its own network card, its own address, its own port 80. Two containers can both use port 80."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "To Linux, it’s only a process with a different view: a **network namespace**."
+        }
+      ]
+    },
+    {
+      "title": "Built from parts you know",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "A virtual cable",
+              "note": "what goes in at one end comes out at the other (veth)",
+              "color": "green"
+            },
+            {
+              "label": "A virtual switch",
+              "note": "a bridge, in software",
+              "color": "green"
+            },
+            {
+              "label": "NAT",
+              "note": "to get out, as at home",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Three trips",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "App 1",
+                "icon": "box",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "10.200.0.11"
+              },
+              {
+                "id": "b",
+                "label": "App 2",
+                "icon": "box",
+                "at": [
+                  0,
+                  2
+                ],
+                "text": "10.200.0.12"
+              },
+              {
+                "id": "h",
+                "label": "Host",
+                "icon": "switch",
+                "color": "amber",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "bridge + NAT"
+              },
+              {
+                "id": "o",
+                "label": "Outside",
+                "icon": "server",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "h"
+              ],
+              [
+                "b",
+                "h"
+              ],
+              [
+                "h",
+                "o"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "From app to app: only through the switch.",
+                "move": [
+                  {
+                    "from": "b",
+                    "to": "h",
+                    "label": "from .12"
+                  },
+                  {
+                    "from": "h",
+                    "to": "a",
+                    "label": "from .12"
+                  }
+                ]
+              },
+              {
+                "note": "Going out: the host puts its own address on it.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "h",
+                    "label": "from .11"
+                  }
+                ]
+              },
+              {
+                "note": "The outside sees only the host.",
+                "move": [
+                  {
+                    "from": "h",
+                    "to": "o",
+                    "label": "from the host",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "Coming in: port 8080 of the host …",
+                "move": [
+                  {
+                    "from": "o",
+                    "to": "h",
+                    "label": ":8080",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "… is turned into port 80 of app 1.",
+                "move": [
+                  {
+                    "from": "h",
+                    "to": "a",
+                    "label": ":80",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "That’s all",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "docker run -p 8080:80 web"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Creates a namespace, a cable and a rule: port 8080 outside becomes port 80 inside."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.container-loopback",
+            "type": "choice",
+            "prompt": "Your server in the container listens on `127.0.0.1:80`. From outside, `-p 8080:80` gives “connection reset” or nothing. Why?",
+            "options": [
+              "The port is taken",
+              "127.0.0.1 is the container itself, and the request comes from outside it",
+              "Docker needs a restart"
+            ],
+            "answer": "B",
+            "explain": "Each namespace has its own 127.0.0.1. Listen on `0.0.0.0`: on all addresses of the container."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Kubernetes",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Containers live in **pods**, and each pod has its own address. But pods come and go."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Pod A",
+                "icon": "box",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "r",
+                "label": "Rules",
+                "icon": "gear",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "10.96.0.20"
+              },
+              {
+                "id": "x",
+                "label": "Pod X",
+                "icon": "box",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "id": "y",
+                "label": "Pod Y",
+                "icon": "box",
+                "color": "green",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "a",
+                "r"
+              ],
+              [
+                "r",
+                "x"
+              ],
+              [
+                "r",
+                "y"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "A calls the fixed address of a **Service**.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "to 10.96.0.20"
+                  }
+                ]
+              },
+              {
+                "note": "It belongs to no machine. Rules in the kernel replace it.",
+                "mark": [
+                  "r"
+                ]
+              },
+              {
+                "note": "One of the pods gets it.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "x",
+                    "label": "to pod X",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "X is gone? Then the rules take Y.",
+                "hide": [
+                  "x"
+                ],
+                "unlink": [
+                  [
+                    "r",
+                    "x"
+                  ]
+                ],
+                "mark": [
+                  "y"
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "r",
+                    "label": "to 10.96.0.20"
+                  }
+                ]
+              },
+              {
+                "note": "A never notices.",
+                "move": [
+                  {
+                    "from": "r",
+                    "to": "y",
+                    "label": "to pod Y",
+                    "color": "amber"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Ping doesn’t answer",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You ping the address of a Service. Nothing. Is it broken?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "No. The address exists only in rules for certain ports. Test it with a real request."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A container has its own network cards, routes and ports: a **network namespace**.",
+    "Virtual cable + virtual switch + NAT = the network of Docker.",
+    "Inside a container, listen on `0.0.0.0`, not on `127.0.0.1`."
+  ]
+}

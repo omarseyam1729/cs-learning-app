@@ -1,0 +1,232 @@
+{
+  "id": "net.stack",
+  "title": "Your own network stack",
+  "minutes": 5,
+  "needs": [
+    "net.cases"
+  ],
+  "cards": [
+    {
+      "title": "No kernel, please",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Linux can lay a virtual cable whose other end is a file (**TAP**). Read from it: a frame that Linux has sent. Write to it: Linux receives a frame."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So a Python program of 300 lines can play a second computer. Without a single socket."
+        }
+      ]
+    },
+    {
+      "title": "“I am 10.25.0.2”",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "l",
+                "label": "Real Linux",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "10.25.0.1"
+              },
+              {
+                "id": "p",
+                "label": "Our program",
+                "icon": "code",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "nobody"
+              }
+            ],
+            "links": [
+              [
+                "l",
+                "p"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "Someone types: ping 10.25.0.2",
+                "mark": [
+                  "l"
+                ]
+              },
+              {
+                "note": "Linux asks: who has this address?",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "p",
+                    "label": "who has .2?"
+                  }
+                ]
+              },
+              {
+                "note": "We answer. That’s all it takes.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "l",
+                    "label": "me!",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "p": "10.25.0.2"
+                }
+              },
+              {
+                "note": "Now the ping.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "p",
+                    "label": "echo?"
+                  }
+                ]
+              },
+              {
+                "note": "And our reply.",
+                "move": [
+                  {
+                    "from": "p",
+                    "to": "l",
+                    "label": "echo!",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "md": "Nobody gave us the address. We just claimed it."
+        }
+      ]
+    },
+    {
+      "title": "Three forks in the road",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Ethernet type",
+              "note": "0806: to ARP. 0800: to IP.",
+              "color": "green"
+            },
+            {
+              "label": "IP protocol",
+              "note": "1: to ping. 6: to TCP.",
+              "color": "green"
+            },
+            {
+              "label": "Ports and address",
+              "note": "to the right connection",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Each layer reads one field and hands the rest on. That is the whole secret of layers."
+        }
+      ]
+    },
+    {
+      "title": "Ping is a mirror",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "if msg[0] == 8:          # question",
+            "    reply = b\"\\0\\0\" + csum + msg[4:]",
+            "    send(src, ICMP, reply)"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Change the 8 into a 0, calculate the checksum again, send everything back."
+        }
+      ]
+    },
+    {
+      "title": "It works",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "64 bytes from 10.25.0.2:",
+            "  icmp_seq=1 ttl=64 time=0.231 ms",
+            "  icmp_seq=2 ttl=64 time=0.145 ms"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The real `ping` notices nothing. About 0.15 ms, nearly all of it Python."
+        }
+      ]
+    },
+    {
+      "title": "Host or router?",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "if dst != self.ip:",
+            "    return   # not for me"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A router would do something else here: take 1 from the TTL, look for the next hop, send it on."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "This one line is the difference."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.stack-padding",
+            "type": "choice",
+            "prompt": "Ethernet fills short frames up with zeros. How does IP know where the packet really ends?",
+            "options": [
+              "It counts the zeros",
+              "From the total length in its own header",
+              "The card removes them"
+            ],
+            "answer": "B",
+            "explain": "Never trust the size of the frame. Without that field, TCP would take the zeros for data."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A computer “has” an address because it **answers** when someone asks for it.",
+    "Each layer reads one field to decide who gets the rest: type, protocol, ports.",
+    "Ping, ARP and IP fit into fewer than 100 lines."
+  ]
+}

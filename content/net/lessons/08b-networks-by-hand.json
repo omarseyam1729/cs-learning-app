@@ -1,0 +1,231 @@
+{
+  "id": "net.subnets",
+  "title": "Networks by hand",
+  "minutes": 6,
+  "needs": [
+    "net.ipv4"
+  ],
+  "cards": [
+    {
+      "title": "One number, four parts",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An IPv4 address is a number of 32 bits. We write it as four bytes:"
+        },
+        {
+          "type": "code",
+          "code": [
+            "192.168.1.130"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It belongs to a network connection, not to a machine. A laptop on Wi-Fi and cable has two."
+        }
+      ]
+    },
+    {
+      "title": "Network and host",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Like a street and a house number. The **prefix** says where the cut is. Tap bits and watch."
+        },
+        {
+          "type": "sim",
+          "sim": "bits",
+          "config": {
+            "mode": "ipv4",
+            "address": "192.168.1.130",
+            "prefix": 26
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why cut at all?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Routers remember one entry per **network**, not one per device."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A letter to Japan doesn’t need the street name until it is in Japan."
+        }
+      ]
+    },
+    {
+      "title": "How big is a network?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Prefix",
+            "Mask ends in",
+            "Hosts"
+          ],
+          "rows": [
+            [
+              "/24",
+              "0",
+              "254"
+            ],
+            [
+              "/25",
+              "128",
+              "126"
+            ],
+            [
+              "/26",
+              "192",
+              "62"
+            ],
+            [
+              "/27",
+              "224",
+              "30"
+            ],
+            [
+              "/30",
+              "252",
+              "2"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Two addresses are never given away: the first names the network, the last means everyone."
+        }
+      ]
+    },
+    {
+      "title": "By hand: 172.16.45.200/20",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Mask",
+              "note": "255.255.240.0",
+              "color": "green"
+            },
+            {
+              "label": "Block size",
+              "note": "256 − 240 = 16, in the third byte",
+              "color": "green"
+            },
+            {
+              "label": "Where is 45?",
+              "note": "between 32 and 48",
+              "color": "green"
+            },
+            {
+              "label": "Network",
+              "note": "172.16.32.0",
+              "color": "blue"
+            },
+            {
+              "label": "Last address",
+              "note": "172.16.47.255",
+              "color": "blue"
+            },
+            {
+              "label": "Hosts",
+              "note": "2^12 − 2 = 4,094",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Your turn: 10.1.2.77/27",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The mask ends in 224. Find the block, the first and the last address."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Blocks of 32: 0, 32, **64**, 96 …"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "77 is in 64 to 95. So the network is 10.1.2.64, and the last address 10.1.2.95."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.same-subnet",
+            "type": "choice",
+            "prompt": "Are `10.1.2.60/27` and `10.1.2.70/27` in the same network?",
+            "options": [
+              "Yes, they are only 10 apart",
+              "No"
+            ],
+            "answer": "B",
+            "explain": "The blocks are 32 to 63 and 64 to 95. Close numbers, but different networks: packets between them must go through a router."
+          }
+        }
+      ]
+    },
+    {
+      "title": "What a computer does",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "network = address AND mask",
+            "last    = network OR NOT mask"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Two instructions. That is why every device can ask this question for every packet: is the other one on my network?"
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "There are two exceptions to “minus 2”. A /31 has two addresses, and both are used: on a cable between two routers, nobody needs a broadcast. A /32 is exactly one address."
+        },
+        {
+          "type": "text",
+          "md": "Before 1993, the cut was fixed by the first bits: classes A, B and C, with 8, 16 or 24 network bits. Some people still say “a class C” for a /24."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.hosts-21",
+            "type": "number",
+            "prompt": "How many hosts fit into `10.20.99.14/21`?",
+            "answer": 2046,
+            "explain": "32 − 21 = 11 host bits. 2^11 = 2,048, minus 2. The network is 10.20.96.0, and the last address is 10.20.103.255.",
+            "unit": "hosts"
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An address has two parts: the first bits name the **network**, the rest names the **host**.",
+    "/24 means 24 network bits. 8 are left for hosts: 2^8 − 2 = 254.",
+    "Block size = 256 − mask. Networks start at multiples of it."
+  ]
+}

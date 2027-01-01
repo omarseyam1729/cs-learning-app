@@ -1,0 +1,260 @@
+{
+  "id": "net.streaming",
+  "title": "Live: when the server talks",
+  "minutes": 5,
+  "needs": [
+    "net.http-versions"
+  ],
+  "cards": [
+    {
+      "title": "Is there anything new?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A chat app could ask every second. That’s 86,400 questions a day, nearly all for nothing."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Better if the server could speak first. But HTTP has no such thing."
+        }
+      ]
+    },
+    {
+      "title": "Three ways out",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Long polling",
+              "note": "ask, and the server answers only when there is news",
+              "color": "green"
+            },
+            {
+              "label": "SSE",
+              "note": "one answer that never ends",
+              "color": "green"
+            },
+            {
+              "label": "WebSocket",
+              "note": "both may speak at any time",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "An endless answer",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "HTTP/1.1 200 OK",
+            "Content-Type: text/event-stream",
+            "",
+            "data: {\"delta\": \"Packets \"}",
+            "",
+            "data: {\"delta\": \"all the way\"}",
+            "",
+            "data: [DONE]"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "That’s how the words of a language model appear while it is still thinking."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.sse-buffer",
+            "type": "choice",
+            "prompt": "On your laptop, the words come one by one. On the real server, all at once at the end. What’s wrong?",
+            "options": [
+              "The model is slower there",
+              "A proxy in between collects the answer first",
+              "The browser is too old"
+            ],
+            "answer": "B",
+            "explain": "Many proxies wait until an answer is complete. Switch buffering off for this path. Pauses are also a problem: some proxies hang up after a minute of silence."
+          }
+        }
+      ]
+    },
+    {
+      "title": "WebSocket",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Browser",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "It starts as normal HTTP.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "Upgrade?"
+                  }
+                ]
+              },
+              {
+                "note": "Agreed. From now on, no more HTTP.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "101 Switching",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Everyone speaks when they like.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "new message",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "I’m typing…"
+                  }
+                ]
+              },
+              {
+                "note": "",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "new message",
+                    "color": "green"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "How long is the answer?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If the length isn’t known yet, the answer comes in **chunks**: size in hex, then the data. Size 0 is the end."
+        },
+        {
+          "type": "code",
+          "code": [
+            "8",
+            "Packets ",
+            "8",
+            "all the ",
+            "a",
+            "way down.\\n",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When two disagree",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A message has a length **and** chunks. The proxy believes one, the server the other."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Then the rest of one person’s request becomes the beginning of the next person’s. This attack is called **request smuggling**. Such messages must be refused."
+        }
+      ]
+    },
+    {
+      "title": "The proxies",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Forward proxy",
+            "md": "Stands beside you, and asks for you. In companies, for example."
+          },
+          "right": {
+            "title": "Reverse proxy",
+            "md": "Stands in front of the servers. It ends TLS, spreads the load, keeps copies."
+          }
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Behind it, your program sees only the proxy’s address. The real one is in `X-Forwarded-For`. Believe it only from your own proxy."
+        }
+      ]
+    },
+    {
+      "title": "And for programs?",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Style",
+            "Idea"
+          ],
+          "rows": [
+            [
+              "REST",
+              "things have addresses, methods act on them"
+            ],
+            [
+              "GraphQL",
+              "the client says which fields it wants"
+            ],
+            [
+              "gRPC",
+              "call a function, with Protobuf over HTTP/2"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "HTTP only answers. For news, the server keeps an answer open (**SSE**), or both switch to **WebSocket**.",
+    "A chatbot’s words arrive one by one over SSE.",
+    "Anything in the middle that collects the answer first destroys the effect."
+  ]
+}

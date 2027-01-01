@@ -1,0 +1,239 @@
+{
+  "id": "net.closing",
+  "title": "Saying goodbye",
+  "minutes": 5,
+  "needs": [
+    "net.handshake"
+  ],
+  "cards": [
+    {
+      "title": "Four messages",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Client",
+                "icon": "laptop",
+                "text": "open"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green",
+                "text": "open"
+              }
+            ],
+            "steps": [
+              {
+                "note": "I’m done. (But I’m still listening.)",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "FIN"
+                  }
+                ],
+                "set": {
+                  "c": "FIN-WAIT"
+                }
+              },
+              {
+                "note": "Heard you.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "ACK",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "s": "CLOSE-WAIT"
+                }
+              },
+              {
+                "note": "The server may still send things.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "the rest",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Now I’m done too.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "FIN",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "s": "LAST-ACK"
+                }
+              },
+              {
+                "note": "Heard you. The server forgets everything.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "ACK"
+                  }
+                ],
+                "set": {
+                  "c": "TIME-WAIT",
+                  "s": "closed"
+                }
+              },
+              {
+                "note": "The client waits a little longer. Why?",
+                "mark": [
+                  "c"
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why wait?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "The last ACK may get lost",
+              "note": "then the server asks again, and someone must answer",
+              "color": "green"
+            },
+            {
+              "label": "Old packets may still be on the way",
+              "note": "they must not land in a new connection",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "“TIME-WAIT is an error”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "No. It costs almost nothing. Only a client that opens hundreds of connections per second runs out of ports."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "About 28,000 ports, each blocked for 60 seconds: some 470 new connections per second to one server."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The cure: keep connections, and use them again."
+        }
+      ]
+    },
+    {
+      "title": "CLOSE-WAIT",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The other side has finished. The system waits for **your** program to call `close`."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "There is no time limit. If these pile up, your program has forgotten something, usually after an error."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.close-wait",
+            "type": "choice",
+            "prompt": "`ss -tan` shows 8,000 connections in CLOSE-WAIT on your server. Who must act?",
+            "options": [
+              "The network team",
+              "The clients",
+              "You: the program doesn’t close them"
+            ],
+            "answer": "C",
+            "explain": "The clients have already said goodbye. Each connection keeps a file open, and some day your program can’t open any more."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Slamming the door",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "**RST** ends a connection at once. You get it if:"
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "nobody listens on the port",
+              "note": "“connection refused”",
+              "color": "red"
+            },
+            {
+              "label": "the other side has restarted",
+              "note": "and knows nothing of you",
+              "color": "red"
+            },
+            {
+              "label": "it closed without reading your data",
+              "note": "“connection reset”",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Silence",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The other machine loses power. What does your side see?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nothing. A quiet connection sends no packets at all."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "TCP can ask now and then, but Linux waits **two hours** before the first question. Better: send small messages yourself."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Each direction is closed by itself. **FIN** means: I have nothing more to say.",
+    "**TIME-WAIT** is normal: whoever closes first waits 60 seconds on Linux.",
+    "Many connections in **CLOSE-WAIT** are a bug in your program: it forgot `close`."
+  ]
+}

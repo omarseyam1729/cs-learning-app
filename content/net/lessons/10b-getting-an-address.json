@@ -1,0 +1,298 @@
+{
+  "id": "net.dhcp",
+  "title": "Getting an address",
+  "minutes": 5,
+  "needs": [
+    "net.helpers"
+  ],
+  "cards": [
+    {
+      "title": "A new laptop",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It has just joined the Wi-Fi. It has no address, and doesn’t know whom to ask."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So it asks everyone. This is **DHCP**."
+        }
+      ]
+    },
+    {
+      "title": "Four messages",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "l",
+                "label": "Laptop",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "DHCP server",
+                "icon": "server",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "From 0.0.0.0 to everyone: is there a server?",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "s",
+                    "label": "Discover"
+                  }
+                ]
+              },
+              {
+                "note": "You may have 192.168.1.23.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "l",
+                    "label": "Offer",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "To everyone again: I take the offer of server .1.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "s",
+                    "label": "Request"
+                  }
+                ]
+              },
+              {
+                "note": "It’s yours for 24 hours. Router .1, DNS .1.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "l",
+                    "label": "Acknowledge",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "A last check with ARP: is nobody using it already?",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "l",
+                    "label": "anyone at .23?",
+                    "color": "amber"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.dhcp-broadcast",
+            "type": "choice",
+            "prompt": "After the offer, the laptop knows the server. Why does it still tell **everyone** that it accepts?",
+            "options": [
+              "It has forgotten the server’s address",
+              "So that other servers can take their offers back",
+              "To warn the other laptops"
+            ],
+            "answer": "B",
+            "explain": "There may be several servers, and each has reserved an address. The Request names the chosen one, and the others hear it too."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Rented, not given",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Half time",
+              "note": "ask the server to extend it",
+              "color": "green"
+            },
+            {
+              "label": "Seven eighths",
+              "note": "no answer? Ask any server",
+              "color": "amber"
+            },
+            {
+              "label": "The end",
+              "note": "stop using the address",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "If nobody answers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your laptop shows 169.254.17.3, and nothing works."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It made this address up itself. You know at once where to look: at DHCP, not at DNS or the browser."
+        }
+      ]
+    },
+    {
+      "title": "Anyone can answer",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "DHCP has no passwords. A wrong server on your network can say: I am the router."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Then all your traffic passes through it. Good switches let only one port give such answers."
+        }
+      ]
+    },
+    {
+      "title": "If the router dies",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your laptop knows one router. So two of them share one address. This is **VRRP**."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "l",
+                "label": "Laptop",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "router: .1"
+              },
+              {
+                "id": "a",
+                "label": "Router A",
+                "icon": "router",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "is .1"
+              },
+              {
+                "id": "b",
+                "label": "Router B",
+                "icon": "router",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "waits"
+              }
+            ],
+            "links": [
+              [
+                "l",
+                "a"
+              ],
+              [
+                "l",
+                "b"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "A uses the address, and says every second: I’m here.",
+                "move": [
+                  {
+                    "from": "a",
+                    "to": "b",
+                    "label": "alive"
+                  }
+                ]
+              },
+              {
+                "note": "The laptop knows nothing of this.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "a",
+                    "label": "data"
+                  }
+                ]
+              },
+              {
+                "note": "A dies. B hears nothing for about three seconds.",
+                "set": {
+                  "a": "off"
+                },
+                "unlink": [
+                  [
+                    "l",
+                    "a"
+                  ]
+                ],
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "B takes over the address, and tells the switch.",
+                "set": {
+                  "b": "is .1"
+                },
+                "mark": [
+                  "b"
+                ]
+              },
+              {
+                "note": "The laptop notices nothing.",
+                "move": [
+                  {
+                    "from": "l",
+                    "to": "b",
+                    "label": "data",
+                    "color": "green"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**DHCP** hands out address, mask, router and DNS server: Discover, Offer, Request, Acknowledge.",
+    "An address is **rented**. At half time, the device asks to extend.",
+    "169.254.x.x means: nobody answered, so I made one up."
+  ]
+}

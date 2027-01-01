@@ -1,0 +1,342 @@
+{
+  "id": "net.handshake",
+  "title": "Three messages to open",
+  "minutes": 5,
+  "needs": [
+    "net.tcp"
+  ],
+  "cards": [
+    {
+      "title": "Hello!",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Client",
+                "icon": "laptop",
+                "text": "closed"
+              },
+              {
+                "id": "s",
+                "label": "Server",
+                "icon": "server",
+                "color": "green",
+                "text": "listening"
+              }
+            ],
+            "steps": [
+              {
+                "note": "My numbers start at 1000.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "SYN 1000"
+                  }
+                ],
+                "set": {
+                  "c": "SYN sent"
+                }
+              },
+              {
+                "note": "Got it. Mine start at 5000.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "SYN 5000, ACK 1001",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "s": "SYN received"
+                }
+              },
+              {
+                "note": "Got it too. For the client, the connection is open.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "ACK 5001"
+                  }
+                ],
+                "set": {
+                  "c": "open"
+                }
+              },
+              {
+                "note": "And now for the server as well.",
+                "set": {
+                  "s": "open"
+                }
+              },
+              {
+                "note": "Now, the first data.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "GET /"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "Why not two?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "After two messages, the server wouldn’t know whether its own number arrived."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "And an old SYN that got stuck somewhere would open a connection that nobody wants."
+        }
+      ]
+    },
+    {
+      "title": "What it costs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One round trip. To a server with 100 ms, that’s 100 ms of politeness."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "With encryption (TLS) on top, another one. That is a reason why web servers stand close to you."
+        }
+      ]
+    },
+    {
+      "title": "What else is agreed?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Largest piece",
+              "note": "1,460 bytes on Ethernet",
+              "color": "green"
+            },
+            {
+              "label": "Window scale",
+              "note": "the field has only 16 bits, so multiply",
+              "color": "green"
+            },
+            {
+              "label": "Selective confirmation",
+              "note": "“I have 3 to 6, but not 2”",
+              "color": "green"
+            },
+            {
+              "label": "Timestamps",
+              "note": "to measure the round trip",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Why random numbers?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If every connection started at 0, a stranger could guess the numbers and slip data into yours."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So the start is calculated from a clock and a secret."
+        }
+      ]
+    },
+    {
+      "title": "Two waiting rooms",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Clients",
+                "icon": "laptop",
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "h",
+                "label": "Half open",
+                "icon": "queue",
+                "color": "amber",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "0"
+              },
+              {
+                "id": "f",
+                "label": "Ready",
+                "icon": "queue",
+                "color": "green",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "0"
+              },
+              {
+                "id": "p",
+                "label": "Program",
+                "icon": "code",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "c",
+                "h"
+              ],
+              [
+                "h",
+                "f"
+              ],
+              [
+                "f",
+                "p"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "A SYN arrives. The connection is half open.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "h",
+                    "label": "SYN"
+                  }
+                ],
+                "set": {
+                  "h": "1"
+                }
+              },
+              {
+                "note": "The last ACK arrives. Now it is ready.",
+                "move": [
+                  {
+                    "from": "h",
+                    "to": "f",
+                    "label": "ACK"
+                  }
+                ],
+                "set": {
+                  "h": "0",
+                  "f": "1"
+                }
+              },
+              {
+                "note": "The program picks it up with accept().",
+                "move": [
+                  {
+                    "from": "f",
+                    "to": "p",
+                    "label": "accept",
+                    "color": "green"
+                  }
+                ],
+                "set": {
+                  "f": "0"
+                }
+              },
+              {
+                "note": "If the program is too slow, the second room fills up.",
+                "set": {
+                  "f": "full"
+                },
+                "mark": [
+                  "f"
+                ]
+              },
+              {
+                "note": "New clients then wait, or give up.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "h",
+                    "label": "SYN",
+                    "lost": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The flood",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An attacker sends a million SYNs and never answers. The first room is full of ghosts."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The trick: remember **nothing**. Hide the details in your own first number, with a secret. A real client sends it back, and only then you open."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "These are **SYN cookies**."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.why-three",
+            "type": "choice",
+            "prompt": "What does the third message prove to the server?",
+            "options": [
+              "That the client’s computer is fast",
+              "That the client really received its number",
+              "That the data is encrypted"
+            ],
+            "answer": "B",
+            "explain": "So the address isn’t forged, and it isn’t an old SYN. That is why TCP can’t be used for the trick with the forged sender."
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**SYN, SYN ACK, ACK**: each side names its first number, and learns that the other has heard it.",
+    "That costs one round trip before the first byte of data.",
+    "The first numbers are unpredictable, so that strangers can’t join in."
+  ]
+}

@@ -44,6 +44,92 @@
         "lessons/07b-sending.json",
         "lessons/07c-making-it-fast.json"
       ]
+    },
+    {
+      "title": "IP: across the world",
+      "lessons": [
+        "lessons/08a-what-ip-promises.json",
+        "lessons/08b-networks-by-hand.json",
+        "lessons/08c-sharing-out-addresses.json",
+        "lessons/08d-too-big-for-the-link.json",
+        "lessons/09a-which-way.json",
+        "lessons/09b-one-hop.json",
+        "lessons/09c-rumours-or-a-map.json",
+        "lessons/09d-between-companies.json",
+        "lessons/10a-ping-and-traceroute.json",
+        "lessons/10b-getting-an-address.json",
+        "lessons/10c-one-address-for-the-house.json",
+        "lessons/10d-tunnels.json",
+        "lessons/11a-enough-for-everyone.json",
+        "lessons/11b-living-with-both.json"
+      ]
+    },
+    {
+      "title": "Transport: TCP, UDP, QUIC",
+      "lessons": [
+        "lessons/12a-ports-and-udp.json",
+        "lessons/12b-building-on-udp.json",
+        "lessons/13a-a-stream.json",
+        "lessons/13b-three-messages.json",
+        "lessons/13c-saying-goodbye.json",
+        "lessons/13d-no-messages.json",
+        "lessons/14a-filling-the-pipe.json",
+        "lessons/14b-when-something-is-lost.json",
+        "lessons/14c-not-too-fast.json",
+        "lessons/14d-why-so-slow.json",
+        "lessons/15a-starting-again.json",
+        "lessons/15b-from-wifi-to-mobile.json"
+      ]
+    },
+    {
+      "title": "The web and its helpers",
+      "lessons": [
+        "lessons/16a-numbers-as-bytes.json",
+        "lessons/16b-text-as-bytes.json",
+        "lessons/16c-a-long-conversation.json",
+        "lessons/17a-who-knows-the-address.json",
+        "lessons/17b-records-and-waiting.json",
+        "lessons/17c-can-you-trust-it.json",
+        "lessons/18a-three-promises.json",
+        "lessons/18b-a-secret-in-public.json",
+        "lessons/18c-who-are-you.json",
+        "lessons/18d-the-tls-greeting.json",
+        "lessons/19a-question-and-answer.json",
+        "lessons/19b-not-again.json",
+        "lessons/19c-three-versions.json",
+        "lessons/19d-live.json",
+        "lessons/20a-mail.json",
+        "lessons/20b-ssh-time-files.json",
+        "lessons/20c-calls-video-devices.json"
+      ]
+    },
+    {
+      "title": "Building and running networks",
+      "lessons": [
+        "lessons/21a-ten-thousand-at-once.json",
+        "lessons/21b-when-nobody-answers.json",
+        "lessons/21c-too-much.json",
+        "lessons/22a-sharing-the-work.json",
+        "lessons/22b-the-ring.json",
+        "lessons/22c-containers-by-hand.json",
+        "lessons/22d-clouds-and-data-centres.json",
+        "lessons/23a-who-attacks-what.json",
+        "lessons/23b-floods-and-tricks.json",
+        "lessons/23c-locking-up.json",
+        "lessons/24a-one-layer-at-a-time.json",
+        "lessons/24b-reading-symptoms.json",
+        "lessons/24c-six-cases.json"
+      ]
+    },
+    {
+      "title": "Putting it together",
+      "lessons": [
+        "lessons/25a-your-own-stack.json",
+        "lessons/25b-tcp-by-hand.json",
+        "lessons/25c-cutting-the-cable.json",
+        "lessons/26a-one-click.json",
+        "lessons/26b-what-it-cost.json"
+      ]
     }
   ]
 }

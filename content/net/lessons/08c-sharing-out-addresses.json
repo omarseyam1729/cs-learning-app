@@ -1,0 +1,225 @@
+{
+  "id": "net.vlsm",
+  "title": "Sharing out addresses",
+  "minutes": 5,
+  "needs": [
+    "net.subnets"
+  ],
+  "cards": [
+    {
+      "title": "A small company",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You have 192.168.10.0/24, so 256 addresses. You need networks for:"
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "100 staff",
+              "color": "green"
+            },
+            {
+              "label": "50 lab machines",
+              "color": "green"
+            },
+            {
+              "label": "25 guests",
+              "color": "green"
+            },
+            {
+              "label": "a cable between two routers",
+              "note": "2 addresses",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Biggest first",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Staff: /25",
+              "note": "0 to 127, room for 126",
+              "color": "blue"
+            },
+            {
+              "label": "Lab: /26",
+              "note": "128 to 191, room for 62",
+              "color": "amber"
+            },
+            {
+              "label": "Guests: /27",
+              "note": "192 to 223, room for 30",
+              "color": "purple"
+            },
+            {
+              "label": "Cable: /30",
+              "note": "224 to 227, room for 2",
+              "color": "red"
+            },
+            {
+              "label": "Free",
+              "note": "228 to 255",
+              "color": "grey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Why biggest first?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A block of 128 must start at a multiple of 128."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Start with the small ones, and the big one no longer finds a place where it fits. It is like packing a suitcase."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.vlsm-fit",
+            "type": "choice",
+            "prompt": "You need room for 120, 60 and 60 hosts. Does it fit into one /24?",
+            "options": [
+              "No, 240 hosts are too many",
+              "Yes, exactly",
+              "Only without broadcast"
+            ],
+            "answer": "B",
+            "explain": "120 hosts need a /25 (126), and 60 need a /26 (62) each. 128 + 64 + 64 = 256. The block is full to the last address."
+          }
+        }
+      ]
+    },
+    {
+      "title": "The other way round",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Four neighbours can be announced as one:"
+        },
+        {
+          "type": "code",
+          "code": [
+            "10.4.0.0/24",
+            "10.4.1.0/24",
+            "10.4.2.0/24",
+            "10.4.3.0/24",
+            "= 10.4.0.0/22"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "One line in every router of the world instead of four."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.aggregate",
+            "type": "choice",
+            "prompt": "Which pair can be announced as one /23?",
+            "options": [
+              "192.168.6.0/24 and 192.168.7.0/24",
+              "192.168.7.0/24 and 192.168.8.0/24",
+              "Both pairs"
+            ],
+            "answer": "A",
+            "explain": "A /23 must start at an even number in the third byte. 6 and 7 fit. 7 and 8 are neighbours, but they lie in two different blocks."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Addresses with a meaning",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Block",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "10.0.0.0/8",
+              "private"
+            ],
+            [
+              "172.16.0.0/12",
+              "private"
+            ],
+            [
+              "192.168.0.0/16",
+              "private"
+            ],
+            [
+              "127.0.0.0/8",
+              "this computer itself"
+            ],
+            [
+              "169.254.0.0/16",
+              "made up: nobody gave me one"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Private addresses",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your laptop may be 192.168.1.10. So are millions of others."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is fine, because these addresses never leave the house. On the Internet, nobody forwards them."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "How you can still load a web page comes later, under NAT."
+        }
+      ]
+    },
+    {
+      "title": "Running out",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "32 bits give 4.3 billion addresses. That is fewer than there are people."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The last free blocks were given out in February 2011. Since then, addresses are shared, sold, and slowly replaced by IPv6."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Give each network just enough room, and place the **biggest first**.",
+    "Neighbouring blocks can be announced as one, if they are aligned.",
+    "10/8, 172.16/12 and 192.168/16 are private: anyone can use them at home."
+  ]
+}

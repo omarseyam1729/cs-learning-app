@@ -1,0 +1,309 @@
+{
+  "id": "net.troubleshooting",
+  "title": "One layer at a time",
+  "minutes": 5,
+  "needs": [
+    "net.hardening"
+  ],
+  "cards": [
+    {
+      "title": "“The site doesn’t load”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A cable, a route, DNS, a firewall, a certificate, a crash? Each leaves other traces."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Guessing takes hours. Collecting takes minutes."
+        }
+      ]
+    },
+    {
+      "title": "The method",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Say exactly what fails",
+              "note": "who, from where, to where, since when",
+              "color": "green"
+            },
+            {
+              "label": "Find the simplest way to cause it",
+              "color": "green"
+            },
+            {
+              "label": "Find something that works",
+              "note": "another device, another network, yesterday",
+              "color": "green"
+            },
+            {
+              "label": "Test one layer at a time",
+              "color": "green"
+            },
+            {
+              "label": "Change one thing",
+              "note": "and undo it if it didn’t help",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cut it in half",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "nc -vz example.com 443"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "If it connects, cable, address, route and firewall are fine. Look above."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If not, look below. One command, half of the work."
+        }
+      ]
+    },
+    {
+      "title": "From the bottom up",
+      "blocks": [
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "l",
+                "label": "Link",
+                "icon": "switch",
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "?"
+              },
+              {
+                "id": "a",
+                "label": "Address",
+                "icon": "file",
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "?"
+              },
+              {
+                "id": "g",
+                "label": "Router",
+                "icon": "router",
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "?"
+              },
+              {
+                "id": "i",
+                "label": "Internet",
+                "icon": "globe",
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "?"
+              },
+              {
+                "id": "d",
+                "label": "Names",
+                "icon": "table",
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "?"
+              },
+              {
+                "id": "p",
+                "label": "Program",
+                "icon": "code",
+                "at": [
+                  2,
+                  1
+                ],
+                "text": "?"
+              }
+            ],
+            "links": [
+              [
+                "l",
+                "a"
+              ],
+              [
+                "a",
+                "g"
+              ],
+              [
+                "g",
+                "i"
+              ],
+              [
+                "i",
+                "d"
+              ],
+              [
+                "d",
+                "p"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "ip link: is the cable in?",
+                "set": {
+                  "l": "ok"
+                },
+                "mark": [
+                  "l"
+                ]
+              },
+              {
+                "note": "ip addr: do I have an address, and not 169.254?",
+                "set": {
+                  "a": "ok"
+                },
+                "mark": [
+                  "a"
+                ]
+              },
+              {
+                "note": "Ping the router.",
+                "set": {
+                  "g": "ok"
+                },
+                "mark": [
+                  "g"
+                ]
+              },
+              {
+                "note": "Ping 1.1.1.1.",
+                "set": {
+                  "i": "ok"
+                },
+                "mark": [
+                  "i"
+                ]
+              },
+              {
+                "note": "getent hosts example.com: fails!",
+                "set": {
+                  "d": "no!"
+                },
+                "mark": [
+                  "d"
+                ]
+              },
+              {
+                "note": "Stop at the first “no”. It’s DNS.",
+                "mark": [
+                  "d"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "What each tool proves",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Tool",
+            "Says"
+          ],
+          "rows": [
+            [
+              "ping",
+              "the host answers. Silence proves nothing"
+            ],
+            [
+              "dig",
+              "what DNS says"
+            ],
+            [
+              "getent hosts",
+              "what your program gets"
+            ],
+            [
+              "ss -tlnp",
+              "who is listening here"
+            ],
+            [
+              "curl -v",
+              "everything, step by step"
+            ],
+            [
+              "tcpdump",
+              "the truth on the line"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.ping-web",
+            "type": "choice",
+            "prompt": "A server doesn’t answer ping, but its website loads. How can that be?",
+            "options": [
+              "Ping is blocked on the way or at the server",
+              "The website comes from DNS",
+              "Ping needs port 80"
+            ],
+            "answer": "A",
+            "explain": "Many networks drop ping on purpose. So “ping fails” never proves that something is down."
+          }
+        }
+      ]
+    },
+    {
+      "title": "A little script",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "app.lab.test:443",
+            " ok   name    1 ms  10.2.0.2",
+            " ok   route   2 ms",
+            " ok   tcp     0 ms",
+            " FAIL tls     1 ms",
+            "      Hostname mismatch"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Name, route, TCP, TLS, HTTP. Where the first FAIL stands, you start."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "First the exact error, then something that works to compare it with.",
+    "A successful TCP connection clears half of the layers at once.",
+    "Change one thing at a time."
+  ]
+}

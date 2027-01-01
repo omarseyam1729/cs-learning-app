@@ -1,0 +1,263 @@
+{
+  "id": "net.cloud",
+  "title": "Clouds and data centres",
+  "minutes": 5,
+  "needs": [
+    "net.containers"
+  ],
+  "cards": [
+    {
+      "title": "No longer a tree",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Most traffic in a data centre goes from server to server, not out. So every rack switch is connected to every switch above."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "nodes": [
+              {
+                "id": "s1",
+                "label": "Spine 1",
+                "icon": "switch",
+                "color": "purple",
+                "at": [
+                  0.5,
+                  0
+                ]
+              },
+              {
+                "id": "s2",
+                "label": "Spine 2",
+                "icon": "switch",
+                "color": "purple",
+                "at": [
+                  1.5,
+                  0
+                ]
+              },
+              {
+                "id": "l1",
+                "label": "Leaf 1",
+                "icon": "switch",
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "l2",
+                "label": "Leaf 2",
+                "icon": "switch",
+                "at": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "l3",
+                "label": "Leaf 3",
+                "icon": "switch",
+                "at": [
+                  2,
+                  1
+                ]
+              }
+            ],
+            "links": [
+              [
+                "l1",
+                "s1"
+              ],
+              [
+                "l1",
+                "s2"
+              ],
+              [
+                "l2",
+                "s1"
+              ],
+              [
+                "l2",
+                "s2"
+              ],
+              [
+                "l3",
+                "s1"
+              ],
+              [
+                "l3",
+                "s2"
+              ]
+            ],
+            "steps": [
+              {
+                "note": "From rack 1 to rack 3.",
+                "move": [
+                  {
+                    "from": "l1",
+                    "to": "s1",
+                    "label": "flow 1"
+                  }
+                ]
+              },
+              {
+                "note": "Always up, and down again.",
+                "move": [
+                  {
+                    "from": "s1",
+                    "to": "l3",
+                    "label": "flow 1"
+                  }
+                ]
+              },
+              {
+                "note": "Another connection takes the other way.",
+                "move": [
+                  {
+                    "from": "l1",
+                    "to": "s2",
+                    "label": "flow 2",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "So all cables are used at once.",
+                "move": [
+                  {
+                    "from": "s2",
+                    "to": "l3",
+                    "label": "flow 2",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "More bandwidth? Add a spine. More servers? Add a leaf.",
+                "mark": [
+                  "s1",
+                  "s2"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Your network in theirs",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two customers both use 10.0.0.0/16. How can that work in one building?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Each packet is wrapped in another one that carries the customer’s number. You know it: **VXLAN**."
+        }
+      ]
+    },
+    {
+      "title": "A route table in the cloud",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "To",
+            "Through"
+          ],
+          "rows": [
+            [
+              "10.0.0.0/16",
+              "directly"
+            ],
+            [
+              "172.16.0.0/12",
+              "VPN to the office"
+            ],
+            [
+              "0.0.0.0/0",
+              "NAT gateway"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Longest prefix wins, as always. This network can go out, but nobody can come in."
+        }
+      ]
+    },
+    {
+      "title": "May it, or not?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Security group",
+            "md": "At the machine. Remembers connections: answers are allowed by themselves."
+          },
+          "right": {
+            "title": "Network ACL (AWS)",
+            "md": "At the edge of the network. Remembers nothing: answers need their own rule."
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.stateless-acl",
+            "type": "choice",
+            "prompt": "A filter **without memory** allows port 443 in. Requests arrive, but no answer gets out. What is missing?",
+            "options": [
+              "A rule for the answers, going to high ports",
+              "A longer timeout",
+              "A public address"
+            ],
+            "answer": "A",
+            "explain": "The answer goes to the client’s random port, such as 51000. A filter without memory doesn’t know that it belongs to an allowed request."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Inside isn’t safe",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The classic idea: a wall around everything, and trust inside. One stolen laptop, and the thief is inside."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "**Zero trust** checks each access: who are you, is your device in order, may you do **this**? Wherever you sit."
+        }
+      ]
+    },
+    {
+      "title": "When computers learn together",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "In AI training, thousands of chips exchange results and wait for the slowest. One lost packet stops them all."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So their network cards write directly into each other’s memory (**RDMA**), and the switches slow senders down before anything gets lost."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A data centre is a mesh of **leaf** and **spine** switches: every server is equally far away.",
+    "A cloud network is routing tables and filters, carried out by software.",
+    "**Zero trust**: being inside proves nothing."
+  ]
+}

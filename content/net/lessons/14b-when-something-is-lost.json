@@ -1,0 +1,237 @@
+{
+  "id": "net.tcp-loss",
+  "title": "When something is lost",
+  "minutes": 5,
+  "needs": [
+    "net.tcp-speed"
+  ],
+  "cards": [
+    {
+      "title": "How do you notice?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Nobody reports a lost packet. You only see what comes back, or doesn’t."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "There are two signs: a strange confirmation, or silence."
+        }
+      ]
+    },
+    {
+      "title": "A strange confirmation",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Packet 2 gets lost. Watch what the receiver says."
+        },
+        {
+          "type": "sim",
+          "sim": "tcp",
+          "config": {
+            "packets": 8,
+            "window": 5,
+            "delay": 3,
+            "lose": [
+              2
+            ],
+            "controls": [
+              "lose"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Three times the same",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "“I want 2.” “I want 2.” “I want 2.” Each later packet causes another one."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "After three repeats, packet 2 goes out again, without waiting for the timer. One repeat could just mean that two packets swapped places."
+        }
+      ]
+    },
+    {
+      "title": "Silence",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The **last** packet gets lost. Nothing follows it, so nothing repeats."
+        },
+        {
+          "type": "sim",
+          "sim": "story",
+          "config": {
+            "layout": "ladder",
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Sender",
+                "icon": "laptop"
+              },
+              {
+                "id": "s",
+                "label": "Receiver",
+                "icon": "server",
+                "color": "green"
+              }
+            ],
+            "steps": [
+              {
+                "note": "The last two packets. The second one is lost.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "9"
+                  },
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "10",
+                    "lost": true
+                  }
+                ]
+              },
+              {
+                "note": "9 is confirmed. Then, silence.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "want 10",
+                    "color": "green"
+                  }
+                ]
+              },
+              {
+                "note": "Nothing to count. Only the clock helps.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "c",
+                    "label": "waiting…",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "Time is up: once more.",
+                "move": [
+                  {
+                    "from": "c",
+                    "to": "s",
+                    "label": "10",
+                    "color": "amber"
+                  }
+                ]
+              },
+              {
+                "note": "Done.",
+                "move": [
+                  {
+                    "from": "s",
+                    "to": "c",
+                    "label": "want 11",
+                    "color": "green"
+                  }
+                ]
+              }
+            ],
+            "rows": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "How long to wait?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Too short: you repeat what was only slow. Too long: everything stands still."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So TCP keeps measuring: the average round trip, and how much it varies. The limit is the average plus a margin."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "On Linux, the margin is at least 200 ms. And it doubles after every failure."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "The average moves slowly: 7/8 old and 1/8 new. The variation: 3/4 old, 1/4 new. The limit is average + 4 × variation."
+        },
+        {
+          "type": "text",
+          "md": "Repeated packets are never measured: you can’t know which of the two was confirmed."
+        }
+      ]
+    },
+    {
+      "title": "Which pieces exactly?",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Without SACK",
+            "md": "“I want 2.” And 3, 4, 5? Nobody knows."
+          },
+          "right": {
+            "title": "With SACK",
+            "md": "“I want 2. I already have 3 to 5.” Only 2 is repeated."
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "net.q.tail-loss",
+            "type": "choice",
+            "prompt": "The last packet of a web page is lost. Why can’t the three repeats help?",
+            "options": [
+              "The server is already closed",
+              "Nothing comes after it, so nothing triggers them",
+              "SACK is switched off"
+            ],
+            "answer": "B",
+            "explain": "Modern Linux doesn’t wait for the whole timer: after about two round trips of silence, it sends something just to get an answer."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Giving up",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "If nothing helps, Linux tries for about a quarter of an hour, with growing pauses."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Is that too long for your program? Then set your own time limit."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Three repeated confirmations mean: something is missing. TCP sends it again at once.",
+    "If nothing comes back at all, a timer decides.",
+    "**SACK** tells exactly which pieces arrived, so only the holes are repeated."
+  ]
+}

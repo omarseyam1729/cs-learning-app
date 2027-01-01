@@ -5,7 +5,7 @@ An offline Android app for learning computer science. Lessons are small cards, o
 | Module | Lessons |
 |---|---|
 | Operating systems | 38 |
-| Networking | 23, up to the host's network stack |
+| Networking | 84 |
 | Computer architecture | 34 |
 | Threads and parallelism | 21 |
 | Low-level C++ | 19 |
