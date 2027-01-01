@@ -29,6 +29,7 @@ class Progress extends ChangeNotifier {
   final File _file;
   final Map<String, DateTime> _read = {};
   final Map<String, Recall> _recall = {};
+  final Map<String, int> _places = {};
   String? lastLesson;
   Future<void> _saving = Future.value();
 
@@ -42,12 +43,16 @@ class Progress extends ChangeNotifier {
       for (final e in (j['questions'] as Map<String, Object?>? ?? {}).entries) {
         _recall[e.key] = Recall.fromJson(e.value as Map<String, Object?>);
       }
+      for (final e in (j['places'] as Map<String, Object?>? ?? {}).entries) {
+        _places[e.key] = e.value as int;
+      }
       lastLesson = j['lastLesson'] as String?;
     } on Object {
       // Keep the damaged file for inspection instead of overwriting it.
       await _file.rename('${_file.path}.damaged');
       _read.clear();
       _recall.clear();
+      _places.clear();
     }
     notifyListeners();
   }
@@ -55,12 +60,18 @@ class Progress extends ChangeNotifier {
   bool isRead(String lesson) => _read.containsKey(lesson);
   Recall? recall(String question) => _recall[question];
 
-  void open(String lesson) {
+  /// The card a half-read lesson was left at.
+  int place(String lesson) => _places[lesson] ?? 0;
+
+  void open(String lesson, {int card = 0}) {
+    if (lastLesson == lesson && place(lesson) == card) return;
     lastLesson = lesson;
+    _places[lesson] = card;
     _save();
   }
 
   void markRead(String lesson) {
+    _places.remove(lesson);
     _read[lesson] = DateTime.now();
     _save();
   }
@@ -85,6 +96,7 @@ class Progress extends ChangeNotifier {
     final text = jsonEncode({
       'formatVersion': 1,
       'lastLesson': lastLesson,
+      'places': _places,
       'read': {for (final e in _read.entries) e.key: e.value.toIso8601String()},
       'questions': {for (final e in _recall.entries) e.key: e.value.toJson()},
     });

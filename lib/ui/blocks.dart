@@ -9,10 +9,14 @@ import 'question_card.dart';
 import 'theme.dart';
 
 class BlockView extends StatelessWidget {
-  const BlockView(this.block, this.pack, {super.key, this.accent});
+  const BlockView(this.block, this.pack, {super.key, this.accent, this.rows, this.onAnswered});
   final Block block;
   final Pack pack;
   final Color? accent;
+
+  /// How many rows to show so far. All of them if null.
+  final int? rows;
+  final ValueChanged<bool>? onAnswered;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +31,7 @@ class BlockView extends StatelessWidget {
       BarsBlock() => _captioned(context, _bars(context, b), b.caption),
       QuestionBlock() => switch (pack.questions[b.questionId]) {
         null => _missing(context, 'question ${b.questionId}'),
-        final q => QuestionCard(q),
+        final q => QuestionCard(q, onAnswered: onAnswered),
       },
       SimBlock() => SimCard(b),
       UnknownBlock() => _missing(context, b.type),
@@ -75,7 +79,7 @@ class BlockView extends StatelessWidget {
           ),
           children: [for (final h in b.head) cell(h, style.copyWith(fontWeight: FontWeight.w700))],
         ),
-        for (final r in b.rows)
+        for (final r in b.rows.take(rows ?? b.rowCount))
           TableRow(
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: p.line)),
@@ -91,38 +95,47 @@ class BlockView extends StatelessWidget {
   Widget _layers(BuildContext context, LayersBlock b) {
     final p = Palette.of(context);
     final text = Theme.of(context).textTheme;
+    // Short notes sit on the right. If one is long, they all go underneath.
+    final stacked = b.rows.any((r) => (r.note?.replaceAll('`', '').length ?? 0) > 24);
+    Widget row(LayerRow r) {
+      final tone = p.tone(r.color);
+      final label = Text(
+        r.label,
+        style: text.bodyMedium!.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: tone.text),
+      );
+      if (r.note == null) return label;
+      final note = Text.rich(
+        Md.inline(r.note!, text.bodyMedium!.copyWith(fontSize: stacked ? 16 : 14.5), p),
+        textAlign: stacked ? null : TextAlign.right,
+      );
+      return stacked
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [label, const SizedBox(height: 2), note])
+          : Row(
+              children: [
+                Expanded(flex: 5, child: label),
+                Expanded(flex: 6, child: note),
+              ],
+            );
+    }
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final r in b.rows)
-          r.color == null
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Text(r.label, style: text.bodySmall),
-                )
-              : Container(
-                  margin: const EdgeInsets.only(bottom: 3),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  color: p.tone(r.color).soft,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 5,
-                        child: Text(
-                          r.label,
-                          style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w700, color: p.tone(r.color).text),
-                        ),
-                      ),
-                      if (r.note != null)
-                        Expanded(
-                          flex: 6,
-                          child: Text.rich(
-                            Md.inline(r.note!, text.bodySmall!.copyWith(color: p.ink), p),
-                            textAlign: TextAlign.right,
-                          ),
-                        ),
-                    ],
+        for (final (i, r) in b.rows.take(rows ?? b.rowCount).indexed)
+          Appear(
+            enabled: b.oneByOne && i > 0,
+            child: r.color == null
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Text(r.label, style: text.bodySmall, textAlign: TextAlign.center),
+                  )
+                : Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                    decoration: BoxDecoration(color: p.tone(r.color).soft, borderRadius: BorderRadius.circular(10)),
+                    child: row(r),
                   ),
-                ),
+          ),
       ],
     );
   }
@@ -136,10 +149,10 @@ class BlockView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final r in b.rows) ...[
+        for (final r in b.rows.take(rows ?? b.rowCount)) ...[
           Row(
             children: [
-              Expanded(child: Text(r.label, style: text.bodyMedium)),
+              Expanded(child: Text.rich(Md.inline(r.label, text.bodyMedium!, p))),
               const SizedBox(width: 8),
               Text(r.display, style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w700)),
             ],
@@ -159,6 +172,25 @@ class BlockView extends StatelessWidget {
   }
 }
 
+/// Fades in from just below, once.
+class Appear extends StatelessWidget {
+  const Appear({super.key, required this.child, this.enabled = true});
+  final Widget child;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: enabled && !MediaQuery.disableAnimationsOf(context) ? 0 : 1, end: 1),
+    duration: const Duration(milliseconds: 260),
+    curve: Curves.easeOut,
+    child: child,
+    builder: (_, v, child) => Opacity(
+      opacity: v,
+      child: Transform.translate(offset: Offset(0, 10 * (1 - v)), child: child),
+    ),
+  );
+}
+
 class _Callout extends StatelessWidget {
   const _Callout(this.b);
   final CalloutBlock b;
@@ -175,7 +207,6 @@ class _Callout extends StatelessWidget {
     }
     final (color, title) = switch (b.style) {
       'misconception' => ('red', 'Common mistake'),
-      'deeper' => ('grey', 'Going deeper'),
       'depth' => ('amber', '“hi” at this depth'),
       _ => ('blue', null),
     };

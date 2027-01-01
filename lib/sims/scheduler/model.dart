@@ -118,7 +118,17 @@ class SetTimer extends SchedAction {
 }
 
 class SchedulerModel extends SimModel<SchedState, SchedAction> {
-  SchedulerModel({required this.specs, this.cores = 1, this.sliceMs = 4, this.timer = true});
+  SchedulerModel({
+    required this.specs,
+    this.cores = 1,
+    this.sliceMs = 4,
+    this.timer = true,
+    this.show = allParts,
+    this.controls = const {},
+  });
+
+  static const allParts = {'states', 'history', 'shares'};
+  static const allControls = {'nice', 'add', 'timer'};
 
   factory SchedulerModel.fromConfig(Node c) {
     final cores = c.integer('cores', or: 1);
@@ -151,7 +161,23 @@ class SchedulerModel extends SimModel<SchedState, SchedAction> {
       t.done();
     }
     if (specs.isEmpty || specs.length > maxTasks) c.fail('tasks', 'should hold 1 to $maxTasks tasks');
-    return SchedulerModel(specs: specs, cores: cores, sliceMs: slice, timer: c.flag('timer', or: true));
+    Set<String> some(String key, Set<String> all, Set<String> or) {
+      if (!c.has(key)) return or;
+      final out = c.strings(key).toSet();
+      for (final v in out) {
+        if (!all.contains(v)) c.fail(key, '"$v" is not one of: ${all.join(', ')}');
+      }
+      return out;
+    }
+
+    return SchedulerModel(
+      specs: specs,
+      cores: cores,
+      sliceMs: slice,
+      timer: c.flag('timer', or: true),
+      show: some('show', allParts, allParts),
+      controls: some('controls', allControls, const {}),
+    );
   }
 
   static const maxTasks = 6;
@@ -160,6 +186,9 @@ class SchedulerModel extends SimModel<SchedState, SchedAction> {
   final List<TaskSpec> specs;
   final int cores, sliceMs;
   final bool timer;
+
+  /// Which parts of the drawing and which controls a card needs.
+  final Set<String> show, controls;
 
   /// Linux's table, nice -20 to 19. Each step is worth about 25%.
   static const weights = [

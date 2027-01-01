@@ -1,1 +1,9 @@
-{ "packs": ["os"] }
+{
+  "packs": [
+    "os",
+    "net",
+    "arch",
+    "threads",
+    "cpp"
+  ]
+}

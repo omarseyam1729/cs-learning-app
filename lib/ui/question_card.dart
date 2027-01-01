@@ -64,32 +64,25 @@ class _QuestionCardState extends State<QuestionCard> {
     final p = Palette.of(context);
     final text = Theme.of(context).textTheme;
     final question = q;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(color: p.tone('blue').text, width: 1.5),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            question is RecallQuestion ? 'Recall' : 'Predict',
-            style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w700, color: p.tone('blue').text),
-          ),
-          const SizedBox(height: 6),
-          Md(q.prompt),
-          const SizedBox(height: 14),
-          ...switch (question) {
-            ChoiceQuestion() => _choice(question),
-            LineQuestion() => _lines(question),
-            NumberQuestion() => _numeric(question),
-            OrderQuestion() => _ordering(question),
-            RecallQuestion() => _recall(),
-          },
-          if (_done) _verdict(context),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          question is RecallQuestion ? 'Recall' : 'Your guess',
+          style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w700, color: p.tone('blue').text),
+        ),
+        const SizedBox(height: 6),
+        Md(q.prompt, style: text.titleLarge!.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 18),
+        ...switch (question) {
+          ChoiceQuestion() => _choice(question),
+          LineQuestion() => _lines(question),
+          NumberQuestion() => _numeric(question),
+          OrderQuestion() => _ordering(question),
+          RecallQuestion() => _recall(),
+        },
+        if (_done) _verdict(context),
+      ],
     );
   }
 
@@ -100,22 +93,24 @@ class _QuestionCardState extends State<QuestionCard> {
 
   List<Widget> _choice(ChoiceQuestion c) => [
     for (final (i, option) in c.options.indexed)
-      _Option(
-        letter: String.fromCharCode(65 + i),
-        text: option,
-        picked: _picked.contains(i),
-        correct: _done ? c.correct.contains(i) : null,
-        onTap: _done
-            ? null
-            : () {
-                if (c.multi) {
-                  setState(() => _picked.contains(i) ? _picked.remove(i) : _picked.add(i));
-                } else {
-                  _picked.add(i);
-                  _finish(c.correct.contains(i));
-                }
-              },
-      ),
+      // Afterwards only the right answers and yours stay, to make room.
+      if (!_done || c.correct.contains(i) || _picked.contains(i))
+        _Option(
+          letter: String.fromCharCode(65 + i),
+          text: option,
+          picked: _picked.contains(i),
+          correct: _done ? c.correct.contains(i) : null,
+          onTap: _done
+              ? null
+              : () {
+                  if (c.multi) {
+                    setState(() => _picked.contains(i) ? _picked.remove(i) : _picked.add(i));
+                  } else {
+                    _picked.add(i);
+                    _finish(c.correct.contains(i));
+                  }
+                },
+        ),
     if (c.multi && !_done)
       _check(_picked.isNotEmpty, () => _picked.length == c.correct.length && _picked.containsAll(c.correct)),
   ];
@@ -172,44 +167,57 @@ class _QuestionCardState extends State<QuestionCard> {
       final v = _order.removeAt(i);
       _order.insert(i + by, v);
     });
-    return [
-      for (final (i, item) in _order.indexed)
-        Container(
-          margin: const EdgeInsets.only(bottom: 6),
-          padding: const EdgeInsets.only(left: 12),
-          decoration: BoxDecoration(
-            color: !_done
-                ? p.card
-                : item == i
-                ? p.good.soft
-                : p.bad.soft,
-            borderRadius: BorderRadius.circular(8),
+    Widget row(int item, {required Color color, required List<Widget> trailing}) => Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(left: 12),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Md(o.items[item], style: Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: 16)),
+            ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Md(o.items[item], style: Theme.of(context).textTheme.bodyMedium),
-                ),
+          ...trailing,
+        ],
+      ),
+    );
+    // Afterwards only the right order is worth seeing. Green ones were in place.
+    if (_done) {
+      return [
+        for (var i = 0; i < o.items.length; i++)
+          row(
+            i,
+            color: _order[i] == i ? p.good.soft : p.card,
+            trailing: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Text('${i + 1}', style: Theme.of(context).textTheme.titleMedium),
               ),
-              if (!_done) ...[
-                IconButton(
-                  tooltip: 'Move up',
-                  onPressed: i == 0 ? null : () => move(i, -1),
-                  icon: const Icon(Icons.arrow_upward, size: 20),
-                ),
-                IconButton(
-                  tooltip: 'Move down',
-                  onPressed: i == _order.length - 1 ? null : () => move(i, 1),
-                  icon: const Icon(Icons.arrow_downward, size: 20),
-                ),
-              ] else
-                const SizedBox(width: 12),
             ],
           ),
+      ];
+    }
+    return [
+      for (final (i, item) in _order.indexed)
+        row(
+          item,
+          color: p.card,
+          trailing: [
+            IconButton(
+              tooltip: 'Move up',
+              onPressed: i == 0 ? null : () => move(i, -1),
+              icon: const Icon(Icons.arrow_upward, size: 20),
+            ),
+            IconButton(
+              tooltip: 'Move down',
+              onPressed: i == _order.length - 1 ? null : () => move(i, 1),
+              icon: const Icon(Icons.arrow_downward, size: 20),
+            ),
+          ],
         ),
-      if (!_done) _check(true, () => _sorted),
+      _check(true, () => _sorted),
     ];
   }
 
@@ -242,7 +250,7 @@ class _QuestionCardState extends State<QuestionCard> {
       NumberQuestion() when !_right! =>
         'Not quite: ${_plain(question.answer)}${question.unit == null ? '' : ' ${question.unit}'}',
       LineQuestion() when !_right! => 'Not that line',
-      OrderQuestion() when !_right! => 'Not quite. The right order:',
+      OrderQuestion() when !_right! => 'Not quite. This is the right order',
       _ => _right! ? 'Right' : 'Not quite',
     };
     return Padding(
@@ -254,10 +262,6 @@ class _QuestionCardState extends State<QuestionCard> {
             liveRegion: true,
             child: Text(headline, style: Theme.of(context).textTheme.titleMedium!.copyWith(color: tone.text)),
           ),
-          if (question is OrderQuestion && !_right!) ...[
-            const SizedBox(height: 6),
-            Md([for (final (i, s) in question.items.indexed) '${i + 1}. $s'].join('\n')),
-          ],
           const SizedBox(height: 8),
           Md(q.explain),
         ],

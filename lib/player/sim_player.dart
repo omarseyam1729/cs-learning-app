@@ -94,6 +94,8 @@ class SimPlayer<S, A> extends StatefulWidget {
     required this.height,
     required this.painter,
     required this.note,
+    this.hint = 'Press play, or go one step at a time.',
+    this.choices,
     this.controls,
   });
 
@@ -102,7 +104,13 @@ class SimPlayer<S, A> extends StatefulWidget {
   final SimPainterBuilder<S> painter;
   final String Function(S state) note;
 
-  /// Extra controls under the transport row.
+  /// Shown until something has happened.
+  final String hint;
+
+  /// What the learner can do next, above the transport row.
+  final WidgetBuilder? choices;
+
+  /// Extra controls under it.
   final WidgetBuilder? controls;
 
   @override
@@ -164,11 +172,21 @@ class _SimPlayerState<S, A> extends State<SimPlayer<S, A>> with SingleTickerProv
     }
   }
 
+  /// What happened last, and whether that was in this very step. Many steps
+  /// have nothing to report.
+  (String, bool) _note() {
+    for (var i = c.timeline.index; i >= 0; i--) {
+      final note = widget.note(c.timeline[i]);
+      if (note.isNotEmpty) return (note, i == c.timeline.index);
+    }
+    return ('', false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final tl = c.timeline;
-    final note = widget.note(c.state);
+    final (note, fresh) = _note();
     final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -188,25 +206,32 @@ class _SimPlayerState<S, A> extends State<SimPlayer<S, A>> with SingleTickerProv
           padding: const EdgeInsets.symmetric(vertical: 6),
           alignment: Alignment.centerLeft,
           child: Text(
-            note.isEmpty ? 'Press play, or go one step at a time.' : note,
-            style: text.bodyMedium!.copyWith(height: 1.35, color: note.isEmpty ? p.muted : p.ink),
+            note.isEmpty && !c.playing ? widget.hint : note,
+            style: text.bodyMedium!.copyWith(height: 1.35, color: fresh ? p.ink : p.muted),
           ),
         ),
-        SliderTheme(
-          data: SliderThemeData(
-            trackHeight: 3,
-            activeTrackColor: p.tone('blue').text,
-            inactiveTrackColor: p.line,
-            thumbColor: p.tone('blue').text,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
-          ),
-          child: Slider(
-            value: tl.index.toDouble(),
-            max: (tl.length - 1).clamp(1, Timeline.maxLength).toDouble(),
-            onChanged: tl.length < 2 ? null : (v) => c.seek(v.round()),
-            semanticFormatterCallback: (v) => 'step ${v.round()} of ${tl.length - 1}',
-          ),
+        if (widget.choices != null) widget.choices!(context),
+        // Nothing to go back to yet, so no slider, but its place is kept.
+        SizedBox(
+          height: 48,
+          child: tl.length < 2
+              ? null
+              : SliderTheme(
+                  data: SliderThemeData(
+                    trackHeight: 3,
+                    activeTrackColor: p.tone('blue').text,
+                    inactiveTrackColor: p.line,
+                    thumbColor: p.tone('blue').text,
+                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+                  ),
+                  child: Slider(
+                    value: tl.index.toDouble(),
+                    max: (tl.length - 1).toDouble(),
+                    onChanged: (v) => c.seek(v.round()),
+                    semanticFormatterCallback: (v) => 'step ${v.round()} of ${tl.length - 1}',
+                  ),
+                ),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -4,6 +4,8 @@ Changes made on purpose while turning the two PDFs into lessons.
 
 ## All the Way Down (operating systems)
 
+Levels 0 to 6 of the guide became 14 short lessons. The text is shortened throughout; details moved behind "Go deeper" or were left out.
+
 | Where | In the guide | In the app |
 |---|---|---|
 | Level 4, figure | "Swap the Layer" for the network part | Points to the networking pack. The guide refers to a title that doesn't exist. |

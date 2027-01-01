@@ -1,0 +1,115 @@
+{
+  "id": "os.birth",
+  "title": "How a process is born",
+  "minutes": 3,
+  "needs": [
+    "os.process"
+  ],
+  "cards": [
+    {
+      "title": "Two moves, not one",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Unix starts a new program in two steps."
+        },
+        {
+          "type": "layers",
+          "wait": true,
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "1. fork",
+              "note": "Copy the current process",
+              "color": "blue"
+            },
+            {
+              "label": "2. exec",
+              "note": "Become a different program",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "fork: now there are two",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Both copies return from the same call. Only the answer differs."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "The parent gets",
+              "note": "the child’s PID",
+              "color": "green"
+            },
+            {
+              "label": "The child gets",
+              "note": "0",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "exec: same process, new program",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "**exec** throws away the process’s memory and loads another program into it."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The PID stays the same. The contents are new."
+        }
+      ]
+    },
+    {
+      "title": "Why the gap is useful",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Between fork and exec, the child still runs the parent’s code."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So it can rearrange itself first: change folder, give up rights, or point its output at a file."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Windows does it all in one call, `CreateProcess`, with a long list of options to cover the same ground."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.redirect-order"
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.fork-address"
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**fork** copies the current process. **exec** replaces its memory with another program.",
+    "In the gap between the two, the child can rearrange itself. That is how `ls > out.txt` works.",
+    "After a fork, the same address can hold different values in parent and child."
+  ]
+}

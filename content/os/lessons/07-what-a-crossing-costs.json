@@ -1,0 +1,180 @@
+{
+  "id": "os.crossing",
+  "title": "What a crossing costs",
+  "minutes": 4,
+  "needs": [
+    "os.syscalls"
+  ],
+  "cards": [
+    {
+      "title": "It only looks like a function",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Function call",
+              "value": 1.5,
+              "display": "1.5 ns",
+              "color": "green"
+            },
+            {
+              "label": "Simplest system call",
+              "value": 250,
+              "display": "250 ns",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A system call costs over a hundred times more."
+        }
+      ]
+    },
+    {
+      "title": "The bigger picture",
+      "blocks": [
+        {
+          "type": "bars",
+          "log": true,
+          "rows": [
+            {
+              "label": "Function call",
+              "value": 1.5,
+              "display": "1.5 ns",
+              "color": "green"
+            },
+            {
+              "label": "System call",
+              "value": 250,
+              "display": "250 ns",
+              "color": "blue"
+            },
+            {
+              "label": "Switch to another program",
+              "value": 3000,
+              "display": "3 µs",
+              "color": "blue"
+            },
+            {
+              "label": "Start a thread",
+              "value": 15000,
+              "display": "15 µs",
+              "color": "blue"
+            },
+            {
+              "label": "Write to the drive for real",
+              "value": 194000,
+              "display": "194 µs",
+              "color": "red"
+            },
+            {
+              "label": "Start a new program",
+              "value": 920000,
+              "display": "920 µs",
+              "color": "blue"
+            }
+          ],
+          "caption": "Each step to the right multiplies the time."
+        }
+      ]
+    },
+    {
+      "title": "So good programs batch",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Python writes 200,000 single bytes to a file, two ways:"
+        },
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "`os.write` each byte",
+              "value": 125,
+              "display": "125 ms",
+              "color": "red"
+            },
+            {
+              "label": "`f.write` each byte",
+              "value": 18,
+              "display": "18 ms",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The second one collects bytes in a **buffer** first."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.buffered-trips"
+        }
+      ]
+    },
+    {
+      "title": "Where the output went",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Sometimes a program crashes and its last output is missing."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It was still in the buffer, on your side of the gate."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.clock"
+        }
+      ]
+    },
+    {
+      "title": "Hundreds for one",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "With **io_uring**, program and kernel share two queues in memory. One crossing can cover hundreds of requests."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "The catch has been safety. Google reported in 2023 that 60% of the kernel exploits sent to its bounty programme used io_uring, and switched it off for Android apps, ChromeOS and its own servers."
+        }
+      ]
+    },
+    {
+      "title": "A promise",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "On Linux, a system call’s number and meaning never change. A program built twenty years ago should still run."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Windows and macOS make the promise one step higher, at their system libraries. They reserve the right to change the numbers underneath."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The simplest system call costs more than a hundred function calls.",
+    "Good programs **batch**: they fill a buffer, then cross once.",
+    "Reading the clock doesn’t cross at all. The kernel shares the time in a page of memory."
+  ]
+}

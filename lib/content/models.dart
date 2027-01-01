@@ -8,6 +8,7 @@ import 'node.dart';
 const supportedFormat = 1;
 
 const packColors = {'green', 'blue', 'red', 'grey', 'amber', 'purple'};
+const packIcons = {'layers', 'network', 'chip', 'threads', 'code', 'book'};
 
 class Pack {
   Pack({
@@ -16,23 +17,28 @@ class Pack {
     required this.subtitle,
     required this.version,
     required this.color,
+    required this.icon,
     required this.groups,
     required this.questions,
     required this.glossary,
   });
 
-  final String id, title, subtitle, color;
+  final String id, title, subtitle, color, icon;
   final int version;
   final List<LessonGroup> groups;
   final Map<String, Question> questions;
   final List<Term> glossary;
 
-  late final List<Lesson> lessons = [for (final g in groups) ...g.lessons];
+  /// Everything in the table of contents, written or not.
+  late final List<Lesson> contents = [for (final g in groups) ...g.lessons];
+
+  /// Only what can be opened.
+  late final List<Lesson> lessons = contents.where((l) => l.ready).toList();
 }
 
 class LessonGroup {
-  LessonGroup(this.title, this.color, this.lessons);
-  final String title, color;
+  LessonGroup(this.title, this.lessons);
+  final String title;
   final List<Lesson> lessons;
 }
 
@@ -40,20 +46,66 @@ class Lesson {
   Lesson({
     required this.id,
     required this.title,
-    required this.tag,
-    required this.summary,
-    required this.minutes,
-    required this.needs,
-    required this.blocks,
+    this.minutes = 0,
+    this.needs = const [],
+    this.cards = const [],
+    this.remember = const [],
+    this.covers = const [],
   });
 
-  final String id, title, summary;
-
-  /// Two or three words for the right-hand side of a layer row.
-  final String tag;
+  final String id, title;
   final int minutes;
   final List<String> needs;
+  final List<LessonCard> cards;
+
+  /// The few sentences worth keeping, shown at the end.
+  final List<String> remember;
+
+  /// What a lesson that isn't written yet will be about.
+  final List<String> covers;
+
+  bool get ready => cards.isNotEmpty;
+}
+
+/// One screen: one idea. Blocks can wait for a tap on Next, and so can rows.
+class LessonCard {
+  LessonCard(this.title, this.blocks, this.more);
+
+  /// Beyond this many words a card is too much for one screen.
+  static const maxWords = 60;
+
+  final String? title;
   final List<Block> blocks;
+
+  /// Detail for those who want it, behind a button.
+  final List<Block> more;
+
+  /// How many taps on Next it takes before everything is showing.
+  late final int steps = blocks.fold(0, (n, b) => n + (b.wait ? 1 : 0) + (b.oneByOne ? b.rowCount - 1 : 0));
+
+  /// How many rows of each block show after [step] taps. 0 hides the block.
+  List<int> visibleRows(int step) {
+    final out = <int>[];
+    var left = step;
+    for (final b in blocks) {
+      if (b.wait && left-- <= 0) {
+        out.addAll(List.filled(blocks.length - out.length, 0));
+        return out;
+      }
+      if (!b.oneByOne) {
+        out.add(b.rowCount);
+        continue;
+      }
+      final rows = left.clamp(0, b.rowCount - 1);
+      left -= rows;
+      out.add(rows + 1);
+      if (rows + 1 < b.rowCount) {
+        out.addAll(List.filled(blocks.length - out.length, 0));
+        return out;
+      }
+    }
+    return out;
+  }
 }
 
 class Term {
@@ -63,7 +115,14 @@ class Term {
 
 // Blocks ---------------------------------------------------------------------
 
-sealed class Block {}
+sealed class Block {
+  /// Appears on the next tap on Next, not with the card.
+  bool wait = false;
+
+  /// Rows appear one tap at a time.
+  bool oneByOne = false;
+  int get rowCount => 1;
+}
 
 class TextBlock extends Block {
   TextBlock(this.md);
@@ -73,7 +132,7 @@ class TextBlock extends Block {
 /// A tinted box. [style] is one of [styles].
 class CalloutBlock extends Block {
   CalloutBlock(this.style, this.title, this.md);
-  static const styles = {'note', 'key', 'misconception', 'deeper', 'depth'};
+  static const styles = {'note', 'key', 'misconception', 'depth'};
   final String style;
   final String? title;
   final String md;
@@ -96,6 +155,8 @@ class TableBlock extends Block {
   final List<String> head;
   final List<List<String>> rows;
   final String? caption;
+  @override
+  int get rowCount => rows.length;
 }
 
 class CompareSide {
@@ -122,6 +183,8 @@ class LayersBlock extends Block {
   LayersBlock(this.rows, this.caption);
   final List<LayerRow> rows;
   final String? caption;
+  @override
+  int get rowCount => rows.length;
 }
 
 class BarRow {
@@ -135,6 +198,8 @@ class BarsBlock extends Block {
   final List<BarRow> rows;
   final bool log;
   final String? caption;
+  @override
+  int get rowCount => rows.length;
 }
 
 class QuestionBlock extends Block {
@@ -143,9 +208,8 @@ class QuestionBlock extends Block {
 }
 
 class SimBlock extends Block {
-  SimBlock(this.sim, this.title, this.goal, this.caption, this.config);
+  SimBlock(this.sim, this.config);
   final String sim;
-  final String? title, goal, caption;
   final Map<String, Object?> config;
 }
 

@@ -28,8 +28,8 @@ Future<void> main(List<String> args) async {
     final p = result.pack;
     stdout.writeln(
       result.ok
-          ? 'OK      ${dir.path}: ${p!.lessons.length} lessons, ${p.questions.length} questions, '
-                '${p.lessons.fold(0, (s, l) => s + l.minutes)} min'
+          ? 'OK      ${dir.path}: ${p!.lessons.length} lessons with ${p.lessons.fold(0, (s, l) => s + l.cards.length)} cards, '
+                '${p.questions.length} questions, ${p.contents.length - p.lessons.length} lessons planned'
           : 'FAILED  ${dir.path}: ${result.issues.errors.length} errors',
     );
     failed |= !result.ok;

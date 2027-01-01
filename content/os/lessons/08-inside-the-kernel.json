@@ -1,0 +1,236 @@
+{
+  "id": "os.kernel",
+  "title": "Inside the kernel",
+  "minutes": 4,
+  "needs": [
+    "os.crossing"
+  ],
+  "cards": [
+    {
+      "title": "No main loop",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The kernel is one large program that never runs “by itself”."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It is a collection of answers, waiting for questions."
+        }
+      ]
+    },
+    {
+      "title": "What is in there",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "System call table",
+              "note": "about 400 doors",
+              "color": "blue"
+            },
+            {
+              "label": "Processes",
+              "note": "the scheduler",
+              "color": "blue"
+            },
+            {
+              "label": "Memory",
+              "note": "page tables",
+              "color": "blue"
+            },
+            {
+              "label": "Files",
+              "note": "VFS, ext4",
+              "color": "blue"
+            },
+            {
+              "label": "Network",
+              "note": "TCP, IP",
+              "color": "blue"
+            },
+            {
+              "label": "Device drivers",
+              "note": "most of the code",
+              "color": "blue"
+            },
+            {
+              "label": "Chip-specific code",
+              "note": "x86 or ARM",
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Whose time does it use?",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "System call or fault",
+              "note": "The program that caused it. It may wait",
+              "color": "blue"
+            },
+            {
+              "label": "Interrupt",
+              "note": "Whoever was running. It must be quick",
+              "color": "blue"
+            },
+            {
+              "label": "Kernel thread",
+              "note": "Its own: housekeeping",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "“The kernel is using 30% CPU”",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "That usually means your programs are asking it for a lot."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.slow-read"
+        }
+      ]
+    },
+    {
+      "title": "No walls inside",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Inside the kernel, everything can see everything. That makes it fast."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It also means that a bug anywhere is a bug everywhere."
+        }
+      ]
+    },
+    {
+      "title": "19 July 2024",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A security product ran a driver inside the Windows kernel. It read a bad file."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "About **8.5 million machines** went down. In an ordinary program, it would have been one crashed window."
+        }
+      ]
+    },
+    {
+      "title": "Two ways to build one",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Monolithic",
+            "md": "Everything inside. Fast and trusting. **Linux** is one."
+          },
+          "right": {
+            "title": "Microkernel",
+            "md": "Almost nothing inside. Drivers are ordinary processes, so a crash stays small. **QNX** is one."
+          }
+        }
+      ],
+      "more": [
+        {
+          "type": "table",
+          "head": [
+            "Design",
+            "Examples"
+          ],
+          "rows": [
+            [
+              "Monolithic",
+              "Linux, the BSDs"
+            ],
+            [
+              "Microkernel",
+              "QNX (many cars), seL4 (mathematically proven), Zircon (Fuchsia)"
+            ],
+            [
+              "Hybrid",
+              "Windows NT, XNU (Mac, iPhone)"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A hybrid has microkernel ancestry, with most services moved back inside for speed."
+        }
+      ]
+    },
+    {
+      "title": "Changing it while it runs",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Module",
+              "note": "A piece of kernel loaded live, with full power",
+              "color": "amber"
+            },
+            {
+              "label": "eBPF",
+              "note": "A small program, checked before it may run",
+              "color": "amber"
+            }
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "The kernel proves that an eBPF program ends and never touches memory it shouldn’t. Modern tracing, firewalls and security tools on Linux are built on this."
+        },
+        {
+          "type": "text",
+          "md": "Nearly all of Linux is C, where one bad pointer is a security hole. **Rust** rules out most such bugs, and became a permanent part of the kernel in Linux 7.0, released in April 2026."
+        }
+      ]
+    },
+    {
+      "title": "“hi” inside",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "depth",
+          "md": [
+            "```",
+            "sys_write -> vfs_write",
+            "  -> what is descriptor 1?",
+            "  -> a terminal: tty_write",
+            "```",
+            "Had 1 been a file, the kernel would have called ext4’s version of “write”."
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The kernel has no main loop. It is a collection of answers, waiting for questions.",
+    "It runs on somebody else’s time: a process, an interrupt or a kernel thread.",
+    "Inside there are no walls. That is fast, but a bug anywhere is a bug everywhere."
+  ]
+}

@@ -98,15 +98,8 @@ ThemeData appTheme(Brightness b) {
     extensions: [p],
     appBarTheme: AppBarTheme(backgroundColor: p.page, foregroundColor: p.ink, elevation: 0, scrolledUnderElevation: 0),
     textTheme: TextTheme(
-      displaySmall: TextStyle(
-        fontSize: 38,
-        height: 1.08,
-        fontWeight: FontWeight.w700,
-        color: p.ink,
-        letterSpacing: -.5,
-      ),
       headlineMedium: TextStyle(
-        fontSize: 29,
+        fontSize: 27,
         height: 1.12,
         fontWeight: FontWeight.w700,
         color: p.ink,
@@ -114,7 +107,7 @@ ThemeData appTheme(Brightness b) {
       ),
       titleLarge: TextStyle(fontSize: 21, height: 1.25, fontWeight: FontWeight.w700, color: p.ink),
       titleMedium: TextStyle(fontSize: 17, height: 1.3, fontWeight: FontWeight.w600, color: p.ink),
-      bodyLarge: TextStyle(fontSize: 17, height: 1.5, color: p.ink),
+      bodyLarge: TextStyle(fontSize: 19, height: 1.5, color: p.ink),
       bodyMedium: TextStyle(fontSize: 15, height: 1.45, color: p.ink),
       bodySmall: TextStyle(fontSize: 13.5, height: 1.4, color: p.muted),
       labelLarge: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),

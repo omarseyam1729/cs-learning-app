@@ -1,0 +1,230 @@
+{
+  "id": "os.what-counts",
+  "title": "What counts as the OS?",
+  "minutes": 3,
+  "needs": [
+    "os.one-idea"
+  ],
+  "cards": [
+    {
+      "title": "Mostly ordinary programs",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Apps",
+              "note": "browser, editor",
+              "color": "green"
+            },
+            {
+              "label": "Desktop and shell",
+              "note": "windows, terminal",
+              "color": "green"
+            },
+            {
+              "label": "System services",
+              "note": "login, Wi-Fi, sound",
+              "color": "green"
+            },
+            {
+              "label": "Libraries",
+              "note": "libc and others",
+              "color": "green"
+            },
+            {
+              "label": "Kernel",
+              "note": "processes, memory, files",
+              "color": "blue"
+            },
+            {
+              "label": "Hardware",
+              "note": "CPU, RAM, drive",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Everything in green runs with no special powers."
+        }
+      ]
+    },
+    {
+      "title": "What may crash",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The taskbar can crash and restart. So can the terminal."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If the kernel crashes, the whole machine stops."
+        }
+      ]
+    },
+    {
+      "title": "“Linux” is only a kernel",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Ubuntu is that kernel plus a few thousand ordinary programs."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Android is the same kernel with almost completely different programs on top. That is why it feels nothing like Ubuntu."
+        }
+      ]
+    },
+    {
+      "title": "Three kernels to know",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "System",
+            "Kernel"
+          ],
+          "rows": [
+            [
+              "Windows",
+              "NT"
+            ],
+            [
+              "macOS, iOS",
+              "XNU"
+            ],
+            [
+              "Android, Ubuntu, ChromeOS",
+              "Linux"
+            ]
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "table",
+          "head": [
+            "System",
+            "Usually runs on"
+          ],
+          "rows": [
+            [
+              "Windows",
+              "x86, some ARM"
+            ],
+            [
+              "macOS, iOS",
+              "ARM (Macs were x86 until 2020)"
+            ],
+            [
+              "Android",
+              "ARM"
+            ],
+            [
+              "Ubuntu, Debian, most servers",
+              "x86 and ARM"
+            ],
+            [
+              "ChromeOS",
+              "x86 and ARM"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Why Linux apps won’t run on Windows",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The processor is the same, and the machine code is fine."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "But the app asks for things in a way the Windows kernel doesn’t understand."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "**WSL 2** runs Linux apps on Windows by running an actual Linux kernel, in a light virtual machine beside the Windows one."
+        }
+      ]
+    },
+    {
+      "title": "Three helpers",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "The shell",
+              "note": "Reads a line, starts a program, waits for it",
+              "color": "green"
+            },
+            {
+              "label": "PID 1",
+              "note": "The first program. It starts all the others",
+              "color": "green"
+            },
+            {
+              "label": "libc",
+              "note": "The C library. It asks the kernel on a program’s behalf",
+              "color": "green"
+            }
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "**The shell** is bash, zsh or PowerShell. It has no special rights.",
+            "",
+            "**PID 1** is systemd on most Linux systems and launchd on a Mac. If it ever exits, Linux panics, because nobody is left to run the place.",
+            "",
+            "**libc** sits under Python, Node, Java and most others. When Python prints, some C code underneath does the asking."
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.hi-syscalls"
+        }
+      ]
+    },
+    {
+      "title": "Only two of them matter",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "depth",
+          "md": [
+            "```",
+            "write(1, \"hi\", 2)",
+            "write(1, \"\\n\", 1)",
+            "```",
+            "Out of 593 requests, these two print the text and the new line."
+          ]
+        },
+        {
+          "type": "text",
+          "md": "They write to something called **1**. That comes next."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Most of an operating system is ordinary programs. Only the **kernel** has special powers.",
+    "Linux is just a kernel. Ubuntu and Android put very different programs on top of it.",
+    "Even a tiny Python script asks the kernel for hundreds of things."
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "id": "os.mutex",
+  "title": "Locks",
+  "minutes": 4,
+  "needs": [
+    "os.locks"
+  ],
+  "cards": [
+    {
+      "title": "Fix one: a single step",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "CPUs have **atomic** instructions. They load, add and store as one step that can’t be split."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "They suit one number at a time."
+        }
+      ]
+    },
+    {
+      "title": "Fix two: a lock",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "For anything bigger, use a **mutex**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "One thread holds it and has the data to itself. The others wait."
+        }
+      ]
+    },
+    {
+      "title": "Try to get past it",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Let A take the lock. Then try to get B in before A is done."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "shared": {
+              "counter": 7
+            },
+            "locks": [
+              "m"
+            ],
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "lock m",
+                  "# counter++",
+                  "load r1, counter",
+                  "add r1, 1",
+                  "store counter, r1",
+                  "unlock m"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "lock m",
+                  "# counter++",
+                  "load r1, counter",
+                  "add r1, 1",
+                  "store counter, r1",
+                  "unlock m"
+                ]
+              }
+            ],
+            "expect": "counter == 9"
+          }
+        }
+      ]
+    },
+    {
+      "title": "How waiting works",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A lock is just a number in memory. Taking a free one is a single atomic instruction, with no kernel involved."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Only if it is taken does the thread ask the kernel to put it to sleep, with `futex`."
+        }
+      ]
+    },
+    {
+      "title": "Cheap until fought over",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Atomic, alone",
+              "value": 6,
+              "display": "6 ns",
+              "color": "green"
+            },
+            {
+              "label": "Mutex, alone",
+              "value": 19,
+              "display": "19 ns",
+              "color": "green"
+            },
+            {
+              "label": "Atomic, two threads",
+              "value": 27,
+              "display": "27 ns",
+              "color": "red"
+            },
+            {
+              "label": "Mutex, two threads",
+              "value": 145,
+              "display": "145 ns",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A second thread made the work **slower**. More threads help only when they leave each other alone."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.missing-lock"
+        }
+      ]
+    },
+    {
+      "title": "Other kinds of lock",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Spinlock",
+              "note": "For very short waits. Loops until free",
+              "color": "amber"
+            },
+            {
+              "label": "Read-write lock",
+              "note": "Many readers, few writers",
+              "color": "amber"
+            },
+            {
+              "label": "Semaphore",
+              "note": "Up to N at a time",
+              "color": "amber"
+            },
+            {
+              "label": "Condition variable",
+              "note": "Sleep until something becomes true",
+              "color": "amber"
+            }
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "**RCU** is for when reads vastly outnumber writes. Readers take no lock at all. A writer makes a new copy, switches the pointer, and frees the old copy once every reader has moved on."
+        },
+        {
+          "type": "text",
+          "md": "The Linux kernel leans on it heavily. Millions of lookups a second can go through the same table without anyone waiting."
+        }
+      ]
+    },
+    {
+      "title": "“hi” behind a lock",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "depth",
+          "md": [
+            "```",
+            "mutex_lock(terminal)",
+            "  copy \"hi\\n\"",
+            "mutex_unlock(terminal)",
+            "```",
+            "Two programs can print to one terminal. The lock keeps one write from landing in the middle of another."
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "An **atomic** instruction does load, add and store as one step. It suits one number at a time.",
+    "A **mutex** lets one thread in at a time. Put the check and the change inside it.",
+    "Locks are cheap until threads fight over them."
+  ]
+}

@@ -22,13 +22,19 @@ Map<String, Object?> packWith(List<Object?> blocks, {List<Object?> questions = c
     'groups': [
       {
         'title': 'G',
-        'color': 'blue',
         'lessons': ['l.json'],
       },
     ],
   },
   'q.json': {'questions': questions},
-  'l.json': {'id': 'p.l', 'title': 'L', 'summary': 'S', 'minutes': 1, 'blocks': blocks},
+  'l.json': {
+    'id': 'p.l',
+    'title': 'L',
+    'minutes': 1,
+    'cards': [
+      {'title': 'C', 'blocks': blocks},
+    ],
+  },
 };
 
 Future<void> expectError(Map<String, Object?> files, String text) async {
@@ -46,7 +52,7 @@ void main() {
       }, simChecks).parse();
       expect(r.issues.errors, isEmpty);
       expect(r.issues.warnings, isEmpty);
-      expect(r.pack!.lessons, isNotEmpty);
+      expect(r.pack!.contents, isNotEmpty);
     });
 
     test('every file of ${dir.path} is listed in pubspec.yaml and used', () {
@@ -65,13 +71,13 @@ void main() {
       packWith([
         {'type': 'text'},
       ]),
-      'l.json > blocks[1] > md: is missing',
+      'l.json > cards[1] > blocks[1] > md: is missing',
     );
     await expectError(
       packWith([
         {'type': 'text', 'md': 5},
       ]),
-      'l.json > blocks[1] > md: should be text',
+      'l.json > cards[1] > blocks[1] > md: should be text',
     );
     await expectError(packWith(['hello']), 'blocks[1]: expected an object');
     await expectError(
@@ -148,11 +154,79 @@ void main() {
       ]),
     );
     expect(r.ok, isTrue);
-    final blocks = r.pack!.lessons.single.blocks;
+    final blocks = r.pack!.lessons.single.cards.single.blocks;
     expect(blocks[0], isA<UnknownBlock>());
     expect(blocks[1], isA<UnknownBlock>());
     expect(blocks[2], isA<TextBlock>());
     expect(r.issues.warnings.join('\n'), contains('colour: unknown field'));
+  });
+
+  test('a lesson that is not written yet is in the contents only', () async {
+    final files = packWith([]);
+    final group = ((files['pack.json']! as Map)['groups'] as List).single as Map;
+    group['lessons'] = [
+      'l.json',
+      {
+        'id': 'p.later',
+        'title': 'Later',
+        'covers': ['one', 'two'],
+      },
+    ];
+    final r = await parse(files);
+    expect(r.ok, isTrue);
+    expect(r.pack!.contents.map((l) => l.id), ['p.l', 'p.later']);
+    expect(r.pack!.lessons.map((l) => l.id), ['p.l']);
+    expect(r.pack!.contents.last.covers, ['one', 'two']);
+
+    group['lessons'] = [
+      {'id': 'p.later', 'title': 'Later'},
+    ];
+    await expectError(files, 'pack.json > groups[1] > lessons[1] > covers: is missing');
+  });
+
+  test('a wordy card gets a warning', () async {
+    final r = await parse(
+      packWith([
+        {'type': 'text', 'md': List.filled(LessonCard.maxWords + 1, 'word').join(' ')},
+      ]),
+    );
+    expect(r.ok, isTrue);
+    expect(r.issues.warnings.single.toString(), contains('a lot for one card'));
+  });
+
+  test('what shows after each tap', () {
+    TextBlock text({bool wait = false}) => TextBlock('x')..wait = wait;
+    LayersBlock rows({bool wait = false}) =>
+        LayersBlock([
+            for (final l in ['a', 'b', 'c']) LayerRow(l, null, 'blue'),
+          ], null)
+          ..wait = wait
+          ..oneByOne = true;
+    List<List<int>> all(List<Block> blocks) {
+      final c = LessonCard(null, blocks, const []);
+      return [for (var s = 0; s <= c.steps; s++) c.visibleRows(s)];
+    }
+
+    expect(all([text(), text()]), [
+      [1, 1],
+    ]);
+    expect(all([text(), text(wait: true), text(wait: true)]), [
+      [1, 0, 0],
+      [1, 1, 0],
+      [1, 1, 1],
+    ]);
+    expect(all([rows(), text()]), [
+      [1, 0],
+      [2, 0],
+      [3, 1],
+    ]);
+    expect(all([text(), rows(wait: true), text(wait: true)]), [
+      [1, 0, 0],
+      [1, 1, 0],
+      [1, 2, 0],
+      [1, 3, 0],
+      [1, 3, 1],
+    ]);
   });
 
   test('the micro sign becomes the mu that the font can draw', () async {
@@ -161,7 +235,7 @@ void main() {
         {'type': 'text', 'md': '3 \u00B5s'},
       ]),
     );
-    expect((r.pack!.lessons.single.blocks.single as TextBlock).md, '3 \u03BCs');
+    expect((r.pack!.lessons.single.cards.single.blocks.single as TextBlock).md, '3 \u03BCs');
   });
 
   test('one broken block does not take the lesson with it', () async {
@@ -171,6 +245,6 @@ void main() {
         {'type': 'text', 'md': 'still here'},
       ]),
     );
-    expect(r.pack!.lessons.single.blocks.length, 2);
+    expect(r.pack!.lessons.single.cards.single.blocks.length, 2);
   });
 }

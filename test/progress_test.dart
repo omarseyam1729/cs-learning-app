@@ -18,11 +18,14 @@ void main() {
       ..open('os.scheduler')
       ..markRead('os.scheduler')
       ..answered('q1', right: true)
-      ..answered('q2', right: false);
+      ..answered('q2', right: false)
+      ..open('os.locks', card: 3);
     await a.saved;
     final b = Progress(file);
     await b.load();
-    expect(b.lastLesson, 'os.scheduler');
+    expect(b.lastLesson, 'os.locks');
+    expect(b.place('os.locks'), 3);
+    expect(b.place('os.scheduler'), 0, reason: 'finished, so it starts over');
     expect(b.isRead('os.scheduler'), isTrue);
     expect(b.recall('q1')!.right, 1);
     expect(b.recall('q2')!.wrong, 1);

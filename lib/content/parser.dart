@@ -57,15 +57,18 @@ class PackParser {
 
     final groups = <LessonGroup>[];
     for (final g in issues.guard(() => root.children('groups')) ?? <Node>[]) {
-      final head = issues.guard(() => (g.str('title'), g.oneOf('color', packColors), g.strings('lessons')));
+      final head = issues.guard(() => (g.str('title'), g.list('lessons')));
       if (head == null) continue;
       g.done();
       final lessons = <Lesson>[];
-      for (final file in head.$3) {
-        final lesson = await _lessonFile(file);
+      for (final (i, entry) in head.$2.indexed) {
+        // A file name, or a few words about a lesson that isn't written yet.
+        final lesson = entry is String
+            ? await _lessonFile(entry)
+            : issues.guard(() => _planned(Node(entry, '${g.at('lessons')}[${i + 1}]', issues)));
         if (lesson != null) lessons.add(lesson);
       }
-      groups.add(LessonGroup(head.$1, head.$2, lessons));
+      groups.add(LessonGroup(head.$1, lessons));
     }
 
     final pack = issues.guard(
@@ -75,6 +78,7 @@ class PackParser {
         subtitle: root.strOr('subtitle') ?? '',
         version: root.integer('version'),
         color: root.oneOf('color', packColors, or: 'blue'),
+        icon: root.oneOf('icon', packIcons, or: 'book'),
         groups: groups,
         questions: _questions,
         glossary: glossary,
@@ -87,7 +91,7 @@ class PackParser {
 
   void _crossCheck(Pack pack) {
     final ids = <String>{};
-    for (final l in pack.lessons) {
+    for (final l in pack.contents) {
       if (!ids.add(l.id)) {
         issues.errors.add(ContentError(l.id, 'two lessons share this id'));
       }
@@ -199,27 +203,57 @@ class PackParser {
 
   // Lessons ------------------------------------------------------------------
 
+  Lesson _planned(Node n) {
+    final lesson = Lesson(id: n.str('id'), title: n.str('title'), covers: n.strings('covers'));
+    n.done();
+    return lesson;
+  }
+
   Future<Lesson?> _lessonFile(String file) async {
     final n = await _load(file);
     if (n == null) return null;
-    final blocks = <Block>[];
-    for (final b in issues.guard(() => n.children('blocks')) ?? <Node>[]) {
-      final block = issues.guard(() => _block(b));
-      blocks.add(block ?? UnknownBlock('broken'));
-    }
-    final lesson = issues.guard(
-      () => Lesson(
+    final cards = [for (final c in issues.guard(() => n.children('cards')) ?? <Node>[]) _card(c)];
+    final lesson = issues.guard(() {
+      if (cards.isEmpty && n.has('cards')) n.fail('cards', 'needs at least one card');
+      return Lesson(
         id: n.str('id'),
         title: n.str('title'),
-        tag: n.strOr('tag') ?? '',
-        summary: n.text('summary'),
         minutes: n.integer('minutes'),
         needs: n.stringsOr('needs'),
-        blocks: blocks,
-      ),
-    );
+        remember: n.stringsOr('remember'),
+        cards: cards,
+      );
+    });
     n.done();
     return lesson;
+  }
+
+  LessonCard _card(Node n) {
+    List<Block> blocks(List<Node> nodes) => [
+      for (final b in nodes) issues.guard(() => _block(b)) ?? UnknownBlock('broken'),
+    ];
+    final card = LessonCard(
+      issues.guard<String?>(() => n.strOr('title')),
+      blocks(issues.guard(() => n.children('blocks')) ?? []),
+      blocks(issues.guard(() => n.childrenOr('more')) ?? []),
+    );
+    n.done();
+    var words = 0;
+    for (final b in card.blocks) {
+      final text = switch (b) {
+        TextBlock() => b.md,
+        CalloutBlock() => b.md,
+        CompareBlock() => '${b.left.md} ${b.right.md}',
+        _ => '',
+      };
+      words += text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+    }
+    if (words > LessonCard.maxWords) {
+      issues.warnings.add(
+        ContentError(n.path, 'has $words words, which is a lot for one card. Aim for ${LessonCard.maxWords} or fewer'),
+      );
+    }
+    return card;
   }
 
   Block _block(Node n) {
@@ -285,18 +319,14 @@ class PackParser {
         } else {
           check(config);
           config.done();
-          block = SimBlock(
-            sim,
-            n.strOr('title'),
-            n.strOr('goal'),
-            n.strOr('caption'),
-            n.raw('config') as Map<String, Object?>,
-          );
+          block = SimBlock(sim, n.raw('config') as Map<String, Object?>);
         }
       default:
         issues.warnings.add(ContentError(n.at('type'), 'this app has no block called "$type"'));
         return UnknownBlock(type);
     }
+    block.wait = n.flag('wait');
+    if (block is TableBlock || block is LayersBlock || block is BarsBlock) block.oneByOne = n.flag('oneByOne');
     n.done();
     return block;
   }

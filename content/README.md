@@ -4,7 +4,7 @@ A pack is a folder of JSON files. This page is everything you, or an AI tool, ne
 
 ```
 content/packs.json              which packs ship with the app
-content/os/pack.json            title, version, lesson order
+content/os/pack.json            title, version, table of contents
 content/os/lessons/*.json       one file per lesson
 content/os/questions/*.json     questions, used by lessons through their id
 content/os/glossary.json        words and meanings
@@ -32,47 +32,78 @@ For a new pack, also add its name to `content/packs.json` and its folders to `as
 {
   "formatVersion": 1,
   "id": "os",
-  "version": 1,
-  "title": "All the Way Down",
-  "subtitle": "Operating systems, from Python to the chip.",
+  "version": 2,
+  "title": "Operating systems",
+  "subtitle": "From one line of Python down to the chip.",
   "color": "blue",
+  "icon": "layers",
   "questions": ["questions/programs-and-kernel.json"],
   "glossary": "glossary.json",
   "groups": [
-    { "title": "Inside the kernel", "color": "blue", "lessons": ["lessons/05-sharing-the-cpu.json"] }
+    {
+      "title": "Scheduling",
+      "lessons": [
+        "lessons/09-taking-turns.json",
+        { "id": "os.later", "title": "A lesson to write later", "covers": ["First topic", "Second topic"] }
+      ]
+    }
   ]
 }
 ```
 
-Raise `version` when you change a pack.
+`groups` is the table of contents. Each entry is either the file of a finished lesson, or an object for one that isn't written yet. The app lists those too, and says what they will cover. A pack can start as nothing but a table of contents.
+
+`icon` is one of `layers`, `network`, `chip`, `threads`, `code`, `book`. Raise `version` when you change a pack.
 
 ## Lessons
+
+A lesson is a row of cards. The learner sees one at a time and taps **Next**.
 
 ```json
 {
   "id": "os.scheduler",
-  "title": "Sharing the CPU",
-  "tag": "the scheduler",
-  "summary": "One or two sentences under the title.",
-  "minutes": 7,
+  "title": "Taking turns",
+  "minutes": 4,
   "needs": ["os.kernel"],
-  "blocks": []
+  "cards": [
+    {
+      "title": "One core, many threads",
+      "blocks": [
+        { "type": "text", "md": "A core can do one thing at a time." },
+        { "type": "text", "wait": true, "md": "The **scheduler** makes it look like a hundred." }
+      ],
+      "more": [{ "type": "text", "md": "Detail for those who want it." }]
+    }
+  ],
+  "remember": ["Blocked threads cost no CPU."]
 }
 ```
+
+- **`"wait": true`** on a block: it appears on the next tap, not with the card.
+- **`"oneByOne": true`** on a `layers`, `table` or `bars` block: one row per tap.
+- **`more`** sits behind a "Go deeper" button.
+- **`remember`** is the last page: two or three sentences worth keeping.
+
+### Writing a good card
+
+- One idea per card, and about 45 words or fewer. The validator warns above 60.
+- Everything must fit one phone screen without scrolling. `flutter test test/layout_light_test.dart` checks that.
+- Ask first, explain afterwards. A question gets a card of its own.
+- Six to ten cards make a lesson. If it needs more, split it.
 
 ### Blocks
 
 | Type | Fields | Use |
 |---|---|---|
 | `text` | `md` | Reading |
-| `callout` | `style`, `md`, `title`? | `note`, `key` (one big sentence), `misconception`, `deeper`, `depth` (the “hi” boxes) |
+| `callout` | `style`, `md`, `title`? | `note`, `key` (one big sentence), `misconception`, `depth` (the “hi” boxes) |
 | `code` | `code`, `output`?, `highlight`?, `caption`? | `output: true` is drawn dark. `highlight` lists line numbers from 1 |
 | `table` | `head`, `rows`, `caption`? | Two or three columns fit a phone |
 | `compare` | `left`, `right`, `caption`? | Each side has `title` and `md`. For x86 against ARM |
-| `layers` | `rows`, `caption`? | Rows with `label`, `note`?, `color`?. No colour makes a gap |
+| `layers` | `rows`, `caption`? | Rows with `label`, `note`?, `color`?. No colour makes a gap. Long notes go under the label |
 | `bars` | `rows`, `log`?, `caption`? | Rows with `label`, `value`, `display`, `color`? |
 | `question` | `ref` | A question by id, or write it in place under `question` |
-| `sim` | `sim`, `config`, `title`?, `goal`?, `caption`? | An interactive simulation, below |
+| `sim` | `sim`, `config` | An interactive simulation, below. Say what to try in a `text` block above it |
 
 `?` marks optional fields. A block type this version doesn't know shows a short message, and the rest of the lesson works.
 
@@ -108,6 +139,11 @@ JSON configures a simulation. A new *kind* of simulation needs Dart: a model, a 
   ]
 }
 ```
+
+Two optional lists keep a card simple:
+
+- `show`: which parts to draw, from `states` (the three boxes), `history` (who had the CPU lately) and `shares` (percentages). Default: all.
+- `controls`: what the learner can change, from `nice`, `timer` and `add`. Default: none, only play and step.
 
 One or two cores, up to six tasks. Without `runMs` a task is an endless loop. `quotaMs` is a CPU limit per period.
 

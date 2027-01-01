@@ -1,0 +1,210 @@
+{
+  "formatVersion": 1,
+  "id": "cpp",
+  "version": 1,
+  "title": "Low-level C++",
+  "subtitle": "What your code becomes, step by step.",
+  "color": "purple",
+  "icon": "code",
+  "groups": [
+    {
+      "title": "From source to program",
+      "lessons": [
+        {
+          "id": "cpp.build",
+          "title": "Compile, link, run",
+          "covers": [
+            "Preprocessor, compiler, assembler, linker",
+            "Headers and the one-definition rule",
+            "What is in an executable"
+          ]
+        },
+        {
+          "id": "cpp.assembly",
+          "title": "Reading assembly",
+          "covers": [
+            "Registers and a few instructions",
+            "Loops and branches",
+            "What the optimiser does to your code"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Memory",
+      "lessons": [
+        {
+          "id": "cpp.types",
+          "title": "Types are bytes",
+          "covers": [
+            "Sizes and alignment",
+            "Padding in a struct",
+            "Looking at raw bytes"
+          ]
+        },
+        {
+          "id": "cpp.stack-heap",
+          "title": "Stack and heap",
+          "covers": [
+            "What a stack frame holds",
+            "What new and delete do",
+            "How an allocator works"
+          ]
+        },
+        {
+          "id": "cpp.pointers",
+          "title": "Pointers and references",
+          "covers": [
+            "Addresses and dereferencing",
+            "Arrays and pointer arithmetic",
+            "Dangling pointers"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ownership",
+      "lessons": [
+        {
+          "id": "cpp.raii",
+          "title": "Constructors, destructors, RAII",
+          "covers": [
+            "When each one runs",
+            "Cleaning up without thinking",
+            "Exceptions and unwinding"
+          ]
+        },
+        {
+          "id": "cpp.copy-move",
+          "title": "Copy and move",
+          "covers": [
+            "Deep and shallow copies",
+            "What a move really does",
+            "The rule of zero, three and five"
+          ]
+        },
+        {
+          "id": "cpp.smart-pointers",
+          "title": "Smart pointers",
+          "covers": [
+            "unique_ptr",
+            "shared_ptr and its counter",
+            "Breaking cycles with weak_ptr"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What things cost",
+      "lessons": [
+        {
+          "id": "cpp.vector",
+          "title": "Inside std::vector",
+          "covers": [
+            "Size and capacity",
+            "Growing and moving",
+            "Why iterators become invalid"
+          ]
+        },
+        {
+          "id": "cpp.virtual",
+          "title": "Virtual functions",
+          "covers": [
+            "The vtable, drawn",
+            "The cost of a virtual call"
+          ]
+        },
+        {
+          "id": "cpp.templates",
+          "title": "Templates and inlining",
+          "covers": [
+            "Code made at compile time",
+            "Why templates can be faster",
+            "constexpr"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Undefined behaviour",
+      "lessons": [
+        {
+          "id": "cpp.ub",
+          "title": "What undefined really means",
+          "covers": [
+            "Overflow, bounds and null",
+            "How the optimiser uses it",
+            "Famous surprises"
+          ]
+        },
+        {
+          "id": "cpp.sanitizers",
+          "title": "Catching it",
+          "covers": [
+            "AddressSanitizer and UBSan",
+            "Warnings worth turning on"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Threads in C++",
+      "lessons": [
+        {
+          "id": "cpp.std-thread",
+          "title": "std::thread and locks",
+          "covers": [
+            "Starting and joining",
+            "lock_guard and unique_lock",
+            "condition_variable"
+          ]
+        },
+        {
+          "id": "cpp.std-atomic",
+          "title": "std::atomic and memory order",
+          "covers": [
+            "relaxed, acquire, release, seq_cst",
+            "What they become on x86 and ARM"
+          ]
+        },
+        {
+          "id": "cpp.std-async",
+          "title": "Futures and coroutines",
+          "covers": [
+            "async, future and promise",
+            "What a coroutine keeps"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Close to the metal",
+      "lessons": [
+        {
+          "id": "cpp.syscalls",
+          "title": "Calling the kernel",
+          "covers": [
+            "read, write and mmap from C++",
+            "errno and error handling"
+          ]
+        },
+        {
+          "id": "cpp.simd",
+          "title": "SIMD by hand",
+          "covers": [
+            "Intrinsics",
+            "Helping the compiler vectorise"
+          ]
+        },
+        {
+          "id": "cpp.allocators",
+          "title": "Write your own allocator",
+          "covers": [
+            "Arena and pool",
+            "Measuring it"
+          ]
+        }
+      ]
+    }
+  ]
+}

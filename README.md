@@ -1,8 +1,16 @@
 # CS Learning
 
-An offline Android app for learning computer science: short lessons, predictions, and simulations you can play, pause, rewind and change. Lessons and questions are JSON, so new material doesn't need new code.
+An offline Android app for learning computer science. Lessons are small cards, one idea at a time, with questions to guess at and simulations you can play, pause, rewind and change. Lessons and questions are JSON, so new material doesn't need new code.
 
-So far: operating systems, levels 0 to 6, with a CPU scheduler and a thread lab.
+| Module | Lessons ready | Planned |
+|---|---|---|
+| Operating systems | 14 | 20 |
+| Networking | | 26 |
+| Computer architecture | | 28 |
+| Threads and parallelism | | 21 |
+| Low-level C++ | | 19 |
+
+The app shows the whole table of contents, including what the planned lessons will cover.
 
 ## Run it
 
@@ -22,7 +30,7 @@ flutter test
 dart run tool/validate_content.dart
 ```
 
-Reference images are in `test/images/`. After a deliberate change to a drawing, run `flutter test --update-goldens` and look at the difference before committing. To see whole lessons:
+Reference images are in `test/images/`. After a deliberate change to a drawing, run `flutter test --update-goldens` and look at the difference before committing. To see every card:
 
 ```sh
 flutter test --update-goldens --dart-define=PREVIEW=true test/layout_light_test.dart

@@ -1,0 +1,173 @@
+{
+  "id": "os.scheduler",
+  "title": "Taking turns",
+  "minutes": 4,
+  "needs": [
+    "os.kernel"
+  ],
+  "cards": [
+    {
+      "title": "One core, many threads",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A core can do one thing at a time."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The **scheduler** makes it look like a hundred, by never letting anyone keep it for long."
+        }
+      ]
+    },
+    {
+      "title": "Three states",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Running",
+              "note": "On a CPU right now",
+              "color": "blue"
+            },
+            {
+              "label": "Ready",
+              "note": "Wants a CPU",
+              "color": "blue"
+            },
+            {
+              "label": "Blocked",
+              "note": "Waiting for something",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Watch them move",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "**B** works for 2 ms, then waits 8 ms for a key. Press play and follow it."
+        },
+        {
+          "type": "sim",
+          "sim": "scheduler",
+          "config": {
+            "show": [
+              "states"
+            ],
+            "tasks": [
+              {
+                "name": "A"
+              },
+              {
+                "name": "B",
+                "runMs": 2,
+                "sleepMs": 8
+              },
+              {
+                "name": "C"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Blocked costs nothing",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "On an idle laptop, almost every thread is blocked: waiting for a key, a packet or a timer."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is how you can have 2,000 threads and a cool machine."
+        }
+      ]
+    },
+    {
+      "title": "The switch itself",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Save where one thread was, load where another was. That is a **context switch**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It happens when a thread has to wait, or when its time is up."
+        }
+      ]
+    },
+    {
+      "title": "Taking it back",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An endless loop never gives up the CPU. So how does the kernel get it back?"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A hardware timer interrupts each busy core, here 250 times a second. Every interrupt lands in the kernel. This is **preemption**."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Without it, one bad loop would freeze the machine, as it did on Windows 3.1 and the old Mac OS."
+        },
+        {
+          "type": "text",
+          "md": "You can count the ticks. This two-core machine took 2,320 timer interrupts in 4.5 busy seconds, and only 207 in 5 idle ones. An idle core turns its tick off to save power."
+        }
+      ]
+    },
+    {
+      "title": "Take the timer away",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Play for a while. Then switch the timer off. Who never gets another turn?"
+        },
+        {
+          "type": "sim",
+          "sim": "scheduler",
+          "config": {
+            "show": [
+              "states",
+              "history"
+            ],
+            "controls": [
+              "timer"
+            ],
+            "tasks": [
+              {
+                "name": "A"
+              },
+              {
+                "name": "B",
+                "runMs": 2,
+                "sleepMs": 8
+              },
+              {
+                "name": "C"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A thread is **running**, **ready** or **blocked**. The scheduler picks among the ready ones.",
+    "Blocked threads cost no CPU.",
+    "A timer interrupt gives the kernel the CPU back. Taking it from a thread is **preemption**."
+  ]
+}

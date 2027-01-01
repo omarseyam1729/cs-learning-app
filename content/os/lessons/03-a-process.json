@@ -1,0 +1,240 @@
+{
+  "id": "os.process",
+  "title": "What a process is",
+  "minutes": 4,
+  "needs": [
+    "os.what-counts"
+  ],
+  "cards": [
+    {
+      "title": "Program or process?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A **program** is a file. A **process** is that file brought to life."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Open the same editor twice and you have one program and two processes."
+        }
+      ]
+    },
+    {
+      "title": "What the kernel remembers",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The kernel keeps a record for each process."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "PID",
+              "note": "Its number",
+              "color": "blue"
+            },
+            {
+              "label": "Memory",
+              "note": "What it can see",
+              "color": "blue"
+            },
+            {
+              "label": "Threads",
+              "note": "Where it is in the code",
+              "color": "blue"
+            },
+            {
+              "label": "Open files",
+              "note": "A numbered list",
+              "color": "blue"
+            },
+            {
+              "label": "User",
+              "note": "Whose rights it has",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A real one, from the inside",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Kernel",
+              "note": "`0xffff…`",
+              "color": "blue"
+            },
+            {
+              "label": "Stack",
+              "note": "`0x7ffdf5a188ec`",
+              "color": "green"
+            },
+            {
+              "label": "Libraries",
+              "note": "`0x7f781f460100`",
+              "color": "green"
+            },
+            {
+              "label": "nothing here"
+            },
+            {
+              "label": "Heap",
+              "note": "`0x5603acacd2a0`",
+              "color": "green"
+            },
+            {
+              "label": "Data",
+              "note": "`0x56039ed36010`",
+              "color": "green"
+            },
+            {
+              "label": "Code",
+              "note": "`0x56039ed331e9`",
+              "color": "green"
+            }
+          ],
+          "caption": "High addresses at the top. Not to scale: it is really 99.9% empty."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Run the program again and every address changes. That is on purpose, so that attackers can’t guess where things are."
+        }
+      ]
+    },
+    {
+      "title": "Four parts to know",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Code",
+              "note": "Your instructions, straight from the file",
+              "color": "green"
+            },
+            {
+              "label": "Data",
+              "note": "Global variables",
+              "color": "green"
+            },
+            {
+              "label": "Heap",
+              "note": "What you make with `malloc` or `new`",
+              "color": "green"
+            },
+            {
+              "label": "Stack",
+              "note": "Local variables, and who called whom",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.where-local"
+        }
+      ]
+    },
+    {
+      "title": "Why address 0 is empty",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Nothing is ever placed at address 0."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So a null pointer crashes at once, rather than quietly reading junk."
+        }
+      ]
+    },
+    {
+      "title": "Open things get a number",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "When a process opens something, the kernel hands back a small number: a **file descriptor**. Three are open from the start."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "0",
+              "note": "input",
+              "color": "blue"
+            },
+            {
+              "label": "1",
+              "note": "output",
+              "color": "blue"
+            },
+            {
+              "label": "2",
+              "note": "errors",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What write(1, …) means",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "“Send this to my output.”"
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Is that a screen, a file or another program? Whoever started the process decided."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "The same numbers cover files, pipes, network sockets, timers and devices.",
+            "",
+            "This is what “everything is a file” means in practice: one set of verbs, `read`, `write` and `close`, for nearly everything."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "“hi” as a process",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "depth",
+          "md": [
+            "```",
+            "PID 28470, state: running",
+            "descriptor 1 -> your terminal",
+            "```",
+            "The process exists, and 1 is the output it was handed at birth. It still can’t touch the screen."
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A program is a file. A **process** is that file brought to life, with its own memory.",
+    "Its memory has four main parts: code, data, heap and stack.",
+    "Whatever a process opens gets a small number, a **file descriptor**. 0 is input, 1 is output, 2 is errors."
+  ]
+}

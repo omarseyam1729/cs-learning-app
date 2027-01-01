@@ -1,0 +1,125 @@
+{
+  "id": "os.cpu-limits",
+  "title": "Limits and many cores",
+  "minutes": 3,
+  "needs": [
+    "os.fair-share"
+  ],
+  "cards": [
+    {
+      "title": "A queue for each core",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "One shared queue would be a traffic jam. So each core keeps its own."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Now and then, the kernel moves a thread from a busy core to an idle one."
+        }
+      ]
+    },
+    {
+      "title": "Moving has a price",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A thread’s data is warm in its old core’s cache. On a new core it starts cold."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "So the kernel moves threads only reluctantly."
+        }
+      ]
+    },
+    {
+      "title": "Fast cores and slow cores",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Phones mix fast, hungry cores with slow, frugal ones."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "“Who runs next?” becomes “who runs **where**?”"
+        }
+      ]
+    },
+    {
+      "title": "A limit of 20%",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A is a busy loop, alone on the core, limited to 20%. Play at 4×. Why does it stop?"
+        },
+        {
+          "type": "sim",
+          "sim": "scheduler",
+          "config": {
+            "show": [
+              "states",
+              "history"
+            ],
+            "tasks": [
+              {
+                "name": "A",
+                "quotaMs": 20,
+                "periodMs": 100
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Full speed, then frozen",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It doesn’t run at a fifth of the speed."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It runs flat out for 20 ms, then is frozen for 80 ms. Over and over."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Measured: 0.42 s of CPU in 2 s, with pauses of 79, 79, 79, 79, 83, 79 … ms."
+        }
+      ]
+    },
+    {
+      "title": "Where you’ll meet this",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Kubernetes CPU limits work exactly like this."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If a service has mysterious 80 ms pauses, look here first."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.quota-pause"
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Each core has its own queue. Threads move between cores only reluctantly, because moving means a cold cache.",
+    "A CPU limit doesn’t slow a program down evenly. It runs at full speed, then is frozen.",
+    "Mysterious 80 ms pauses? Look at the CPU limit first."
+  ]
+}

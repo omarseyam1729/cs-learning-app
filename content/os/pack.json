@@ -1,32 +1,248 @@
 {
   "formatVersion": 1,
   "id": "os",
-  "version": 1,
-  "title": "All the Way Down",
-  "subtitle": "Operating systems. Start at one line of Python, go one level deeper each time, and stop when you hit the chip.",
+  "version": 2,
+  "title": "Operating systems",
+  "subtitle": "From one line of Python down to the chip.",
   "color": "blue",
+  "icon": "layers",
   "questions": [
     "questions/programs-and-kernel.json"
   ],
   "glossary": "glossary.json",
   "groups": [
     {
-      "title": "Your program’s world",
-      "color": "green",
+      "title": "Start here",
       "lessons": [
-        "lessons/00-the-one-idea.json",
-        "lessons/01-what-counts.json",
-        "lessons/02-a-process.json",
-        "lessons/03-the-gate.json"
+        "lessons/01-the-one-idea.json",
+        "lessons/02-what-counts.json"
       ]
     },
     {
-      "title": "Inside the kernel",
-      "color": "blue",
+      "title": "Processes",
       "lessons": [
-        "lessons/04-inside-the-kernel.json",
-        "lessons/05-sharing-the-cpu.json",
-        "lessons/06-sharing-without-breaking.json"
+        "lessons/03-a-process.json",
+        "lessons/04-how-a-process-is-born.json",
+        "lessons/05-zombies-signals-threads.json"
+      ]
+    },
+    {
+      "title": "The kernel",
+      "lessons": [
+        "lessons/06-the-gate.json",
+        "lessons/07-what-a-crossing-costs.json",
+        "lessons/08-inside-the-kernel.json"
+      ]
+    },
+    {
+      "title": "Scheduling",
+      "lessons": [
+        "lessons/09-taking-turns.json",
+        "lessons/10-who-goes-next.json",
+        "lessons/11-limits-and-many-cores.json"
+      ]
+    },
+    {
+      "title": "Locks",
+      "lessons": [
+        "lessons/12-when-threads-collide.json",
+        "lessons/13-locks.json",
+        "lessons/14-deadlock.json"
+      ]
+    },
+    {
+      "title": "Memory",
+      "lessons": [
+        {
+          "id": "os.memory",
+          "title": "Every address is a lie",
+          "covers": [
+            "Pages and frames",
+            "What a page table does",
+            "Why two processes can use the same address"
+          ]
+        },
+        {
+          "id": "os.page-faults",
+          "title": "Promise now, deliver later",
+          "covers": [
+            "Page faults",
+            "Why `malloc` is instant and the first touch is not",
+            "Copy on write, the trick behind fork"
+          ]
+        },
+        {
+          "id": "os.out-of-memory",
+          "title": "When memory runs out",
+          "covers": [
+            "Files as memory (`mmap`) and the page cache",
+            "Swapping",
+            "The out-of-memory killer, and where malloc fits"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Files and devices",
+      "lessons": [
+        {
+          "id": "os.files",
+          "title": "A file is not its name",
+          "covers": [
+            "Inodes and directories",
+            "Hard links and symbolic links",
+            "One set of verbs, many file systems"
+          ]
+        },
+        {
+          "id": "os.durability",
+          "title": "Making it last",
+          "covers": [
+            "`write` doesn’t write to the disk",
+            "Surviving a power cut: `fsync` and journals",
+            "The safe way to replace a file"
+          ]
+        },
+        {
+          "id": "os.devices",
+          "title": "Talking to devices",
+          "covers": [
+            "Magic addresses",
+            "DMA: letting the device carry the data",
+            "Interrupts, the doorbell"
+          ]
+        },
+        {
+          "id": "os.waiting",
+          "title": "Waiting for many things",
+          "covers": [
+            "Blocking and non-blocking",
+            "`epoll`, and why one thread can serve thousands"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Users and containers",
+      "lessons": [
+        {
+          "id": "os.permissions",
+          "title": "Who may do what",
+          "covers": [
+            "Users, groups and root",
+            "Capabilities"
+          ]
+        },
+        {
+          "id": "os.containers",
+          "title": "Containers",
+          "covers": [
+            "A process with blinkers: namespaces",
+            "Limits: cgroups"
+          ]
+        },
+        {
+          "id": "os.vms",
+          "title": "Virtual machines",
+          "covers": [
+            "A whole computer, pretended",
+            "Containers and virtual machines compared"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Where it meets the chip",
+      "lessons": [
+        {
+          "id": "os.chip-gifts",
+          "title": "Five gifts from the chip",
+          "covers": [
+            "What the CPU gives an OS to work with",
+            "x86 and ARM side by side",
+            "Privilege levels: rings and exception levels"
+          ]
+        },
+        {
+          "id": "os.trap",
+          "title": "Crossing the gate, slowly",
+          "covers": [
+            "What the CPU does on a system call, step by step",
+            "Faults and interrupts use the same door"
+          ]
+        },
+        {
+          "id": "os.page-tables",
+          "title": "Page tables in silicon",
+          "covers": [
+            "A four-level walk, by hand",
+            "What an entry says",
+            "The TLB, and what happens when it is wrong"
+          ]
+        },
+        {
+          "id": "os.switch",
+          "title": "Becoming someone else",
+          "covers": [
+            "A context switch, register by register",
+            "What it really costs"
+          ]
+        },
+        {
+          "id": "os.memory-order",
+          "title": "Two cores, one memory",
+          "covers": [
+            "Store buffers",
+            "Why x86 code breaks on ARM",
+            "False sharing"
+          ]
+        },
+        {
+          "id": "os.boot",
+          "title": "From power button to PID 1",
+          "covers": [
+            "Firmware and boot loader",
+            "The kernel’s first second",
+            "Secure boot"
+          ]
+        },
+        {
+          "id": "os.virtualisation",
+          "title": "A machine inside the machine",
+          "covers": [
+            "Two translations",
+            "Exits, and what they cost"
+          ]
+        },
+        {
+          "id": "os.leaks",
+          "title": "When the wall leaks",
+          "covers": [
+            "Meltdown and Spectre",
+            "Defences against ordinary attacks"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Putting it together",
+      "lessons": [
+        {
+          "id": "os.tiny-kernel",
+          "title": "A kernel in 89 lines",
+          "covers": [
+            "Booting, printing and trapping, on x86 and ARM",
+            "What it leaves out"
+          ]
+        },
+        {
+          "id": "os.floor",
+          "title": "The whole trip",
+          "covers": [
+            "`print('hi')` from top to bottom in one go",
+            "The ideas that kept coming back"
+          ]
+        }
       ]
     }
   ]

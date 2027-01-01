@@ -1,0 +1,167 @@
+{
+  "id": "os.deadlock",
+  "title": "Deadlock",
+  "minutes": 3,
+  "needs": [
+    "os.mutex"
+  ],
+  "cards": [
+    {
+      "title": "Neither will ever move",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "Thread A",
+            "md": "Holds lock `m`. Wants `n`."
+          },
+          "right": {
+            "title": "Thread B",
+            "md": "Holds lock `n`. Wants `m`."
+          }
+        }
+      ]
+    },
+    {
+      "title": "Build one",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Get both threads stuck. It takes only four steps."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "shared": {
+              "total": 0
+            },
+            "locks": [
+              "m",
+              "n"
+            ],
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "lock m",
+                  "lock n",
+                  "atomic_add total, 1",
+                  "unlock n",
+                  "unlock m"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "lock n",
+                  "lock m",
+                  "atomic_add total, 1",
+                  "unlock m",
+                  "unlock n"
+                ]
+              }
+            ],
+            "expect": "total == 2"
+          }
+        }
+      ]
+    },
+    {
+      "title": "It looks like calm",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "26415 S (sleeping) futex cpu=0",
+            "26416 S (sleeping) futex cpu=0"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A real deadlock, seen from outside. No CPU, no error, no progress."
+        }
+      ]
+    },
+    {
+      "title": "The cure is a rule",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Everybody takes locks in the same order."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If all threads take `m` before `n`, the circle can’t form."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.lock-order"
+        }
+      ]
+    },
+    {
+      "title": "A cousin: priority inversion",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "Low priority",
+              "note": "Holds the lock",
+              "color": "amber"
+            },
+            {
+              "label": "Medium",
+              "note": "Hogs the CPU, so Low never runs",
+              "color": "amber"
+            },
+            {
+              "label": "High",
+              "note": "Needs the lock, so it waits for both",
+              "color": "amber"
+            }
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "This kept resetting the Mars Pathfinder probe in 1997. The cure is to lend the lock holder the waiter’s priority."
+        }
+      ]
+    },
+    {
+      "title": "And in Python?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Python’s global lock protects the interpreter, not your logic."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "A thread can still be switched out between reading a value and writing it back."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Newer free-threaded builds remove the global lock, which makes all of this your problem too."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "**Deadlock:** each thread holds what the other one needs, and nobody can move.",
+    "The cure is a rule: everybody takes locks in the same order.",
+    "From outside it looks like calm. No CPU, no error, no progress."
+  ]
+}

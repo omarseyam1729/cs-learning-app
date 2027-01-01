@@ -1,0 +1,149 @@
+{
+  "id": "os.life",
+  "title": "Zombies, signals, threads",
+  "minutes": 4,
+  "needs": [
+    "os.birth"
+  ],
+  "cards": [
+    {
+      "title": "When a process ends",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Its memory is freed at once."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "But its record stays until the parent collects the exit code, by calling `wait`."
+        }
+      ]
+    },
+    {
+      "title": "In between: a zombie",
+      "blocks": [
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "  PID STAT COMMAND",
+            "28517 Z    python3"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "No memory, no CPU, just a line in the table. **Z** is for zombie."
+        }
+      ]
+    },
+    {
+      "title": "You can’t kill a zombie",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It is already dead. You have to fix its parent."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "If the parent dies first, PID 1 adopts the orphan and collects it."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "This is why containers whose main program never calls `wait` slowly fill up with zombies."
+        }
+      ]
+    },
+    {
+      "title": "Signals: a tap on the shoulder",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The kernel can interrupt a process with a **signal**."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "SIGINT",
+              "note": "You pressed Ctrl+C",
+              "color": "amber"
+            },
+            {
+              "label": "SIGTERM",
+              "note": "Please stop. Can be caught, to tidy up",
+              "color": "amber"
+            },
+            {
+              "label": "SIGKILL",
+              "note": "Stop now. The program is never told",
+              "color": "amber"
+            },
+            {
+              "label": "SIGSEGV",
+              "note": "It touched memory that isn’t its own",
+              "color": "amber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Threads",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A process can be in several places in its code at once. Each place is a **thread**."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "What does each thread own, and what do they share? Take a guess next."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.threads-share"
+        }
+      ]
+    },
+    {
+      "title": "Cheap, but not protected",
+      "blocks": [
+        {
+          "type": "bars",
+          "rows": [
+            {
+              "label": "Start a thread",
+              "value": 15,
+              "display": "15 µs",
+              "color": "green"
+            },
+            {
+              "label": "Fork a tiny process",
+              "value": 105,
+              "display": "105 µs",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "A thread costs less to start. But nothing protects one thread from another. The section on locks is about that."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "A finished process stays as a **zombie** until its parent calls `wait`.",
+    "A **signal** interrupts a process. SIGTERM can be caught, SIGKILL can’t.",
+    "Threads share memory and files. Each has only its own stack and its own place in the code."
+  ]
+}

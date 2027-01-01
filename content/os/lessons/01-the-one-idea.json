@@ -1,0 +1,182 @@
+{
+  "id": "os.one-idea",
+  "title": "The one idea",
+  "minutes": 3,
+  "needs": [],
+  "cards": [
+    {
+      "title": "Who runs the show?",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Your laptop has about eight CPU cores. It is running several hundred programs."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Yet every program is written as if it had the whole machine to itself."
+        }
+      ]
+    },
+    {
+      "title": "Three useful lies",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The operating system tells each program three lies."
+        },
+        {
+          "type": "layers",
+          "wait": true,
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "“The CPU is mine”",
+              "note": "Programs take turns, hundreds of times a second",
+              "color": "green"
+            },
+            {
+              "label": "“Memory is mine”",
+              "note": "Every address is translated on the way",
+              "color": "green"
+            },
+            {
+              "label": "“Storage is files”",
+              "note": "It is billions of numbered blocks",
+              "color": "green"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "One guarded door",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "A program can compute all it likes alone. To touch a file, the screen or the network, it has to ask."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "All asking goes through one entrance, the **system call**."
+        }
+      ]
+    },
+    {
+      "title": "Who stands behind it",
+      "blocks": [
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Your programs",
+              "note": "No direct access to hardware",
+              "color": "green"
+            },
+            {
+              "label": "system call"
+            },
+            {
+              "label": "Kernel",
+              "note": "Full control",
+              "color": "blue"
+            },
+            {
+              "label": "Hardware",
+              "note": "CPU, memory, drive, network",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "md": "The **kernel** is the only software with full control of the machine."
+        }
+      ]
+    },
+    {
+      "title": "It mostly sleeps",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "People picture the kernel as a supervisor who is always watching."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "It is closer to a library with a very good lock. It runs only when something calls it in."
+        }
+      ]
+    },
+    {
+      "title": "Three things wake it",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "A system call",
+              "note": "A program asks for something",
+              "color": "blue"
+            },
+            {
+              "label": "A fault",
+              "note": "A program does something impossible",
+              "color": "blue"
+            },
+            {
+              "label": "An interrupt",
+              "note": "A device wants attention, even just the clock",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "One line comes with us",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "We’ll follow this line of Python all the way down to the chip:"
+        },
+        {
+          "type": "code",
+          "code": [
+            "print('hi')"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Look for the amber boxes. They show what the line has become at that depth."
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "## Where the numbers come from",
+            "The outputs in these lessons are real. They come from a Linux 6.18 machine with two virtual Intel cores, except where an ARM emulator is named.",
+            "",
+            "It is a shared cloud machine, so treat times as sizes, good to a factor of two or so."
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.three-wakers"
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Each program is told three useful lies: the CPU, the memory and the files are all its own.",
+    "To reach anything outside itself, a program must ask the **kernel** with a **system call**.",
+    "The kernel sleeps until a system call, a fault or an interrupt wakes it."
+  ]
+}

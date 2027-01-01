@@ -1,0 +1,302 @@
+{
+  "formatVersion": 1,
+  "id": "net",
+  "version": 1,
+  "title": "Networking",
+  "subtitle": "From a voltage on a wire to a web page.",
+  "color": "green",
+  "icon": "network",
+  "groups": [
+    {
+      "title": "The big picture",
+      "lessons": [
+        {
+          "id": "net.basics",
+          "title": "What a network is",
+          "covers": [
+            "The parts, and a network of networks",
+            "Sharing the wires: packets",
+            "Measuring: latency and bandwidth",
+            "Where the time goes"
+          ]
+        },
+        {
+          "id": "net.osi",
+          "title": "The OSI model",
+          "covers": [
+            "Why layers at all",
+            "The seven layers, bottom up",
+            "Encapsulation, byte by byte",
+            "Where the model breaks"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The local network",
+      "lessons": [
+        {
+          "id": "net.physical",
+          "title": "The physical layer",
+          "covers": [
+            "From bits to signals",
+            "How fast a channel can go",
+            "Copper, fibre and radio"
+          ]
+        },
+        {
+          "id": "net.ethernet",
+          "title": "Frames, errors and Ethernet",
+          "covers": [
+            "Where a message starts",
+            "Detecting errors: parity and CRC",
+            "MAC addresses and the Ethernet frame"
+          ]
+        },
+        {
+          "id": "net.switches",
+          "title": "Switches, ARP and VLANs",
+          "covers": [
+            "How a switch learns",
+            "Loops and spanning tree",
+            "ARP: finding a neighbour",
+            "VLANs"
+          ]
+        },
+        {
+          "id": "net.wifi",
+          "title": "Wi-Fi and other links",
+          "covers": [
+            "Why radio is different",
+            "Taking turns: CSMA/CA",
+            "Joining a network",
+            "4G, 5G and home broadband"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Inside your computer",
+      "lessons": [
+        {
+          "id": "net.host",
+          "title": "From network card to socket",
+          "covers": [
+            "The receive path and the send path",
+            "What a socket is",
+            "What it costs, and making it fast"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "IP: across the world",
+      "lessons": [
+        {
+          "id": "net.ipv4",
+          "title": "IPv4 and addressing",
+          "covers": [
+            "What IP promises, and what it doesn’t",
+            "The IPv4 header",
+            "Subnets by hand",
+            "TTL and fragmentation"
+          ]
+        },
+        {
+          "id": "net.routing",
+          "title": "Routing",
+          "covers": [
+            "The routing table and longest match",
+            "Distance vector and link state",
+            "BGP, and when it goes wrong"
+          ]
+        },
+        {
+          "id": "net.helpers",
+          "title": "ICMP, DHCP, NAT and tunnels",
+          "covers": [
+            "ping and traceroute",
+            "DHCP: getting an address",
+            "NAT: one address, many devices",
+            "Tunnels"
+          ]
+        },
+        {
+          "id": "net.ipv6",
+          "title": "IPv6",
+          "covers": [
+            "Why a new protocol",
+            "Addresses and the simpler header",
+            "Neighbour Discovery replaces ARP",
+            "Living with both"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Transport: TCP, UDP, QUIC",
+      "lessons": [
+        {
+          "id": "net.udp",
+          "title": "UDP, ports and sockets",
+          "covers": [
+            "What ports are for",
+            "The UDP header",
+            "The sockets API",
+            "When UDP is the right choice"
+          ]
+        },
+        {
+          "id": "net.tcp",
+          "title": "TCP connections",
+          "covers": [
+            "The three-way handshake",
+            "Sequence and acknowledgement numbers",
+            "The state machine, from open to close",
+            "Framing: where a message ends"
+          ]
+        },
+        {
+          "id": "net.tcp-speed",
+          "title": "TCP reliability and speed",
+          "covers": [
+            "The sliding window",
+            "Retransmission",
+            "Flow control",
+            "Congestion control"
+          ]
+        },
+        {
+          "id": "net.quic",
+          "title": "QUIC",
+          "covers": [
+            "Why not improve TCP",
+            "Streams without blocking each other",
+            "The handshake"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The web and its helpers",
+      "lessons": [
+        {
+          "id": "net.formats",
+          "title": "Sessions and formats",
+          "covers": [
+            "Keeping a conversation going",
+            "Agreeing what bytes mean",
+            "Compression and encryption"
+          ]
+        },
+        {
+          "id": "net.dns",
+          "title": "DNS",
+          "covers": [
+            "A tree of names",
+            "Who does the lookup",
+            "Caching and TTLs",
+            "Record types and common failures"
+          ]
+        },
+        {
+          "id": "net.tls",
+          "title": "TLS and cryptography",
+          "covers": [
+            "Three threats, three promises",
+            "Certificates",
+            "The TLS 1.3 handshake",
+            "What TLS hides, and what it doesn’t"
+          ]
+        },
+        {
+          "id": "net.http",
+          "title": "HTTP 1.1, 2 and 3",
+          "covers": [
+            "Messages on the wire",
+            "Methods, status codes, headers",
+            "Caching and cookies",
+            "What HTTP/2 and HTTP/3 change"
+          ]
+        },
+        {
+          "id": "net.apps",
+          "title": "Other application protocols",
+          "covers": [
+            "Email",
+            "SSH and file transfer",
+            "Keeping time",
+            "Calls and video"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Building and running networks",
+      "lessons": [
+        {
+          "id": "net.programs",
+          "title": "Writing network programs",
+          "covers": [
+            "Blocking and non-blocking",
+            "Serving many clients: epoll",
+            "Timeouts, retries and backpressure"
+          ]
+        },
+        {
+          "id": "net.infra",
+          "title": "Modern infrastructure",
+          "covers": [
+            "Load balancers, proxies and CDNs",
+            "Firewalls and VPNs",
+            "Containers and Kubernetes",
+            "Data centres and clouds"
+          ]
+        },
+        {
+          "id": "net.security",
+          "title": "Security, layer by layer",
+          "covers": [
+            "Start with a threat model",
+            "Attacks at each layer",
+            "Denial of service",
+            "Hardening checklists"
+          ]
+        },
+        {
+          "id": "net.troubleshooting",
+          "title": "Troubleshooting",
+          "covers": [
+            "A method",
+            "Reading tcpdump",
+            "When the website doesn’t load",
+            "Case studies"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Putting it together",
+      "lessons": [
+        {
+          "id": "net.stack",
+          "title": "Build a network stack",
+          "covers": [
+            "Frames and ARP",
+            "IPv4 and ping",
+            "A small TCP",
+            "A web server on top"
+          ]
+        },
+        {
+          "id": "net.one-click",
+          "title": "One click, every layer",
+          "covers": [
+            "A page load, packet by packet",
+            "What it cost"
+          ]
+        }
+      ]
+    }
+  ]
+}

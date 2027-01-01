@@ -1,0 +1,120 @@
+{
+  "id": "os.locks",
+  "title": "When threads collide",
+  "minutes": 3,
+  "needs": [
+    "os.cpu-limits"
+  ],
+  "cards": [
+    {
+      "title": "Two threads, one counter",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each thread adds 1 to the same counter, 20 million times."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "The answer should be 40,000,000."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.race"
+        }
+      ]
+    },
+    {
+      "title": "One line, three steps",
+      "blocks": [
+        {
+          "type": "code",
+          "code": [
+            "counter++"
+          ]
+        },
+        {
+          "type": "code",
+          "wait": true,
+          "code": [
+            "load  r1, counter",
+            "add   r1, 1",
+            "store counter, r1"
+          ]
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Between any two of these, the other thread can run."
+        }
+      ]
+    },
+    {
+      "title": "Lose an update",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "You choose who moves. Make the counter end at 8 when it should be 9."
+        },
+        {
+          "type": "sim",
+          "sim": "threads",
+          "config": {
+            "shared": {
+              "counter": 7
+            },
+            "threads": [
+              {
+                "name": "A",
+                "code": [
+                  "# counter++",
+                  "load r1, counter",
+                  "add r1, 1",
+                  "store counter, r1"
+                ]
+              },
+              {
+                "name": "B",
+                "code": [
+                  "# counter++",
+                  "load r1, counter",
+                  "add r1, 1",
+                  "store counter, r1"
+                ]
+              }
+            ],
+            "expect": "counter == 9"
+          }
+        }
+      ]
+    },
+    {
+      "title": "That is a race condition",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The result depends on timing. It can pass every test on your machine and still be wrong."
+        }
+      ]
+    },
+    {
+      "title": "The rule",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "key",
+          "md": "If two threads touch it and at least one writes, something must protect it."
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "`counter++` is three steps: load, add, store. Another thread can run between any two.",
+    "When the result depends on timing, you have a **race condition**.",
+    "If two threads touch it and at least one writes, something must protect it."
+  ]
+}

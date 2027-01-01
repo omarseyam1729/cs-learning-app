@@ -1,0 +1,158 @@
+{
+  "id": "os.syscalls",
+  "title": "The gate",
+  "minutes": 3,
+  "needs": [
+    "os.life"
+  ],
+  "cards": [
+    {
+      "title": "Two modes",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "User mode",
+            "md": "Your programs. They can’t touch devices, the memory map or interrupts."
+          },
+          "right": {
+            "title": "Kernel mode",
+            "md": "The kernel. Everything works."
+          }
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.hlt"
+        }
+      ]
+    },
+    {
+      "title": "Crossing over",
+      "blocks": [
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "1",
+              "note": "The program puts a request number in a register",
+              "color": "green"
+            },
+            {
+              "label": "2",
+              "note": "It runs one special instruction",
+              "color": "green"
+            },
+            {
+              "label": "3",
+              "note": "The CPU switches to kernel mode",
+              "color": "blue"
+            },
+            {
+              "label": "4",
+              "note": "It jumps to an address the kernel set up",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A gate, not a hole",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The program doesn’t choose where it lands. No other address is possible."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "That is the whole protection."
+        }
+      ]
+    },
+    {
+      "title": "Watching the gate",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "`strace` prints every crossing. Here a C program prints “hi”:"
+        },
+        {
+          "type": "code",
+          "output": true,
+          "code": [
+            "write(1, \"hi\\n\", 3) = 3",
+            "exit_group(0)       = ?"
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Name, arguments, result. It returned 3 because it took three bytes."
+        }
+      ]
+    },
+    {
+      "title": "You could live on twenty",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Linux has roughly 400 system calls. These do most of the work:"
+        },
+        {
+          "type": "table",
+          "head": [
+            "For",
+            "Ask with"
+          ],
+          "rows": [
+            [
+              "Files",
+              "`openat` `read` `write` `close`"
+            ],
+            [
+              "Processes",
+              "`clone` `execve` `wait4`"
+            ],
+            [
+              "Memory",
+              "`mmap` `munmap`"
+            ],
+            [
+              "Network",
+              "`socket` `connect`"
+            ],
+            [
+              "Waiting",
+              "`futex` `epoll_wait`"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "“hi” at the gate",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "depth",
+          "md": [
+            "```",
+            "write(1, \"hi\\n\", 3)",
+            "```",
+            "The last thing your side does for this line. The next instruction runs in the kernel."
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "The CPU has a **user mode** for programs and a **kernel mode** where everything works.",
+    "A system call switches mode and jumps to an address the kernel chose. The program can’t pick another.",
+    "A forbidden instruction doesn’t hurt the machine. The CPU hands the program to the kernel."
+  ]
+}

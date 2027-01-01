@@ -1,0 +1,177 @@
+{
+  "id": "os.fair-share",
+  "title": "Who goes next?",
+  "minutes": 4,
+  "needs": [
+    "os.scheduler"
+  ],
+  "cards": [
+    {
+      "title": "Two rules",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Since 2023 Linux has used a policy called EEVDF. It comes down to two rules."
+        },
+        {
+          "type": "layers",
+          "oneByOne": true,
+          "rows": [
+            {
+              "label": "1. Owed time?",
+              "note": "Only threads below their fair share may run",
+              "color": "blue"
+            },
+            {
+              "label": "2. Due soonest?",
+              "note": "Of those, the most urgent goes first",
+              "color": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "type": "question",
+          "ref": "os.q.wakeup-delay"
+        }
+      ]
+    },
+    {
+      "title": "Why your editor feels quick",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "It mostly sleeps. So when it wakes, it is nearly always owed time, and it gets in at once."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Nobody had to label it “interactive”."
+        }
+      ]
+    },
+    {
+      "title": "Fair isn’t always equal",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Each thread has a **nice** value, from −20 to 19. The nicer it is, the less it takes."
+        },
+        {
+          "type": "text",
+          "wait": true,
+          "md": "Each step down is worth about 25% more CPU than a neighbour gets."
+        }
+      ]
+    },
+    {
+      "title": "Being nice",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Give B about 10% of the CPU. Change its nice value and play at 8×."
+        },
+        {
+          "type": "sim",
+          "sim": "scheduler",
+          "config": {
+            "show": [
+              "history",
+              "shares"
+            ],
+            "controls": [
+              "nice"
+            ],
+            "tasks": [
+              {
+                "name": "A"
+              },
+              {
+                "name": "B",
+                "nice": 5
+              }
+            ]
+          }
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": "Measured on Linux with pairs of endless loops: equal weights split 50 / 50, nice 5 got 25%, and nice 10 got 10%. Nice only matters when somebody else wants the core."
+        }
+      ]
+    },
+    {
+      "title": "When fair isn’t enough",
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Threads come in classes. A higher class always wins."
+        },
+        {
+          "type": "layers",
+          "rows": [
+            {
+              "label": "Deadline",
+              "note": "Robots, radio",
+              "color": "red"
+            },
+            {
+              "label": "Real-time",
+              "note": "Audio, motor control",
+              "color": "amber"
+            },
+            {
+              "label": "Normal",
+              "note": "Nearly everything",
+              "color": "blue"
+            },
+            {
+              "label": "Idle",
+              "note": "Background jobs",
+              "color": "grey"
+            }
+          ]
+        }
+      ],
+      "more": [
+        {
+          "type": "text",
+          "md": [
+            "- **Deadline:** X ms of CPU every Y ms, or the request is refused.",
+            "- **Real-time:** runs until it blocks, ahead of all normal work.",
+            "",
+            "“Real-time” means predictable, not fast."
+          ]
+        },
+        {
+          "type": "text",
+          "md": "Linux 6.12 in 2024 added `sched_ext`, which lets you load your own scheduler as an eBPF program."
+        }
+      ]
+    },
+    {
+      "title": "“hi” and the scheduler",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "depth",
+          "md": [
+            "```",
+            "running -> write -> running",
+            "```",
+            "Printing to a terminal rarely has to wait, so your process keeps its turn. Reading from a slow disk would have cost it the CPU."
+          ]
+        }
+      ]
+    }
+  ],
+  "remember": [
+    "Linux keeps account of CPU time. Only threads that are **owed time** may run, and the one due soonest goes first.",
+    "A thread that mostly sleeps gets in quickly when it wakes.",
+    "Each step down in **nice** is worth about 25% more CPU."
+  ]
+}

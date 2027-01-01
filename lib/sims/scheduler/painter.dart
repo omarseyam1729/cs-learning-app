@@ -7,23 +7,45 @@ import '../../ui/theme.dart';
 import 'model.dart';
 
 class SchedulerPainter extends CustomPainter {
-  SchedulerPainter(this.from, this.to, this.t, this.palette, this.scale, this.cores) : super(repaint: t);
+  SchedulerPainter(
+    this.from,
+    this.to,
+    this.t,
+    this.palette,
+    this.scale,
+    this.cores, {
+    this.show = SchedulerModel.allParts,
+  }) : super(repaint: t);
 
   final SchedState from, to;
   final Animation<double> t;
   final Palette palette;
   final double scale;
   final int cores;
+  final Set<String> show;
 
   static const _boxH = 62.0, _gapH = 46.0, _row = 22.0;
 
-  static double heightFor(SchedState s, int cores, double scale) =>
-      (_boxH * 2 + _gapH) * scale + 30 * scale + cores * 24 * scale + 18 * scale + s.tasks.length * _row * scale;
+  static double heightFor(SchedState s, int cores, double scale, {Set<String> show = SchedulerModel.allParts}) =>
+      scale *
+      ((show.contains('states') ? _boxH * 2 + _gapH + 14 : 0) +
+          (show.contains('history') ? 22 + cores * 24 : 0) +
+          (show.contains('shares') ? 6 + s.tasks.length * _row : 0));
 
   @override
   void paint(Canvas canvas, Size size) {
     final pen = Pen(canvas, palette, scale);
     final w = size.width;
+    final k = ease(t.value);
+    var y = 0.0;
+    if (show.contains('states')) y = _states(canvas, pen, w, k);
+    if (show.contains('history')) y = _history(canvas, pen, w, y, k);
+    if (show.contains('shares')) _shares(pen, w, y);
+  }
+
+  /// The three boxes, with every task sliding from its old place to its new
+  /// one. Returns where the next part starts.
+  double _states(Canvas canvas, Pen pen, double w, double k) {
     final boxW = min(w * .44, 200.0), boxH = _boxH * scale;
     final top = Rect.fromLTWH((w - boxW) / 2, 0, boxW, boxH);
     final low = boxH + _gapH * scale;
@@ -65,7 +87,6 @@ class SchedulerPainter extends CustomPainter {
     pen.text("time's up", Offset((up.dx + upTo.dx) / 2 + 28 * scale, mid), size: 11, color: palette.muted);
     pen.text('waits', Offset((top.right - boxW * .22 + down.dx) / 2 + 12, mid), size: 11, color: palette.muted);
 
-    // Each task slides from its old place to its new one.
     Offset place(SchedState s, int i) {
       final me = s.tasks[i];
       final box = switch (me.state) {
@@ -81,7 +102,6 @@ class SchedulerPainter extends CustomPainter {
       return Offset(box.left + 18 * scale + n * min(24 * scale, (boxW - 30 * scale) / 5), box.top + 42 * scale);
     }
 
-    final k = ease(t.value);
     for (final (i, task) in to.tasks.indexed) {
       final end = place(to, i);
       final start = i < from.tasks.length ? place(from, i) : end + const Offset(0, 24);
@@ -99,8 +119,11 @@ class SchedulerPainter extends CustomPainter {
       }
     }
 
-    // Who had the CPU lately.
-    var y = low + boxH + 12 * scale;
+    return low + boxH + 14 * scale;
+  }
+
+  /// Who had the CPU lately.
+  double _history(Canvas canvas, Pen pen, double w, double y, double k) {
     const window = SchedulerModel.historyMs;
     pen.text('Last $window ms', Offset(0, y + 4 * scale), size: 11.5, color: palette.muted);
     pen.text('${to.time} ms', Offset(w, y + 4 * scale), align: Alignment.centerRight, size: 11.5, color: palette.muted);
@@ -140,7 +163,11 @@ class SchedulerPainter extends CustomPainter {
       y += 24 * scale;
     }
 
-    // Shares so far.
+    return y;
+  }
+
+  /// Shares of the CPU so far.
+  void _shares(Pen pen, double w, double y) {
     y += 6 * scale;
     for (final (i, task) in to.tasks.indexed) {
       final cy = y + i * _row * scale + 9 * scale;
